@@ -20,7 +20,7 @@ for sign-off; change it before changing the code.
 | Other cities | Nothing city-specific in the code; city details live in `city.yaml` (6.0). A new city forks the repo and replaces `city.yaml` and `data/`. |
 | Contact info | Phone and opening hours per location; email and Instagram per lab. |
 | Site hosting | Own Vultr server (section 3.1). |
-| Domain | `filmlabs.nyc` preferred (not registered as of 2026-12-05; see 10). |
+| Domain | `filmlabsnyc.com` (decided 2026-12-07: cheaper, no NYC nexus paperwork, and the pattern generalises to other cities' forks; `.nyc` can be added later with a 301 redirect). |
 | Turnaround | Per process (C-41, B&W, E-6), on each developing entry. |
 | E-6 | Supported from the start: data, job picker and form. |
 | Contributions | A Tally form (add a lab / update a lab), turned into pull requests by an automated process. |
@@ -109,9 +109,11 @@ for 35mm will be fine."*
 - On merge to `main`, a deploy job copies the build to the server over SSH
   (rsync) into a new release folder, then switches a `current` symlink, so a
   failed copy never leaves a half-updated site and rollback is one command.
-- A web server (Caddy suggested: automatic HTTPS certificates) serves
-  `current/`. Exact server setup is decided in Phase 0 after looking at the
-  existing machines.
+  The web server serves `current/` through a symlinked docroot.
+- Decided in Phase 0: the server is an existing Vultr machine running
+  CyberPanel (OpenLiteSpeed); the deploy identity is the site's CyberPanel
+  user, enabled for SSH with a dedicated GitHub Actions key. HTTPS comes
+  from CyberPanel's Let's Encrypt issuance once DNS points at the server.
 - The deploy uses a dedicated SSH key and user that can only write to the
   site folder; the key is stored as a GitHub Actions secret.
 - Submission processing and the stale-price check run in GitHub Actions,
@@ -689,14 +691,14 @@ Each phase ends with something working and checked before the next begins.
 
 ## 10. Open questions
 
-1. **Register `filmlabs.nyc`.** Not registered as of 2026-12-05 (registry
-   lookup), but a registrar must confirm it's purchasable and not a premium
-   or reserved name. `.nyc` requires a New York City nexus: an individual
-   whose primary residence is in NYC, or an organisation with a physical
-   street address in NYC (no P.O. boxes).
+1. **Domain — decided 2026-12-07: `filmlabsnyc.com`.** Cheaper than
+   `filmlabs.nyc`, no NYC nexus attestation, and the name generalises to
+   other cities' forks (`filmlabs<city>.com`). If `filmlabs.nyc` is bought
+   later, redirect it here.
 2. **AI model and cost** for the drafting step: decide in Phase 3.
-3. **Server details:** which Vultr machine, existing web server, DNS
-   provider. Decide in Phase 0.
+3. **Server details — decided 2026-12-07:** existing Vultr machine with
+   CyberPanel (OpenLiteSpeed); deploy via the site's CyberPanel user and a
+   dedicated SSH key. DNS provider: wherever `filmlabsnyc.com` is registered.
 
 ---
 
