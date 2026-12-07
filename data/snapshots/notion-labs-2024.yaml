@@ -1,0 +1,408 @@
+# ===== NYC Photo Labs: Notion baseline snapshot =====
+#
+# Source: Notion page "NYC Photo Labs" > "Labs" database
+#   (collection://4e73cc44-f4d2-42a3-80cf-7cb1b1508e46)
+# Fetched: 2026-12-05, before any 2026 price edits (every row's
+#   last_updated is still in 2024).
+# Purpose: first price observations for price history. Do not edit
+#   values; this file is a historical record. Fix data in the
+#   normalized lab files instead.
+#
+# Field mapping from Notion columns:
+#   "[35mm] C-41 Dev"          -> prices.35mm.c41.dev
+#   "[35mm] C-41 Scan - Low"   -> prices.35mm.c41.scan_low
+#   "[120] B&W Scan - High"    -> prices.120.bw.scan_high
+#   ...and so on. Missing keys = empty cell in Notion.
+# All prices are USD as entered. Notion "Last Updated" -> last_updated
+#   is the best available observation date for each row.
+# Equipment entries are Notion page IDs from the "Equipment" database
+#   (collection://f22d6b85-d29a-4d9d-9bec-9f29df6b8836).
+# Pro Image's address held two Google search links; only the address
+#   text was kept.
+
+snapshot_date: 2026-12-05
+source: notion
+
+labs:
+  - name: Sammy Photo Lab
+    notion_id: 894c21d8efa64a54b66de0b54607b7bc
+    last_updated: 2024-10-28T00:47:13.886Z
+    address: 27 Essex St, New York, NY 10002
+    website: https://www.yelp.com/biz/sammys-photo-lab-new-york
+    notes: >-
+      Scan price includes dev? Medium scan is 25mb. High is 40mb, priced
+      per frame. 120 pricing is for 6x4.5, 6x6, 6x7. $5 fee for e-mail
+      delivery.
+    prices:
+      35mm:
+        c41: {dev: 8, scan_low: 18.37, scan_medium: 40, scan_high: 5}
+        bw: {dev: 10, scan_low: 22.96, scan_medium: 50, scan_high: 5}
+      "120":
+        c41: {dev: 10, scan_low: 25.71, scan_medium: 22.96, scan_high: 20.2}
+        bw: {dev: 10, scan_low: 30.31, scan_medium: 27.55, scan_high: 24.8}
+
+  - name: Bleecker Digital
+    notion_id: 14d7261b0a53429dae66275b82fff3ec
+    last_updated: 2024-11-01T02:15:57.871Z
+    address: 85 Kenmare Street, New York, NY 10012
+    website: https://www.bleekerdigital.com/services/film-processing/
+    notes: Extra charge for email delivery
+    scan_delivery: [USB, E-mail]
+    proc_equipment: [6b29ea60d87c41d4b68297b413d5773c]
+    scan_equipment: [a18281ad00724bfbbc5ed07a9ea0ec4d]
+    prices:
+      35mm:
+        c41: {dev: 9.99, scan_low: 14.99, scan_medium: 29.99, scan_high: 59.99}
+        bw: {dev: 9.99, scan_low: 17.99}
+      "120":
+        c41: {dev: 9.99, scan_low: 17.99, scan_medium: 29.99, scan_high: 59.99}
+        bw: {dev: 9.99, scan_low: 17.99, scan_medium: 29.99, scan_high: 59.99}
+
+  - name: CRC
+    notion_id: dc978c7bf4504be0870e79fedbddfab6
+    last_updated: 2024-10-28T01:09:05.962Z
+    address: 73 Ludlow St, New York, NY 10002
+    website: https://www.colorresourcecenter.com/all-film-services
+    notes: >-
+      Free cut & sleeve. Max scan size is 18mb with process. Imacon for
+      high rez. Frontier for Archival. At $10/15 uncut/cut.
+    dev_turnaround: 2 Days
+    scan_delivery: [Website, USB, CD]
+    proc_equipment: [6b29ea60d87c41d4b68297b413d5773c]
+    scan_equipment:
+      - 3141f5da0442452c95e29677527f8f7e
+      - 5d77d2a519b14a159194508aee333717
+    prices:
+      35mm:
+        c41: {dev: 8.5, scan_low: 18.9, scan_medium: 48.5, scan_high: 60}
+        bw: {dev: 8.5, scan_medium: 48.5}
+      "120":
+        c41: {dev: 7, scan_low: 15.75, scan_medium: 47, scan_high: 60}
+        bw: {dev: 7, scan_low: 15.75, scan_medium: 47, scan_high: 60}
+
+  - name: Quick Color Photo
+    notion_id: b1a9061798ba4c21bdb25cbe76cc8b08
+    last_updated: 2024-10-25T22:33:58.537Z
+    address: 119 W 23rd Str, New York, NY 10011
+    website: https://quickcolorlabnyc.com/
+    notes: +$7 for 4x6 prints. No dev only.
+    dev_turnaround: 5 Days
+    prices:
+      35mm:
+        c41: {scan_low: 18}
+      "120":
+        c41: {scan_low: 18}
+
+  - name: Picture House + thesmalldarkroom
+    notion_id: 1d15c98dd3c24beeb5b3d844d67192ae
+    last_updated: 2024-10-28T01:02:23.854Z
+    address: 437 West 16th Street, New York, NY 10011
+    website: https://phtsdr.com/services/film-processing/
+    notes: >-
+      Max 50mb scan. -10% for uncut, includes scan price? -20% for 7 day
+      turnaround
+    scan_equipment:
+      - a18281ad00724bfbbc5ed07a9ea0ec4d
+      - 89a3415347404ce9a425ddace07a448b
+      - 3141f5da0442452c95e29677527f8f7e
+      - 7fd12895b7e84f08a4f5db2df01047ed
+    prices:
+      35mm:
+        c41: {dev: 9, scan_low: 21, scan_medium: 36, scan_high: 41}
+        bw: {dev: 15, scan_low: 25, scan_medium: 35, scan_high: 40}
+      "120":
+        c41: {dev: 9, scan_low: 21, scan_medium: 36, scan_high: 41}
+        bw: {dev: 15, scan_low: 25, scan_medium: 35, scan_high: 40}
+
+  - name: Grifin Editions
+    notion_id: 669598e51271422c819e0849b05c1b6a
+    last_updated: 2024-10-28T01:01:42.287Z
+    address: 411 3rd Avenue, Brooklyn NY 11215
+    website: https://www.griffineditions.com/processing-roll-scans
+    notes: ""
+    proc_equipment:
+      - 6b29ea60d87c41d4b68297b413d5773c
+      - a061996183ca40769127cc6fe634eee3
+    prices:
+      35mm:
+        c41: {dev: 8, scan_low: 20, scan_medium: 40}
+        bw: {dev: 12, scan_low: 22, scan_medium: 42}
+      "120":
+        c41: {dev: 8, scan_low: 20, scan_medium: 40}
+        bw: {dev: 12, scan_low: 22, scan_medium: 42}
+
+  - name: The Color House
+    notion_id: e88e9a2d43014a5fbf8989a74f0f2123
+    last_updated: 2024-10-19T23:44:15.654Z
+    address: 177 Lafayette St New York, NY 10013
+    website: http://thecolorhouseny.com/
+    notes: Refrema dip & dunk? Drum scans available for 20/50/60
+    proc_equipment: [6b29ea60d87c41d4b68297b413d5773c]
+    prices:
+      35mm:
+        c41: {dev: 8.65, scan_low: 16.65, scan_medium: 35, scan_high: 80}
+        bw: {dev: 8.65, scan_low: 18.65, scan_medium: 37, scan_high: 82}
+      "120":
+        c41: {dev: 8.65, scan_low: 16.65, scan_medium: 35, scan_high: 80}
+        bw: {dev: 8.65, scan_low: 18.65, scan_medium: 37, scan_high: 82}
+
+  - name: Eliz Digital
+    notion_id: 1fac88d734fc4b56a3dd5fdf5d46e929
+    last_updated: 2024-11-05T01:52:37.905Z
+    address: 77 Elizabeth St New York, NY 10013
+    website: https://www.yelp.com/biz/eliz-digital-new-york-2
+    notes: Cash only, tax included.
+    dev_turnaround: 2 Days
+    proc_equipment: [582c395acca644d8a5280fe5cbcb14c7]
+    scan_equipment: [7fd12895b7e84f08a4f5db2df01047ed]
+    prices:
+      35mm:
+        c41: {dev: 7, scan_low: 11.5, scan_medium: 16, scan_high: 25}
+        bw: {dev: 9, scan_low: 13.5, scan_medium: 17, scan_high: 27}
+      "120":
+        c41: {dev: 8, scan_low: 15, scan_high: 25}
+        bw: {dev: 10, scan_low: 17, scan_high: 27}
+
+  - name: Duggal
+    notion_id: 52b5082b24b74827aaa3b763d4fbf065
+    last_updated: 2024-10-19T20:39:36.315Z
+    address: 43 W 24th St Fl 2 New York, NY 10010
+    website: https://duggal.com/
+    notes: ""
+
+  - name: NYC Photo Lab
+    notion_id: a56ce4a3a6a54f6684b16b28406aa4aa
+    last_updated: 2024-10-19T20:39:36.315Z
+    address: ""
+    website: ""
+    notes: ""
+
+  - name: LTI Lightside
+    notion_id: 933b2114fe9e4c46987f1f0e6a9fd562
+    last_updated: 2024-11-01T20:33:09.354Z
+    address: 34 E 30th St New York, NY 10016
+    website: https://lti-lightside.artstorefronts.com/film-processing-proofing
+    notes: ""
+    dev_turnaround: Same Day
+    scan_equipment:
+      - 12d32c97805e80dcbdbbeb8269d87837
+      - 12d32c97805e8077931cefc11afe06e1
+      - 12d32c97805e8084ae2ecec240c8a363
+    prices:
+      35mm:
+        c41: {dev: 8, scan_low: 18, scan_medium: 33, scan_high: 43}
+        bw: {dev: 8}
+      "120":
+        c41: {dev: 8, scan_low: 22, scan_medium: 37, scan_high: 47}
+        bw: {dev: 8}
+
+  - name: Nice
+    notion_id: 8a78402128fa49ca868ba34ee12606e6
+    last_updated: 2024-12-03T17:52:02.523Z
+    address: 181 N 11th st in Brooklyn, NY
+    website: https://nicefilmclub.com/
+    notes: Membership discounts available. Custom scanning for $24.99.
+    scan_delivery: [E-mail]
+    proc_equipment: [12932c97805e80c19730d3b65855996b]
+    scan_equipment: [7fd12895b7e84f08a4f5db2df01047ed]
+    prices:
+      35mm:
+        c41: {scan_low: 17.99, scan_high: 29.98}
+        bw: {scan_low: 17.99, scan_high: 29.98}
+      "120":
+        c41: {scan_low: 17.99, scan_high: 29.98}
+        bw: {scan_low: 17.99, scan_high: 29.98}
+
+  - name: Photo Life
+    notion_id: 8126f59ad07e4928b2ce5f9963ebb49b
+    last_updated: 2024-10-19T23:53:30.015Z
+    address: 922 Nostrand Ave, Brooklyn, NY 11225
+    website: https://www.instagram.com/922photolife/
+    notes: Unknown TIFF size
+    prices:
+      35mm:
+        c41: {dev: 6, scan_low: 6, scan_medium: 10}
+        bw: {dev: 9, scan_low: 9, scan_medium: 13}
+      "120":
+        c41: {dev: 9, scan_low: 9, scan_medium: 10}
+        bw: {dev: 9, scan_low: 9, scan_medium: 10}
+
+  - name: PhotoReal
+    notion_id: e62245cb372045ea933a8f8df327e91d
+    last_updated: 2024-10-19T20:39:36.315Z
+    address: ""
+    website: ""
+    notes: Sends out scans
+
+  - name: Luster
+    notion_id: b32cf79e699e457682020d55a8e6d2a2
+    last_updated: 2024-10-22T22:52:09.542Z
+    address: 121 Avenue A, New York, NY 10009
+    website: http://www.lusterphoto.com/index.htm
+    notes: Drum scanner available
+    dev_turnaround: 1 Day
+    prices:
+      35mm:
+        c41: {dev: 8.5, scan_low: 14.99, scan_medium: 35, scan_high: 75}
+        bw: {dev: 10, scan_low: 18.99, scan_medium: 40, scan_high: 80}
+      "120":
+        c41: {dev: 8, scan_low: 20.99, scan_medium: 40, scan_high: 80}
+        bw: {dev: 10}
+
+  - name: Exposure Therapy
+    notion_id: 09f90b02b5674bada7c8362153fccfc4
+    last_updated: 2024-12-03T17:45:47.498Z
+    address: 615 Marcy Ave - Brooklyn, NY 11206
+    website: https://www.exposuretherapy.nyc/services/film-processing
+    notes: Med scan is 18mb. Agfa for low scans, Noritsu for Med + High.
+    dev_turnaround: 3 Days
+    scan_delivery: [E-mail]
+    proc_equipment:
+      - e44b4e52cd1b46bbb163586e9a5e0ec6
+      - 5e55458ee83c4d8e81c263598bbf8181
+    scan_equipment:
+      - ba2c829c7083449da1f960003b2d2883
+      - 7fd12895b7e84f08a4f5db2df01047ed
+      - 89a3415347404ce9a425ddace07a448b
+    prices:
+      35mm:
+        c41: {dev: 7.5, scan_low: 10, scan_medium: 15, scan_high: 20}
+        bw: {dev: 7.5, scan_low: 10, scan_medium: 15, scan_high: 20}
+      "120":
+        c41: {dev: 7.5, scan_low: 10, scan_medium: 15, scan_high: 20}
+        bw: {dev: 7.5, scan_low: 10, scan_medium: 15, scan_high: 20}
+
+  - name: NYC Film Lab
+    notion_id: 650a225e41944a0ab3881980ebc93d5d
+    last_updated: 2024-10-19T23:42:43.918Z
+    address: 321 Starr Street, Suite E, Brooklyn, NY 11237
+    website: https://nycfilmlab.com/our-services
+    notes: Raw scans available for extra
+    scan_equipment:
+      - 7fd12895b7e84f08a4f5db2df01047ed
+      - a2b507bfb5194eaba40b8067a57051ce
+    prices:
+      35mm:
+        c41: {dev: 10, scan_low: 18, scan_medium: 24, scan_high: 30}
+        bw: {dev: 10, scan_low: 18, scan_medium: 24, scan_high: 30}
+      "120":
+        c41: {dev: 10, scan_low: 18, scan_medium: 24, scan_high: 30}
+        bw: {dev: 20, scan_low: 36, scan_medium: 48, scan_high: 60}
+
+  - name: Pro Image
+    notion_id: dfdd2d3598994b72a31e1445f5b7250e
+    last_updated: 2024-10-19T23:43:21.586Z
+    address:
+      - 289 Amsterdam Ave., NYC, NY 10023
+      - 2510 Broadway, NYC, NY 10025
+    website: https://proimagephoto.com/film-developing
+    notes: ""
+    prices:
+      35mm:
+        c41: {dev: 8.95, scan_low: 14.95, scan_medium: 26.95, scan_high: 36.95}
+        bw: {dev: 9.95, scan_low: 15.95, scan_medium: 27.95, scan_high: 37.95}
+      "120":
+        c41: {dev: 8.95, scan_low: 14.95, scan_medium: 26.95, scan_high: 36.95}
+        bw: {dev: 9.95, scan_low: 15.95, scan_medium: 27.95, scan_high: 37.95}
+
+  - name: Accurate Photo
+    notion_id: 0e5211bdd06244809eedcc3c2508f87d
+    last_updated: 2024-10-22T22:52:20.542Z
+    address: 639 5th Avenue, Brooklyn, NY 11215
+    website: https://www.accuratephotoshop.com/#menu-section
+    notes: ""
+    dev_turnaround: Same Day
+    prices:
+      35mm:
+        c41: {dev: 6.99, scan_low: 13.99, scan_medium: 22.99}
+        bw: {dev: 7.99, scan_low: 18.99, scan_medium: 23.99}
+      "120":
+        c41: {dev: 7.99, scan_low: 14.99}
+        bw: {dev: 8.99, scan_low: 19.99}
+
+  - name: Photodom
+    notion_id: afb96cb2e9e5447aa5ec10569fa83236
+    last_updated: 2024-10-22T22:50:58.073Z
+    address: 1717 Broadway #310 Brooklyn, NY 11207
+    website: https://filmprocessing.nyc/
+    notes: Same day processing 35mm
+    dev_turnaround: Same Day
+    proc_equipment:
+      - 582c395acca644d8a5280fe5cbcb14c7
+      - a061996183ca40769127cc6fe634eee3
+      - 46b855a84ac64fabb0a229c98403cbf7
+    scan_equipment:
+      - 7fd12895b7e84f08a4f5db2df01047ed
+      - b1a00ea54e9a4d2d833245feabe24185
+    prices:
+      35mm:
+        c41: {dev: 6, scan_low: 12, scan_medium: 17, scan_high: 20}
+        bw: {dev: 6, scan_low: 12, scan_medium: 17, scan_high: 20}
+      "120":
+        c41: {dev: 6, scan_low: 12, scan_medium: 17, scan_high: 20}
+        bw: {dev: 6, scan_low: 12, scan_medium: 17, scan_high: 20}
+
+  - name: Contact Photo
+    notion_id: 93d444d478304085942fa8a5ba8f8686
+    last_updated: 2024-10-20T01:09:52.656Z
+    address: 51 Porter Ave, Brooklyn 11237
+    website: https://www.contactphotolab.com/
+    notes: Scanners rentable per hour.
+    scan_equipment:
+      - a18281ad00724bfbbc5ed07a9ea0ec4d
+      - d61db1f5941d4579bd3c9495e69927fd
+      - 3141f5da0442452c95e29677527f8f7e
+      - 0476419c64aa4a91bffe4eeab6b43114
+    prices:
+      35mm:
+        c41: {dev: 8.25, scan_low: 16.25, scan_high: 22.25}
+        bw: {dev: 8.25, scan_low: 16.25, scan_high: 22.25}
+      "120":
+        c41: {dev: 8.25, scan_low: 16.25, scan_high: 22.25}
+        bw: {dev: 8.25, scan_low: 16.25, scan_high: 22.25}
+
+  - name: Kubus Photo
+    notion_id: 3aeaa7a9a2c747e8a729856deae9c2bd
+    last_updated: 2024-10-28T00:41:26.263Z
+    address: 102A Nassau Ave, Brooklyn 11222
+    website: https://www.kubusphoto.com/film-developing-scanning
+    notes: >-
+      Scans are $-4/-3 if you provide a USB drive. 3.5% cash discount
+    scan_delivery: [USB, E-mail]
+    prices:
+      35mm:
+        c41: {dev: 5.16, scan_low: 12.41, scan_medium: 21.72}
+        bw: {dev: 6.2, scan_low: 13.44, scan_medium: 22.75}
+      "120":
+        c41: {dev: 6.2}
+        bw: {dev: 8.27}
+
+  - name: 5R Photo Lab
+    notion_id: 308e69809a5f4ed4b28316f439017986
+    last_updated: 2024-10-22T22:52:32.775Z
+    address: 31 Washington Square West, Suite 3R-C, New York, 10011
+    website: https://5rphotolab.com/services
+    notes: No resolution info.
+    dev_turnaround: 2 Days
+    prices:
+      35mm:
+        c41: {scan_low: 19.99, scan_high: 24.99}
+        bw: {scan_low: 19.99, scan_high: 29.99}
+      "120":
+        c41: {scan_low: 29.99}
+        bw: {scan_low: 29.99}
+
+  - name: B&H
+    notion_id: 12d32c97805e803fac8bea6536d690e2
+    last_updated: 2024-10-28T00:52:16.792Z
+    address: 420 9th Avenue, New York, NY 10001
+    website: https://www.bhphotovideo.com/
+    notes: Scans are JPEG. $5 fee for TIFF.
+    scan_delivery: [USB, E-mail]
+    prices:
+      35mm:
+        c41: {dev: 9.99, scan_low: 19.99, scan_medium: 37.99, scan_high: 51.99}
+        bw: {dev: 9.99, scan_low: 24.99, scan_medium: 51.99, scan_high: 72.99}
+      "120":
+        c41: {dev: 9.99, scan_low: 21.99, scan_high: 36.99}
+        bw: {dev: 9.99, scan_low: 21.99, scan_high: 36.99}

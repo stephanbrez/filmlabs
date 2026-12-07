@@ -1,0 +1,770 @@
+# filmlabs: Project Plan
+
+A community resource for finding and comparing film photo labs in a city:
+where they are, what they charge, what equipment they use, and how their
+prices change over time. Open source (MIT) so anyone can fork it for their
+own city. **New York City is the first instance** (`filmlabs.nyc`).
+
+Status: **planning**. Nothing is built yet. This document is the reference
+for sign-off; change it before changing the code.
+
+---
+
+## 1. Decisions so far
+
+| Topic | Decision |
+|---|---|
+| Source of truth | YAML files in this repo, one per lab. Notion is retired after migration. |
+| Repository | `filmlabs` on GitHub. Every data change arrives as a pull request. |
+| Licence | Code: MIT. Data (`data/`): CC BY 4.0, so reusers must credit the project. |
+| Other cities | Nothing city-specific in the code; city details live in `city.yaml` (6.0). A new city forks the repo and replaces `city.yaml` and `data/`. |
+| Contact info | Phone and opening hours per location; email and Instagram per lab. |
+| Site hosting | Own Vultr server (section 3.1). |
+| Domain | `filmlabs.nyc` preferred (not registered as of 2026-12-05; see 10). |
+| Turnaround | Per process (C-41, B&W, E-6), on each developing entry. |
+| E-6 | Supported from the start: data, job picker and form. |
+| Contributions | A Tally form (add a lab / update a lab), turned into pull requests by an automated process. |
+| Design | "Contact sheet" direction (section 4). |
+| Map coordinates | Looked up once per location and stored in the lab file. |
+| Scan comparison | Store each lab's real scan options; the site calculates cheapest, best and size class. |
+| Specialty scans | Drum, Flextight/Imacon, flatbed, scanner rental: kept separate from roll scans, never in the roll price comparison. |
+| Sheet film | Light per-lab field (develops which processes, sizes, price per sheet). Not in the price comparison. |
+| Price history | Every price is a list of dated readings. The 2024 Notion data is the first reading. |
+| Validation | One Python (Pydantic) schema; automated checks must pass before any merge. |
+
+---
+
+## 2. Pages
+
+| # | Path | Phase | Purpose |
+|---|---|---|---|
+| 1 | `/` | 2 | **Lab finder.** Map + list (side by side on desktop, toggle on mobile), plus a table view. Job picker and filters. |
+| 2 | `/labs/[slug]` | 2 | **Lab detail.** Locations with a small map, phone, opening hours ("open now"), email, Instagram, developing and roll-scan prices, specialty scans, sheet film, equipment, delivery, notes, last-verified date, "report outdated info" link. |
+| 3 | `/guides/scan-resolution` | 2 | **Scan resolution guide** with a calculator replacing the static Notion tables. |
+| 4 | `/equipment` | 4 | **Equipment glossary.** What each scanner/processor is, why it matters, which labs have one. |
+| 5 | `/about`, `/contribute` | 3 | How the data is collected, disclaimer, link to the form. |
+
+### 2.1 Lab finder: job picker
+
+The main feature. The user describes a job and every lab shows its total
+price for that job.
+
+- **Format:** 35mm · 120 (optional frame size: any, 645, 6x6, 6x7, 6x9)
+- **Process:** C-41 · B&W · E-6
+- **Scan:** none (develop only) · cheapest · best · at least size class
+  M / L / XL
+- **Sort:** total price · price per MB · distance (if location shared)
+
+Each lab shows: total price, the matching scan option's name, file size,
+size class and "last verified" age. Labs that can't do the job are hidden or
+greyed out (user toggle).
+
+**Filters:** area (borough in NYC), open now, turnaround, delivery method,
+and specialty chips
+(Drum · Flextight/Imacon · Flatbed · Scanner rental · Develops sheet film).
+
+### 2.2 How prices are displayed
+
+| What the data says | Lab page | Finder list |
+|---|---|---|
+| One price, all frame sizes | "$18 · same price for every frame size" | $18 |
+| Different price per frame size | Small table, one row per frame size | Price for the chosen frame size, or "$15–22" with a note when "any" |
+| Lab doesn't say | "$18 · lab doesn't say if frame size matters" ⓘ | $18 ⓘ |
+| Size not published | "Not published" badge | "—" for MB and class |
+| Developing included? unknown | Warning ⓘ on the total | Total marked "may exclude developing" |
+| Lab publishes only a minimum ("from $8") | "from $8" | "from $8", sorted by $8, marked ⓘ |
+
+Ranges are never shortened to a single "from" price. "From" appears only
+when the lab itself publishes a minimum (6.2).
+
+### 2.3 Scan resolution calculator
+
+Inputs: file size (MB), bit depth (16 / 24 / 32 / 48), film format/frame
+size. Outputs: pixel dimensions, megapixels, size class, largest print at
+300 and 200 DPI matched to standard print sizes. All calculation is
+deterministic code; the Notion tables become test cases for it.
+
+Keeps the existing headline: *"For any use other than archival, 55 MB or less
+for 35mm will be fine."*
+
+---
+
+## 3. Tech stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Site | **Astro** + TypeScript, static output | Fast, cheap, one page per lab generated automatically. |
+| Interactive parts | Astro islands (Preact) | Only the map, finder and calculator ship JavaScript. |
+| Map | **MapLibre GL** + OpenFreeMap tiles | Free, no API key. Muted base style. |
+| Filtering | In the browser | About 25–50 labs; no search backend needed. |
+| Data tooling | **Python 3.12+ with `uv`**, Pydantic | Schema, validation, migration, submission processing, exports. |
+| Hosting | Own Vultr server, static files | Full control; the site is plain files, so no app server is needed. |
+| Forms | Tally | Free, file uploads, API access. |
+| Automation | GitHub Actions | Validation, submission processing, deploys, stale-price checks. |
+
+### 3.1 Hosting on Vultr
+
+- The site builds to static files in GitHub Actions; nothing is built on the
+  server.
+- On merge to `main`, a deploy job copies the build to the server over SSH
+  (rsync) into a new release folder, then switches a `current` symlink, so a
+  failed copy never leaves a half-updated site and rollback is one command.
+- A web server (Caddy suggested: automatic HTTPS certificates) serves
+  `current/`. Exact server setup is decided in Phase 0 after looking at the
+  existing machines.
+- The deploy uses a dedicated SSH key and user that can only write to the
+  site folder; the key is stored as a GitHub Actions secret.
+- Submission processing and the stale-price check run in GitHub Actions,
+  not on the server.
+
+---
+
+## 4. Design: contact sheet
+
+Written as text so a build agent without vision can follow it exactly.
+Visual mockups for people (and for visual verification):
+<https://claude.ai/artifact/9fE382TrRLrn1huvUKMmPY> (lab finder on desktop,
+lab page, lab finder on a phone; private to the owner until shared). Their
+source is copied into `docs/design/mockups/` (readable markup, not site
+code; see its README). Where this text and the mockups disagree, **this
+text wins**.
+
+### 4.1 Idea
+
+A photographer's contact sheet: black film strips on photo paper, with
+edge printing (frame numbers in amber) and a grease pencil marking the
+chosen frame. Each lab is a frame; the selected lab gets the grease-pencil
+mark. Precise and functional, not nostalgic decoration.
+
+### 4.2 Design tokens
+
+Put these in one file (`site/src/styles/tokens.css`) as CSS custom
+properties; components use only tokens, never raw values.
+
+| Token | Value | Use | Contrast (checked) |
+|---|---|---|---|
+| `--paper` | `#F4F2EC` | Page background | |
+| `--paper-hi` | `#FBFAF6` | Inside frames, cards, inputs | |
+| `--film` | `#141414` | Film strips, frames, primary text | 16.5:1 on paper |
+| `--ink-2` | `#3A3732` | Secondary text | 11.3:1 on paper-hi |
+| `--ink-3` | `#5E5A52` | Labels, captions | 6.1:1 on paper |
+| `--rule` | `#D8D3C7` | Dividers | decorative |
+| `--rule-2` | `#BDB8AD` | Unselected chip borders | decorative |
+| `--edge` | `#E8A33D` | Edge-print text on film | 8.5:1 on film |
+| `--edge-dark` | `#8B5A12` | Edge-style text on paper | 5.3:1 on paper |
+| `--pencil` | `#C8202A` | Selection, active filters, report link | 5.1:1 on paper |
+| `--stale` | `#A4161E` | "checked 2 yrs ago" | 7.4:1 on paper-hi |
+| `--fresh` | `#2F6B3A` | "checked today", "Open now" badge bg | 6.1:1 / 6.4:1 with white |
+| `--mid` | `#6E6A61` | Middle-price markers | 5.4:1 with white |
+
+- **Fonts:** Archivo (500, 700, 800) for all text; IBM Plex Mono (400, 500,
+  600) for every price, number, date, distance, file size and edge print.
+  Self-host both (no Google Fonts request at runtime).
+- **Type scale:** 52px page title (lab name) · 34px finder title (28px on
+  phone) · 22px section title · 20px lab name in card (18px phone) · 26px
+  total price in card (22px phone) · 15–16px body · 13px meta · 11–12px edge
+  print (letter-spacing 1px, uppercase). Line height 1.05 for titles, 1.5
+  for body. Nothing below 11px; body never below 15px.
+- **Spacing:** 4px base. Common steps 8 / 12 / 16 / 20 / 28 / 32px. Page
+  side padding 32px (16px on phone). Max content width 1200px on the lab
+  page.
+- **Borders and radius:** frames are solid `--film`, 10px wide (8px on
+  phone). Controls use 1.5px `--film` borders and 4px radius; chips are
+  fully rounded. No shadows anywhere.
+- **Sprocket holes:** a repeating row of `--paper` rectangles 16×10px,
+  2px radius, 14px apart, on `--film`, above and below the site header.
+  Decorative: `aria-hidden`.
+
+### 4.3 Components
+
+| Component | Spec |
+|---|---|
+| **Site header** | Film strip: sprocket row · wordmark "filmlabs" (800, 30px, paper) + ".nyc" in `--edge` (the suffix comes from `city.yaml`) · tagline in mono 13px `--edge` · nav right: Labs, Scan guide, Equipment, and an `--edge` filled button "Add or update a lab" · sprocket row. Phone: wordmark + 44px menu button only. |
+| **Lab frame (card)** | Whole card is one link to the lab page. `--film` background, 10px side/bottom padding. Top edge-print row (mono 11px `--edge`): `▸ 01` left, AREA in caps centre, `01A` right; the number is the list position. Inside, `--paper-hi`, 14×16px padding, 2-column grid: left name (20px 700) + address (14px `--ink-3`); right total (mono 26px 600) + breakdown "dev $7.99 + scan $10.99" (mono 12px). Bottom row, wrapping: scan option name, file size, turnaround, "checked N ago" in `--fresh` (< 6 months) or `--stale` (≥ 12 months), `--ink-3` between. |
+| **Selected frame** | 3px `--pencil` outline, 6px offset. Same mark on its map marker. Never colour alone: the selected frame also gets `aria-current="true"`. |
+| **Segmented control** | Job picker groups (Film, Process, Scan). Bordered 1.5px `--film`, 4px radius; options are real buttons, min 40px tall; selected = `--film` bg + `--paper` text. Group label 13px `--ink-3` on the left. |
+| **Filter chip** | Toggle button, 36px min height (44px on phone), 18px radius. Off: 1.5px `--rule-2` border, `--ink-2` text. On: 2px `--pencil` border and text. Specialty chips start with ◆. |
+| **Price** | Always mono, never wraps, right-aligned in tables. "from $18" for `kind: from`. Ranges "$15–22". Unknown is "—" with an ⓘ explaining why. |
+| **Map marker** | Label showing the job total (mono 13px 600, 4×8px padding), anchored bottom-centre on the location. Three tones by price third: lowest = `--film` bg; middle = `--mid` bg; highest = `--paper-hi` bg with 2px `--mid` border. ◆ prefix for specialty scanning. Legend box bottom-left explains both. Selected = pencil outline. |
+| **Map** | MapLibre with a greyscale style (land ≈ `#ECE9E2`, water ≈ `#CFD6D8`, roads ≈ `#D8D3C7`), inside a 10px `--film` frame. |
+| **Section frame** (lab page) | Same as a lab frame, with the section name in the edge print ("▸ 01 DEVELOPING 01A") and an h2 inside. |
+| **Data table** | Header 12px `--ink-3`; cells 15px with 10×12px padding and 1px `#E2DED4` bottom rule; price and change columns mono and right-aligned; scrolls sideways inside its box on narrow screens. Price change in `--stale` 13px mono, e.g. "+$0.49 since Oct 2024". |
+| **Info card** | 1.5px `--film` border, `--paper-hi`, 16×18px padding; used for Specialty scans, Sheet film, Equipment & delivery; empty states invite contributions ("None listed. … Tell us."). |
+| **Badges** | "Open now": `--fresh` bg, white 600 text, 3px radius. "Closed now": `--film` bg, paper text. |
+| **Report link** | 2px `--pencil` border and text, 3px radius, bold 14px, min 44px tall. |
+
+### 4.4 Layouts
+
+**Lab finder, desktop (≥ 1024px):**
+
+```text
+┌───────────────────────────────────────────────────────────────────────┐
+│ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮   (film) │
+│ filmlabs.nyc  24 labs · …        Labs  Scan guide  Equipment [Add/update]│
+│ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮         │
+├───────────────────────────────────────────────────────────────────────┤
+│ What does your roll cost?                                    (h1)      │
+│ Film [35mm|120]  Process [C-41|B&W|E-6]  Scan [None|Cheapest|Best|≥M]  │
+│                                                      Sort [Total ▾]    │
+│ (Borough) (Open now) (≤2 days) (Email) (◆Drum) (◆Flextight) (◆Flatbed)…│
+├──────────────────────────────┬────────────────────────────────────────┤
+│ 14 labs can … · List/Map/Table│ ┌────────────────────────────────────┐ │
+│ ┌──────────────────────────┐ │ │                                    │ │
+│ │▸01   CROWN HEIGHTS   01A │ │ │      map, 10px film frame,         │ │
+│ │ Photo Life       $12.00  │ │ │      price markers                 │ │
+│ │ 922 Nostrand  dev+scan   │ │ │                                    │ │
+│ │ Low scan · — · checked … │ │ │ ┌legend┐                           │ │
+│ └──────────────────────────┘ │ │ └──────┘                           │ │
+│ … one frame per lab …        │ └────────────────────────────────────┘ │
+└──────────────────────────────┴────────────────────────────────────────┘
+  list column: flex 1 1 560px, max 640px      map: flex 999 1 560px, 900px tall,
+                                              sticky while the list scrolls
+```
+
+**Lab finder, phone (< 640px):** header (wordmark + menu) · h1 · one
+full-width dark button summarising the job ("35mm · C-41 · cheapest scan",
+"Change" in `--edge`) that opens the job picker as a bottom sheet · a
+sideways-scrolling row of chips (Filters · N, Open now, Sort) · a List | Map
+segmented switch · "N labs … can do this job" · lab frames, full width, with
+distance when location is shared. The map replaces the list when "Map" is
+chosen; it is never squeezed beside it.
+
+**Between 640 and 1024px:** list above, map below at 420px tall, with a
+"Show map" anchor link at the top.
+
+**Lab page (fluid, content max 1200px):**
+
+```text
+header (as finder)
+← All labs
+┌ intro (flex 999 1 520px) ────────────────┐ ┌ side (flex 1 1 320px) ─┐
+│ WILLIAMSBURG · BROOKLYN   (edge-dark)     │ │ mini map, film frame   │
+│ Exposure Therapy                 (52px)   │ ├────────────────────────┤
+│ [Open now] address · phone                │ │ Prices last checked    │
+│ website · Instagram · email               │ │ 5 Dec 2026 · today     │
+│ hours table · "Hours checked: date"       │ │ Source: lab website    │
+└───────────────────────────────────────────┘ │ [Report outdated info] │
+                                              └────────────────────────┘
+┌ ▸01 DEVELOPING 01A ─────────────────────────────────────────────────┐
+│ Film | Process | Price | Change | Turnaround                         │
+└─────────────────────────────────────────────────────────────────────┘
+┌ ▸02 ROLL SCANS 02A ─────────────────────────────────────────────────┐
+│ Option | File size | Size class | Price | Change                     │
+└─────────────────────────────────────────────────────────────────────┘
+[Specialty scans] [Sheet film] [Equipment & delivery]  (cards, wrap)
+```
+
+Sections with variant prices (several frame sizes) show one table row per
+frame size. Sections with no data show an info card inviting a submission
+instead of an empty table.
+
+### 4.5 Behaviour and accessibility
+
+- Every control is a real `<button>`, `<a>`, `<select>` or `<input>` with a
+  label; visible focus ring (2px `--pencil`, 2px offset).
+- Touch targets ≥ 44px on phone.
+- The list is the accessible version of the map: markers are buttons that
+  select the matching frame and scroll it into view; selecting a frame
+  highlights its marker.
+- Job picker and filters are kept in the URL query string so a search can
+  be shared.
+- Colour is never the only signal: price tone also shows as the number,
+  freshness as text ("checked 2 yrs ago"), selection as an outline plus
+  `aria-current`.
+- One motion only: the selected frame's outline draws in (150ms); none
+  under `prefers-reduced-motion`.
+
+### 4.6 Verifying the build against the design
+
+The build agent can't see; checks are split:
+
+- **Build agent (text checks):** tokens file exists and components use
+  only tokens; automated accessibility check (axe) passes with no serious
+  issues on `/`, one lab page and the guide; no horizontal scroll at 360px
+  width; every number on a lab page matches its YAML.
+- **Visual check (vision-capable model or a person):** screenshots at
+  1440px and 390px wide of `/` and one lab page, compared with the mockups
+  above and with sections 4.2–4.4. Differences go back to the build agent
+  as written fixes.
+
+---
+
+## 5. Repository layout
+
+```text
+filmlabs/
+├─ PLAN.md
+├─ README.md                     # includes "start your own city"
+├─ LICENSE                       # MIT (code)
+├─ LICENSE-DATA                  # CC BY 4.0 (everything in data/)
+├─ city.yaml                     # this instance's city settings (6.0)
+├─ pyproject.toml                # Python tooling (uv)
+├─ uv.lock
+├─ src/
+│  └─ filmlabs/                  # importable Python package
+│     ├─ __init__.py
+│     ├─ schema.py               # Pydantic models (single source of truth)
+│     ├─ derive.py               # size class, totals, price per MB
+│     ├─ validate.py             # schema + cross-file checks
+│     ├─ ingest/                 # form submission -> pull request
+│     ├─ export.py               # JSON Schema, TS types, SQLite, site JSON
+│     └─ cli.py
+├─ tests/
+│  ├─ unit/
+│  └─ fixtures/                  # valid / invalid lab files
+├─ docs/
+│  └─ design/mockups/            # copies of the canvas mockups (reference)
+├─ scripts/                      # one-off: Notion migration, geocoding
+├─ examples/
+│  └─ example-city/              # tiny fake city so a fresh fork runs
+│     ├─ city.yaml
+│     └─ data/
+├─ data/                         # this instance's data (NYC)
+│  ├─ labs/<slug>.yaml           # one file per lab
+│  ├─ equipment.yaml
+│  └─ snapshots/                 # frozen historical records, never edited
+│     └─ notion-labs-2024.yaml
+├─ site/                         # Astro project
+│  ├─ package.json
+│  └─ src/
+└─ .github/workflows/
+```
+
+---
+
+## 6. Data format
+
+### 6.0 City settings
+
+Everything city-specific lives here, so the code never mentions NYC.
+
+```yaml
+# city.yaml
+name: New York City
+short_name: NYC
+site_url: https://filmlabs.nyc
+map: { center: [40.73, -73.97], zoom: 11 }
+bounds: [[40.49, -74.27], [40.92, -73.68]]  # validation: coordinates
+area_label: Borough                          # what "area" is called here
+areas: [manhattan, brooklyn, queens, bronx, staten-island]
+currency: USD
+locale: en-US
+units: in                 # in | cm, for print sizes in the calculator
+timezone: America/New_York # for "open now"
+phone_region: US          # default country for phone validation
+form: { tally_id: "…" }
+```
+
+**Starting a new city:** fork, replace `city.yaml` and `data/` (start from
+`examples/example-city/`), set up the form and hosting, deploy.
+
+### 6.1 Lab file
+
+Illustrative example only; values are not real prices.
+
+```yaml
+# data/labs/example-lab.yaml
+name: Example Lab
+status: open                      # open | closed | unverified
+website: https://example.com/film
+contact:
+  email: lab@example.com
+  instagram: examplelab           # handle, no @ or URL
+locations:
+  - address: 123 Example St, Brooklyn, NY 11211
+    area: brooklyn                # one of city.yaml areas
+    lat: 40.7140
+    lng: -73.9580
+    phone: "+17185550100"         # stored in international format
+    hours: "Mo-Fr 10:00-19:00; Sa 11:00-17:00; PH off"
+    hours_verified: 2026-12-05
+delivery: [download, email, usb]  # download | email | usb | cd | ftp
+minimum_charge: 20                # optional, per order
+notes: Cash only.
+
+# Shorthand prices (a bare number) take this date and source.
+prices_as_of:
+  date: 2026-12-05
+  source: { type: website, url: https://example.com/film }
+
+developing:
+  - format: 35mm
+    process: c41                  # c41 | bw | e6
+    price: 8
+    turnaround: same-day          # same-day | 1d | 2d | ... per process
+  - format: "120"
+    process: bw
+    price: 10
+    turnaround: 3d
+  - format: 35mm
+    process: e6
+    price:                        # lab only publishes a minimum
+      - { amount: 14, kind: from, date: 2026-12-05,
+          source: { type: website, url: https://example.com/film } }
+    turnaround: 5d
+
+roll_scans:
+  - label: Standard               # the lab's own name
+    formats: [35mm, "120"]
+    processes: [c41, bw]
+    includes_dev: true            # true | false | unknown
+    billing: per_roll             # per_roll | per_frame
+    file_type: jpeg               # jpeg | tiff | raw
+    file_size_mb: 18
+    bit_depth: 24
+    scanner: noritsu-hs-1800      # id in data/equipment.yaml
+    price: 18                     # shorthand: one price, all frame sizes
+    add_ons:
+      - { label: TIFF instead of JPEG, price: 5 }
+
+  - label: Large
+    formats: ["120"]
+    processes: [c41]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    bit_depth: 48
+    scanner: noritsu-hs-1800
+    variants:                     # full form: price differs by frame size
+      - frame_sizes: ["645", 6x6]
+        pixels: [4000, 4000]
+        price:
+          - { amount: 30, date: 2026-12-05,
+              source: { type: website, url: https://example.com/film } }
+          - { amount: 26, date: 2024-10-20,
+              source: { type: snapshot, ref: notion-labs-2024 } }
+      - frame_sizes: [6x7, 6x9]
+        pixels: [5000, 4000]
+        price: 34
+
+specialty_scans:
+  - type: drum                    # drum | virtual-drum | flatbed | camera
+                                  #   | rental | other
+    label: Drum scan
+    scanner: howtek-4500
+    billing: per_frame            # per_frame | per_hour | quote
+    variants:
+      - formats: [35mm]
+        price: 50
+        output: up to 8000 dpi    # free text: labs quote this differently
+      - formats: ["120", 4x5]
+        quote_required: true
+    notes: Wet mount extra.
+
+sheet_film:
+  develops: [bw, c41]             # [] = no; field omitted = unknown
+  sizes: [4x5, 8x10]
+  price_per_sheet: 6
+  notes: Drop off by Tuesday for Thursday pickup.
+
+processing_equipment: [refrema-dip-dunk]
+```
+
+### 6.2 Field rules
+
+- **Formats** are always strings (`"120"`, not `120`). Roll film formats:
+  `35mm`, `"120"`. Sheet and specialty formats add `4x5`, `5x7`, `8x10`.
+- **Frame sizes** (120 only): `"645"`, `6x6`, `6x7`, `6x8`, `6x9`, `6x12`,
+  `6x17`, or the values `all` / `unknown`. Always strings.
+- **Prices** are in the city's currency (`city.yaml`), as charged at the
+  counter (`notes` says when tax is included).
+- **Price kind:** each reading is `kind: exact` (default) or `kind: from`
+  when the lab only publishes a minimum ("from $8"). Totals that include a
+  `from` price are shown as "from".
+- **Minimum charge:** `minimum_charge` is a per-order minimum (e.g. "$20
+  minimum scan price"); shown on the lab page and as a note on job totals
+  below it.
+- **Phone:** stored in international format (E.164), validated with
+  `phone_region` from `city.yaml`; displayed in local format.
+- **Hours:** OpenStreetMap `opening_hours` syntax, one string per location,
+  with its own `hours_verified` date because hours change more often than
+  prices.
+- **Shorthand:** `price: 18` means one price reading dated and sourced by
+  `prices_as_of`. `price` directly on a scan option means one variant with
+  `frame_sizes: all`. The validator expands shorthand before anything else
+  uses the data.
+- **Price readings** are listed newest first. The newest is the current
+  price; the newest date across a lab is its "last verified" date.
+- **Pixels vs file size:** store `pixels` when the lab publishes
+  dimensions; otherwise `file_size_mb` (+ `bit_depth` if known). Store both
+  when both are known.
+
+### 6.3 Sources (provenance)
+
+Every price reading has a source:
+
+| `type` | Extra fields | Can be re-checked automatically? |
+|---|---|---|
+| `website` | `url` | Yes |
+| `price_list` / `receipt` | `submission` (photo kept in Tally) | No |
+| `in_person` / `phone` | `submission` | No |
+| `lab_staff` | `submission` | No (light check) |
+| `snapshot` | `ref` (snapshot file name) | No |
+
+**No personal data in the repo.** Emails and photos stay in Tally. Lab files
+only hold the source type, URL and Tally submission ID.
+
+### 6.4 Equipment file
+
+```yaml
+# data/equipment.yaml
+- id: noritsu-hs-1800
+  name: Noritsu HS-1800
+  kind: scanner                    # scanner | processor
+  category: minilab                # minilab | virtual-drum | drum
+                                   #   | flatbed | camera | dip-dunk
+                                   #   | roller-transport | rotary
+  description: Short plain-language explanation for the equipment page.
+```
+
+### 6.5 Calculated values (never stored)
+
+| Value | Rule |
+|---|---|
+| Megapixels | From `pixels`; else estimated from `file_size_mb` ÷ (`bit_depth` ÷ 8), marked "estimated". Unknown bit depth: assume 24-bit for JPEG, 48-bit for TIFF, marked "estimated". |
+| Size class | From megapixels and film format (table below). No size info = no class. |
+| Cheapest / best roll scan | Lowest / highest current price per lab for the chosen format and process. Per-frame options excluded. |
+| Job total | Developing + scan, unless `includes_dev: true`. Marked when `includes_dev: unknown`. |
+| Price per MB | Current price ÷ `file_size_mb`. |
+| Last verified | Newest price reading date in the lab file. |
+| Price change | Newest vs previous reading, per price. |
+
+**Size classes** (megapixels):
+
+| Class | 35mm | 120 | Typical example |
+|---|---|---|---|
+| S | < 4 | < 8 | Frontier/Noritsu basic scan |
+| M | 4–12 | 8–25 | Frontier/Noritsu "large" scan |
+| L | 12–30 | 25–60 | Noritsu HS-1800 full resolution |
+| XL | ≥ 30 | ≥ 60 | Imacon or drum scan |
+
+---
+
+## 7. Validation
+
+One Pydantic schema in `src/filmlabs/schema.py` is the only definition of
+the data. From it we generate JSON Schema (editor autocomplete and inline
+errors) and TypeScript types (the site). Data is loaded strictly: no silent
+type conversion.
+
+### 7.1 Errors (block the merge)
+
+- Wrong types, unknown fields, values outside allowed lists.
+- Prices ≤ 0; dates in the future; invalid URLs.
+- `scanner` / equipment ids that don't exist in `equipment.yaml`.
+- File name doesn't match the lab's slug; duplicate slugs or names.
+- Price readings not newest-first, or two readings with the same date.
+- Coordinates outside `bounds`, or `area` not in `areas` (`city.yaml`).
+- Phone not a valid number for the region; `hours` not valid
+  `opening_hours` syntax.
+- Shorthand price used without `prices_as_of`.
+- A frame size listed in two variants of the same scan option.
+
+### 7.2 Warnings (shown in the pull request, don't block)
+
+- Price changed by more than 30% from the previous reading.
+- A higher size class costs less than a lower one at the same lab.
+- `includes_dev: unknown`.
+- Roll scan with no size information.
+- Website-sourced price older than 12 months.
+- `hours_verified` older than 6 months.
+- A current price is `kind: from` (exact price unknown).
+- Website points to Yelp or Instagram instead of the lab's own site.
+
+### 7.3 Where checks run
+
+- GitHub Actions on every pull request, set as a **required check** with
+  branch protection on `main`.
+- Locally before commit (pre-commit hook running `uv run filmlabs validate`).
+- Inside submission processing, before a pull request is opened.
+
+---
+
+## 8. Contributions
+
+### 8.1 Tally form
+
+| Field | Required | Notes |
+|---|---|---|
+| New lab or update? | Yes | Updates choose from the current lab list |
+| What changed / what they offer | Yes | Free text, plus optional quick fields: service, price, per roll or per frame, includes developing?, file size |
+| Where did this come from? | Yes | Lab website (URL required) · price list or receipt (photo upload) · in person · phone · I work at / own this lab |
+| Quick "contact info / hours changed" option | No | Skips the price questions |
+| Date seen | Yes | Defaults to today |
+| Email | Conditional | Required when the source can't be checked (in person, phone, no URL or photo); otherwise optional |
+
+### 8.2 Processing submissions
+
+```text
+Tally ─► collect ─► 1. draft YAML change ─► 2. validate + flag ─► 3. pull request
+                    (AI model)              (plain code)          (you review, merge)
+```
+
+1. **Collect:** a scheduled GitHub Action pulls new submissions from the
+   Tally API (or a Tally webhook, if it can authenticate to GitHub; to verify
+   at build time).
+2. **Draft:** an AI model turns the free text into a proposed YAML change.
+   This is the only AI step; it never decides whether data is correct.
+3. **Validate and flag:** the section 7 checks, plus:
+   - source URL broken or doesn't mention a price;
+   - new lab address can't be geocoded, or may duplicate an existing lab;
+   - source is `lab_staff`;
+   - per roll / per frame or `includes_dev` unclear.
+4. **Pull request:** one per submission, with the Tally submission ID and
+   the list of flags. Flagged pull requests get a `needs-follow-up` label and
+   a note to contact the submitter through Tally. No email in the pull
+   request.
+5. **Review:** you merge, edit or close. Merging deploys the site.
+
+### 8.3 Stale-price check
+
+A monthly GitHub Action re-fetches website-sourced URLs and opens an issue
+listing labs whose prices are more than 12 months old or whose page changed.
+
+It reports three outcomes separately, because they mean different things:
+
+- **changed:** page loads and differs from last time; check prices.
+- **unreachable:** blocked (403), certificate error, timeout. Common for
+  Yelp and Instagram; a certificate error on the lab's own site may mean it
+  closed. Check by hand.
+- **moved:** redirects to another domain (Contact Photo already does). The
+  lab may have rebranded or merged.
+
+---
+
+## 9. Build order
+
+Each phase ends with something working and checked before the next begins.
+
+### Phase 0: setup
+
+- `git init`, GitHub repository `filmlabs`, MIT `LICENSE`, branch
+  protection on `main`.
+- Server: web server, deploy user and key, DNS for the domain.
+- `uv` Python project and Astro project skeletons; Ruff, pytest, type
+  checker.
+- **Done when:** an empty validation and an empty site both run in GitHub
+  Actions, and a merge to `main` deploys a placeholder page over HTTPS.
+
+### Phase 1: data foundation
+
+- Pydantic schema, shorthand expansion, calculated values, validator.
+- Tests: valid and invalid fixture files; the Notion resolution tables as
+  calculator test cases.
+- `city.yaml` for NYC, and `examples/example-city/` that validates.
+- Migration script: Notion (with your 2026 updates) → `data/labs/*.yaml`,
+  with `notion-labs-2024.yaml` added as the older price reading, following
+  the dating rule in 11.1.
+- Manual review of every migrated lab, using the checklist in 11.2: real
+  scan options from the lab's site instead of Low/Med/High, `includes_dev`,
+  per-frame options moved to specialty scans, notes split into fields,
+  contact info and hours.
+- Geocode each location once; store coordinates.
+- `equipment.yaml` from the Notion Equipment database.
+- **Done when:** every lab file validates, CI rejects a deliberately broken
+  file, and every migrated price is traceable to Notion or the snapshot.
+
+### Phase 2: site MVP
+
+- Lab finder (map, list, table, job picker, filters), lab detail page,
+  scan resolution guide with calculator.
+- Contact-sheet design system.
+- **Done when:** a user can answer "cheapest 35mm C-41 dev + scan of at least
+  size class M near me" in under a minute on a phone, every number shown
+  matches the YAML, and both halves of the design check in 4.6 pass.
+
+### Phase 3: contributions
+
+- Tally form, submission processing, flags, pull requests; `/contribute`
+  and `/about`.
+- **Done when:** a test submission of each source type produces a correct,
+  correctly flagged pull request, and no personal data reaches the repo.
+
+### Phase 4: extras
+
+- Equipment page, price change notes on lab pages, city price index chart,
+  stale-price check, SQLite download.
+
+---
+
+## 10. Open questions
+
+1. **Register `filmlabs.nyc`.** Not registered as of 2026-12-05 (registry
+   lookup), but a registrar must confirm it's purchasable and not a premium
+   or reserved name. `.nyc` requires a New York City nexus: an individual
+   whose primary residence is in NYC, or an organisation with a physical
+   street address in NYC (no P.O. boxes).
+2. **AI model and cost** for the drafting step: decide in Phase 3.
+3. **Server details:** which Vultr machine, existing web server, DNS
+   provider. Decide in Phase 0.
+
+---
+
+## 11. Data notes from the Notion migration
+
+Found while reading the Notion data and from a 2026 price-check pass
+against lab websites; to resolve in Phase 1.
+
+### 11.1 Dating rule for migrated prices
+
+Notion only records when a *row* was last edited, not which fields were
+checked, so a partly updated row would make unchecked prices look current.
+The migration therefore compares each value with the 2024 snapshot:
+
+- **Changed since the snapshot:** new reading dated when it was changed,
+  source = the lab page it was checked against.
+- **Unchanged and confirmed** (listed as confirmed in 11.2): new reading
+  with today's date and the source page.
+- **Unchanged and not confirmed:** keeps only the 2024 reading. The lab
+  shows its true "last verified" age instead of a false new date.
+- **Assumed values** (e.g. one published price applied to both C-41 and
+  B&W) get a note saying so and a validation warning until confirmed.
+
+### 11.2 Per-lab checklist (as of 2026-12-05)
+
+Most labs publish more scan options than Notion's Low/Med/High (Picture
+House 10/20/30/40/50 MB, Bleecker JPEG/25/45–48/55/80 MB, LTI 18/24/48/80
+MB). This confirms the plan to store real options: migrate each lab's
+options from its site, not from the three Notion columns.
+
+| Lab | Status | To do |
+|---|---|---|
+| Exposure Therapy | ✅ Updated in Notion (all 16 prices: dev 7.99, scans 10.99 / 15.99 / 20.99) | Nothing |
+| Accurate Photo | Developing updated (C-41 7.99 / 8.99, B&W 8.99 / 9.99 for 35mm / 120) | Scans: site standard JPEG 14.99 / 19.99 / 15.99 / 20.99 vs Notion Low 13.99 / 18.99 / 14.99 / 19.99; 35mm Med (22.99 / 23.99) has no match on the site |
+| Picture House | Developing updated (C-41 10, B&W 16) | All scans: map the site's 5 MB tiers |
+| LTI Lightside | Developing set to 9 for C-41 and B&W | **Assumption:** the site lists one "Film Processing Only" price. Confirm it covers B&W. Scans: site tiers 18 / 24 / 48 / 80 MB |
+| Pro Image | Developing confirmed (C-41 8.95, B&W 9.95) | Scans: site Standard TIFF $16, hi-res $29, pro $40 vs Notion 15.95 / 27.95 / 37.95; site contradicts itself ("$20 minimum scan price" vs $8 standard JPEG) → likely `minimum_charge` |
+| Photodom | Not updated | Developing: site "from $8" vs Notion 6 → `kind: from`. Scans: site "from $6" (Noritsu), "from $9" (Frontier) vs Notion 12 / 17 / 20 |
+| Bleecker Digital | Not updated | Scans: map JPEG / 25 / 45–48 / 55 / 80 MB options |
+| Kubus Photo | Not updated | Developing: site 35mm $8.50, 120 $7.00 vs Notion. **Unsure the page matched the right lab.** Check by hand |
+| CRC | Not updated | 35mm B&W Low/High blank; site 35mm low-res bundle $18.90; map Med/High |
+| Contact Photo | Not updated | Low: site "from $17.25" (dev + scan) vs 16.25; developing "from $7.00" vs 8.25. **Site redirects to thefilmlabnyc.com:** check for rebrand or merger |
+| Griffin Editions | Not updated | Site lists no C-41 or scan prices. Check by hand. (Notion spells it "Grifin": fix) |
+| Sammy Photo Lab | Not checkable (Yelp 403) | 35mm High = $5 is the per-frame 40 MB scan → specialty scan. Check by hand |
+| B&H | Not checkable (403) | Check by hand |
+| Eliz Digital | Not checkable (Yelp 403) | Check by hand |
+| Photo Life | Not checkable (Instagram) | Check by hand |
+| Luster | Not checkable (certificate error) | Check by hand; confirm still open |
+| The Color House | Not checkable (certificate error) | Check by hand; confirm still open |
+| NYC Film Lab | No prices on services page | Check by hand |
+| Nice | No prices on homepage | Check by hand |
+| 5R Photo Lab | Prices didn't load | Check by hand |
+| Quick Color Photo | No film prices on site | Notion C-41 Low 18 unconfirmed |
+| NYC Photo Lab, PhotoReal | No website in Notion | Find a site or drop |
+| Duggal | No film services listed | Probably drop |
+
+### 11.3 Other notes
+
+- Empty or nearly empty rows: NYC Photo Lab, PhotoReal ("sends out scans"),
+  Duggal (no prices).
+- Sammy's "High" scan is per frame (40 MB): moves to specialty scans.
+- Pro Image has two locations.
+- Some websites point to Yelp or Instagram (Sammy's, Eliz Digital, Photo
+  Life).
+- Notes that become structured fields: delivery fees (Sammy's, Bleecker,
+  Kubus), TIFF upgrade (B&H), drum scans (The Color House, Luster), Imacon
+  (CRC), scanner rental (Contact Photo), raw scans (NYC Film Lab), custom
+  scanning (Nice), discounts (Picture House, Kubus, Nice).
+- "Scan price includes dev?" is unclear for Sammy's and Picture House.
+- The untitled "New database" in Notion is empty; the resolution guide
+  replaces it.

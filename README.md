@@ -1,0 +1,28 @@
+# filmlabs
+
+A community resource for finding and comparing film photo labs in a city:
+where they are, what they charge, what equipment they use, and how their
+prices change over time. **New York City is the first instance**
+(`filmlabs.nyc`).
+
+- Data lives in YAML files in this repo; every change arrives as a pull
+  request. See [PLAN.md](PLAN.md) for the full plan.
+- Code licence: MIT. Data licence (`data/`): CC BY 4.0 — reusers must
+  credit the project.
+
+## Development
+
+```sh
+uv sync                 # Python tooling (schema, validation, exports)
+uv run filmlabs validate
+uv run pytest
+
+cd site && npm install  # the site (Astro)
+npm run dev
+```
+
+## Start your own city
+
+Fork this repo, replace `city.yaml` and `data/` (start from
+`examples/example-city/`), set up your contribution form and hosting, and
+deploy. Details in [PLAN.md](PLAN.md) section 6.0.

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lab finder on a phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F4F2EC}
+a{color:#141414}a:hover{color:#C8202A}
+</style>
+</helmet>
+<div style="width: 390px; height: 1180px; overflow: hidden; font-family: Archivo, system-ui, sans-serif; color: #141414; background: #F4F2EC">
+
+<header style="background: #141414; color: #F4F2EC; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-top: 8px dashed #F4F2EC; border-bottom: 8px dashed #F4F2EC">
+<a href="Mobile.dc.html" style="color: #F4F2EC; text-decoration: none; font-weight: 800; font-size: 24px">filmlabs<span style="color: #E8A33D">.nyc</span></a>
+<button aria-label="Menu" style="margin-left: auto; width: 44px; height: 44px; background: transparent; border: 1.5px solid #6E6A61; border-radius: 4px; color: #F4F2EC; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"></path></svg>
+</button>
+</header>
+
+<section style="padding: 18px 16px 14px; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid #D8D3C7">
+<h1 style="margin: 0; font-size: 28px; line-height: 1.05; font-weight: 800">What does your roll cost?</h1>
+<button style="display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 52px; padding: 10px 14px; background: #141414; color: #F4F2EC; border: 0; border-radius: 4px; font: 600 16px Archivo, sans-serif; text-align: left">
+<span>35mm · C-41 · cheapest scan</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #E8A33D">Change</span>
+</button>
+<div style="display: flex; gap: 8px; overflow-x: auto">
+<button style="flex: none; font: 600 14px Archivo, sans-serif; padding: 8px 14px; min-height: 44px; border-radius: 22px; border: 1.5px solid #141414; background: #FBFAF6">Filters · 1</button>
+<button style="flex: none; font: 500 14px Archivo, sans-serif; padding: 8px 14px; min-height: 44px; border-radius: 22px; border: 2px solid #C8202A; color: #C8202A; background: #FBFAF6">Open now</button>
+<button style="flex: none; font: 500 14px Archivo, sans-serif; padding: 8px 14px; min-height: 44px; border-radius: 22px; border: 1.5px solid #BDB8AD; background: transparent">Sort: total price</button>
+</div>
+<div style="display: flex; border: 1.5px solid #141414; border-radius: 4px; overflow: hidden" role="group" aria-label="View">
+<button style="flex: 1; min-height: 44px; border: 0; background: #141414; color: #F4F2EC; font: 600 15px Archivo, sans-serif">List</button>
+<button style="flex: 1; min-height: 44px; border: 0; background: #FBFAF6; color: #141414; font: 600 15px Archivo, sans-serif">Map</button>
+</div>
+</section>
+
+<section style="padding: 14px 16px; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 14px; color: #3A3732"><b>9 labs</b> open now can do this job</p>
+<sc-for list="{{labs}}" as="l" hint-placeholder-count="5">
+<a href="LabDetail.dc.html" style="display: block; text-decoration: none; color: inherit; background: #141414; padding: 0 8px 8px">
+<div style="display: flex; justify-content: space-between; padding: 4px 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #E8A33D; letter-spacing: 1px"><span>▸ {{l.n}}</span><span>{{l.area}}</span></div>
+<div style="background: #FBFAF6; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px">
+<span style="font-size: 18px; font-weight: 700">{{l.name}}</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 22px; white-space: nowrap">{{l.total}}</span>
+</div>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #5E5A52">{{l.split}}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: #3A3732"><span>{{l.dist}}</span><span>{{l.turn}}</span><span style="{{l.ageStyle}}">{{l.age}}</span></div>
+</div>
+</a>
+</sc-for>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const raw = [
+      ['Photo Life', 'CROWN HEIGHTS', '$12.00', 'dev $6 + scan $6', '2.1 mi', 'turnaround —', 'checked 2 yrs ago', true],
+      ['Kubus Photo', 'GREENPOINT', '$17.57', 'dev $5.16 + scan $12.41', '1.4 mi', 'turnaround —', 'checked 2 yrs ago', true],
+      ['Photodom', 'BUSHWICK', 'from $18', 'dev from $6 + scan $12', '2.6 mi', 'same day', 'checked 2 yrs ago', true],
+      ['Eliz Digital', 'NOLITA', '$18.50', 'dev $7 + scan $11.50', '2.9 mi', '2 days', 'checked 2 yrs ago', true],
+      ['Exposure Therapy', 'WILLIAMSBURG', '$18.98', 'dev $7.99 + scan $10.99', '0.6 mi', '3 days', 'checked today', false],
+      ['Accurate Photo', 'PARK SLOPE', '$20.98', 'dev $6.99 + scan $13.99', '4.0 mi', 'same day', 'checked 2 yrs ago', true]
+    ];
+    return {
+      labs: raw.map((r, i) => ({ n: String(i + 1).padStart(2, '0'), name: r[0], area: r[1], total: r[2], split: r[3], dist: r[4], turn: r[5], age: r[6], ageStyle: r[7] ? 'color: #A4161E' : 'color: #2F6B3A' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lab page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#F4F2EC}
+a{color:#141414}a:hover{color:#C8202A}
+td,th{padding:10px 12px;text-align:left;border-bottom:1px solid #E2DED4;font-size:15px}
+th{font-size:12px;font-weight:500;color:#5E5A52}
+</style>
+</helmet>
+<div style="font-family: Archivo, system-ui, sans-serif; color: #141414; background: #F4F2EC; min-height: 1560px">
+
+<header style="background: #141414; color: #F4F2EC; display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 32px; padding: 18px 32px; border-top: 10px dashed #F4F2EC; border-bottom: 10px dashed #F4F2EC">
+<a href="Main.dc.html" style="color: #F4F2EC; text-decoration: none; font-weight: 800; font-size: 30px; letter-spacing: -0.5px">filmlabs<span style="color: #E8A33D">.nyc</span></a>
+<nav style="margin-left: auto; display: flex; gap: 24px; font-size: 15px; font-weight: 500">
+<a href="Main.dc.html" style="color: #F4F2EC">Labs</a>
+<a href="#" style="color: #C9C4B8; text-decoration: none">Scan guide</a>
+<a href="#" style="color: #C9C4B8; text-decoration: none">Equipment</a>
+</nav>
+</header>
+
+<div style="max-width: 1200px; margin: 0 auto; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 28px">
+<a href="Main.dc.html" style="font-size: 14px">← All labs</a>
+
+<section style="display: flex; flex-wrap: wrap; gap: 28px">
+<div style="flex: 999 1 520px; display: flex; flex-direction: column; gap: 12px">
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #8B5A12; letter-spacing: 1px">WILLIAMSBURG · BROOKLYN</div>
+<h1 style="margin: 0; font-size: 52px; line-height: 1.05; font-weight: 800">Exposure Therapy</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 15px">
+<span style="background: #2F6B3A; color: #fff; padding: 3px 10px; border-radius: 3px; font-weight: 600">Open now</span>
+<span>615 Marcy Ave, Brooklyn, NY 11206</span>
+<span style="font-family: 'IBM Plex Mono', monospace">[phone]</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 15px">
+<a href="#">exposuretherapy.nyc</a><a href="#">Instagram</a><a href="#">[email]</a>
+</div>
+<table style="border-collapse: collapse; max-width: 360px; margin-top: 4px">
+<tbody>
+<tr><td style="padding: 4px 12px 4px 0; color: #5E5A52">Mon–Fri</td><td style="padding: 4px 0; font-family: 'IBM Plex Mono', monospace">[hours]</td></tr>
+<tr><td style="padding: 4px 12px 4px 0; color: #5E5A52">Sat–Sun</td><td style="padding: 4px 0; font-family: 'IBM Plex Mono', monospace">[hours]</td></tr>
+</tbody>
+</table>
+<p style="margin: 0; font-size: 13px; color: #5E5A52">Hours checked: [date]</p>
+</div>
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 200px; border: 10px solid #141414; background: #ECE9E2; position: relative" aria-label="Map of the lab's location">
+<div style="position: absolute; left: 0; right: 0; top: 46%; height: 10px; background: #D8D3C7"></div>
+<div style="position: absolute; top: 0; bottom: 0; left: 38%; width: 10px; background: #D8D3C7"></div>
+<div style="position: absolute; left: 42%; top: 30%; background: #141414; color: #F4F2EC; font: 600 13px 'IBM Plex Mono', monospace; padding: 4px 8px; outline: 3px solid #C8202A; outline-offset: 3px">Exposure Therapy</div>
+</div>
+<div style="background: #FBFAF6; border: 1.5px solid #141414; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 13px; color: #5E5A52">Prices last checked</div>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 20px; font-weight: 600">5 Dec 2026 <span style="font-size: 13px; font-weight: 500; color: #2F6B3A">· today</span></div>
+<div style="font-size: 13px; color: #5E5A52">Source: lab website</div>
+<a href="#" style="align-self: flex-start; margin-top: 4px; font-weight: 700; font-size: 14px; text-decoration: none; border: 2px solid #C8202A; color: #C8202A; padding: 9px 14px; border-radius: 3px">Report outdated info</a>
+</div>
+</div>
+</section>
+
+<sc-for list="{{sections}}" as="s" hint-placeholder-count="2">
+<section style="background: #141414; padding: 0 10px 10px">
+<div style="display: flex; justify-content: space-between; padding: 6px 4px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #E8A33D; letter-spacing: 1px"><span>▸ {{s.n}}</span><span>{{s.edge}}</span><span>{{s.n}}A</span></div>
+<div style="background: #FBFAF6; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">{{s.title}}</h2>
+<p style="margin: 0; font-size: 14px; color: #5E5A52">{{s.sub}}</p>
+<div style="overflow-x: auto">
+<table style="border-collapse: collapse; width: 100%; min-width: 640px">
+<thead><tr><sc-for list="{{s.head}}" as="h" hint-placeholder-count="5"><th>{{h}}</th></sc-for></tr></thead>
+<tbody>
+<sc-for list="{{s.rows}}" as="r" hint-placeholder-count="3">
+<tr><sc-for list="{{r}}" as="c" hint-placeholder-count="5"><td style="{{c.style}}">{{c.t}}</td></sc-for></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</sc-for>
+
+<section style="display: flex; flex-wrap: wrap; gap: 20px">
+<div style="flex: 1 1 280px; border: 1.5px solid #141414; background: #FBFAF6; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 18px">Specialty scans</h2>
+<p style="margin: 0; font-size: 14px; color: #5E5A52">None listed. Drum, Imacon or flatbed scans here? <a href="#">Tell us</a>.</p>
+</div>
+<div style="flex: 1 1 280px; border: 1.5px solid #141414; background: #FBFAF6; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 18px">Sheet film</h2>
+<p style="margin: 0; font-size: 14px; color: #5E5A52">Unknown whether they develop 4x5 or 8x10. <a href="#">Tell us</a>.</p>
+</div>
+<div style="flex: 1 1 280px; border: 1.5px solid #141414; background: #FBFAF6; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 18px">Equipment &amp; delivery</h2>
+<p style="margin: 0; font-size: 14px">Agfa scanner (Low) · Noritsu (Medium, High)</p>
+<p style="margin: 0; font-size: 14px">Scans delivered by email</p>
+</div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mono = 'font-family: "IBM Plex Mono", monospace; white-space: nowrap; text-align: right';
+    const c = (t, kind) => ({ t, style: kind === 'num' ? mono + '; font-weight: 600' : kind === 'up' ? mono + '; color: #A4161E; font-size: 13px' : kind === 'muted' ? 'color: #5E5A52; font-size: 14px' : '' });
+    const dev = (f, p) => [c(f), c(p), c('$7.99', 'num'), c('+$0.49 since Oct 2024', 'up'), c('3 days', 'muted')];
+    const scan = (n, mb, cls, p, ch) => [c(n), c(mb, 'muted'), c(cls, 'muted'), c(p, 'num'), c(ch, 'up')];
+    return {
+      sections: [
+        { n: '01', edge: 'DEVELOPING', title: 'Developing', sub: 'Per roll, without scans. Same price for every 120 frame size.',
+          head: ['Film', 'Process', 'Price', 'Change', 'Turnaround'],
+          rows: [dev('35mm', 'C-41'), dev('35mm', 'B&W'), dev('120', 'C-41'), dev('120', 'B&W')] },
+        { n: '02', edge: 'ROLL SCANS', title: 'Roll scans', sub: 'Per roll, added to developing. 35mm and 120, C-41 and B&W, same price.',
+          head: ['Option', 'File size', 'Size class', 'Price', 'Change'],
+          rows: [scan('Low', 'Not published', '—', '$10.99', '+$0.99 since Oct 2024'), scan('Medium', '18 MB', 'M (estimated)', '$15.99', '+$0.99 since Oct 2024'), scan('High', 'Not published', '—', '$20.99', '+$0.99 since Oct 2024')] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
