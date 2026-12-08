@@ -165,23 +165,27 @@ def _check_roll_scans(lab: Lab, ctx: str, report: Report) -> None:
     if no_size:
         report.warn(ctx, f"no size information for scans: {', '.join(no_size)}")
     # A higher size class must not cost less than a lower one (7.2).
-    # Compared only within the same file type: megapixels estimated from
-    # file size shift with bit depth (a 25 MB 48-bit TIFF is ~4 MP, a
-    # 25 MB JPEG ~8 MP), so cross-type pairs are false positives.
+    # Compared only within the same process and file type: megapixels
+    # estimated from file size shift with bit depth (a 25 MB 48-bit TIFF
+    # is ~4 MP, a 25 MB JPEG ~8 MP), and process premiums (E-6 costs more
+    # everywhere) are not pricing anomalies.
     inversions: set[tuple[str, str]] = set()
     for film_format in ("35mm", "120"):
-        priced: list[tuple[str, float, str, str | None]] = []
+        priced: list[tuple[str, float, str, str | None, str]] = []
         for scan in lab.roll_scans:
             if film_format not in scan.formats or scan.billing != "per_roll":
                 continue
             resolution = derive.resolution_for(scan, film_format)
             price = derive.scan_price_for(scan)
             if resolution is not None and resolution.size_class and price is not None:
-                priced.append((resolution.size_class, price, scan.label, scan.file_type))
+                for process in scan.processes:
+                    priced.append(
+                        (resolution.size_class, price, scan.label, scan.file_type, process)
+                    )
         for a, b in [(a, b) for i, a in enumerate(priced) for b in priced[i + 1 :]]:
-            class_a, price_a, label_a, type_a = a
-            class_b, price_b, label_b, type_b = b
-            if type_a != type_b:
+            class_a, price_a, label_a, type_a, proc_a = a
+            class_b, price_b, label_b, type_b, proc_b = b
+            if type_a != type_b or proc_a != proc_b:
                 continue
             rank_a, rank_b = derive.CLASS_RANK[class_a], derive.CLASS_RANK[class_b]
             if rank_a > rank_b and price_a < price_b:

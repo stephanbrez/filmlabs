@@ -1,98 +1,180 @@
 # The Color House
-# Migrated from the Notion database via the 2024 snapshot
-# (data/snapshots/notion-labs-2024.yaml); see
-# docs/migration-review.md for the per-lab review state.
+# Reviewed against the lab's site on 2026-12-08 (http://thecolorhouseny.com/,
+# https serves a broken certificate). Pricing is spread across several pages;
+# C-41 and B&W develop-only prices are no longer published there, so those
+# keep their 2024 Notion readings. E-6 is new (the snapshot had none).
+# reviewed: 2026-12-08
 name: The Color House
-status: unverified
+status: open
 website: http://thecolorhouseny.com/
+contact:
+  email: order@thecolorhouseny.com
 locations:
-- address: 177 Lafayette St New York, NY 10013
-  area: manhattan
-  lat: 40.7204339
-  lng: -73.9985361
-developing:
-- format: 35mm
-  process: c41
-  price: 8.65
-- format: 35mm
-  process: bw
-  price: 8.65
-- format: '120'
-  process: c41
-  price: 8.65
-- format: '120'
-  process: bw
-  price: 8.65
-roll_scans:
-- label: Low
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price: 16.65
-- label: Low
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 18.65
-- label: Medium
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price: 35
-- label: Medium
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 37
-- label: High
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price: 80
-- label: High
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 82
-specialty_scans:
-- type: drum
-  label: Drum scan
-  billing: per_frame
-  variants:
-  - formats:
-    - 35mm
-    - '120'
-    quote_required: true
-  notes: 'Notion note: drum scans available for 20/50/60 - mapping unclear.'
-notes: Refrema dip & dunk? Drum scans available for 20/50/60
-processing_equipment:
-- refrema-dip-dunk
+  - address: 177 Lafayette Street, New York, NY 10013
+    area: manhattan
+    lat: 40.7204343
+    lng: -73.9985402
+    phone: "+12124317100"
+delivery: [ftp, download]
+notes: >-
+  E-6 runs in a dip-and-dunk processor with a 3-hour standard turnaround;
+  rush processing available, push/pull $2 per stop. 220: E-6 $21.65. The
+  site no longer lists C-41/B&W develop-only prices (bundles only), and the
+  drum-scan page lists "up to 300 MB" twice ($150 and $225) without
+  explaining the difference - confirm both at the next price check. The
+  site carries injected spam links in its footer; content pages look
+  otherwise maintained.
+
 prices_as_of:
-  date: 2024-10-19
-  source:
-    type: snapshot
-    ref: notion-labs-2024
+  date: 2026-12-08
+  source: { type: website, url: http://thecolorhouseny.com/e6-processing-2/ }
+
+developing:
+  - format: 35mm
+    process: c41
+    price:
+      - amount: 8.65
+        date: 2024-10-19
+        source: { type: snapshot, ref: notion-labs-2024 }
+  - format: 35mm
+    process: bw
+    price:
+      - amount: 8.65
+        date: 2024-10-19
+        source: { type: snapshot, ref: notion-labs-2024 }
+  - format: "120"
+    process: c41
+    price:
+      - amount: 8.65
+        date: 2024-10-19
+        source: { type: snapshot, ref: notion-labs-2024 }
+  - format: "120"
+    process: bw
+    price:
+      - amount: 8.65
+        date: 2024-10-19
+        source: { type: snapshot, ref: notion-labs-2024 }
+  - format: 35mm
+    process: e6
+    price: 12.65
+    turnaround: same-day
+  - format: "120"
+    process: e6
+    price: 12.65
+    turnaround: same-day
+
+roll_scans:
+  - label: Process + 24 MB JPEG
+    formats: [35mm, "120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 24
+    bit_depth: 24
+    price: 20.65
+  - label: Process + 24 MB JPEG
+    formats: [35mm, "120"]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 24
+    bit_depth: 24
+    price: 30.65
+  - label: Process + 18 MB TIFF
+    formats: [35mm, "120"]
+    processes: [c41]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 18
+    bit_depth: 48
+    price: 23.65
+  - label: Process + 18 MB TIFF
+    formats: [35mm, "120"]
+    processes: [bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 18
+    bit_depth: 48
+    price: 26.65
+  - label: Process + 18 MB TIFF
+    formats: [35mm, "120"]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 18
+    bit_depth: 48
+    price: 38.15
+  - label: Process + 24 MB TIFF
+    formats: [35mm, "120"]
+    processes: [c41]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 24
+    bit_depth: 48
+    price: 28.65
+  - label: Process + 24 MB TIFF
+    formats: [35mm, "120"]
+    processes: [bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 24
+    bit_depth: 48
+    price: 31.65
+  - label: Process + 24 MB TIFF
+    formats: [35mm, "120"]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 24
+    bit_depth: 48
+    price: 45.65
+
+specialty_scans:
+  - type: drum
+    label: Drum scan
+    billing: per_frame
+    variants:
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 15, output: "up to 15 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 20, output: "up to 25 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 30, output: "up to 35 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 45, output: "up to 45 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 50, output: "up to 55 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 60, output: "up to 75 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 65, output: "up to 100 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 85, output: "up to 150 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 100, output: "up to 200 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 150, output: "up to 300 MB" }
+    notes: >-
+      The lab specializes in drum scans; sizes and formats are not
+      restricted on the site. A second "up to 300 MB" line at $225 exists
+      on the page - see notes.
+
+  - type: flatbed
+    label: Flatbed scan
+    billing: per_frame
+    variants:
+      - { formats: [8x10], price: 10, output: "100% TIFF, 20 MB" }
+      - { formats: [8x10], price: 20, output: "200% TIFF, 82 MB" }
+      - { formats: [8x10], price: 40, output: "300% TIFF, 185 MB" }
+    notes: >-
+      Also priced for sizes we don't list yet: 9x12 $15/$30/$60,
+      11x14 $25/$50/$90, 12x18 $35/$70/$120 (100/200/300% TIFF).
+
+sheet_film:
+  develops: [e6]
+  sizes: [4x5, 5x7, 8x10]
+  price_per_sheet: 4.75
+  notes: >-
+    E-6 sheet processing per sheet: 4x5 $4.75, 5x7 $7.10, 8x10 $10.85,
+    11x14 $15 (size not in our list yet). C-41 and B&W sheet prices not
+    published.
+
+processing_equipment: [refrema-dip-dunk]
