@@ -41,6 +41,11 @@ SNAPSHOT_REF = "notion-labs-2024"
 DROPPED = {"Duggal", "NYC Photo Lab", "PhotoReal"}  # plan 11.2/11.3
 NAME_FIXES = {"Grifin Editions": "Griffin Editions"}  # plan 11.2
 
+# Labs whose file is now hand-maintained after the per-lab review
+# (plan 11.2); migration leaves them alone. Key: snapshot lab name.
+# Value: review date, shown in docs/migration-review.md.
+REVIEWED: dict[str, date] = {"Luster": date(2026, 12, 8)}
+
 DELIVERY_MAP = {"USB": "usb", "E-mail": "email", "CD": "cd", "Website": "download"}
 
 # Notion Equipment database page ids -> data/equipment.yaml ids (resolved
@@ -590,6 +595,12 @@ def write_review_doc(migrated: list[tuple[str, dict]]) -> None:
         "|---|---|---|---|",
     ]
     for name, lab in migrated:
+        if "_reviewed" in lab:
+            lines.append(
+                f"| {name} | reviewed {lab['_reviewed']} | hand-maintained | "
+                f"see data/labs/ (migration no longer regenerates it) |"
+            )
+            continue
         verified = lab.get("status") == "open"
         lines.append(
             f"| {name} | {'checked 2026-12-05' if verified else 'unverified'} "
@@ -636,6 +647,10 @@ def main() -> None:
         name = NAME_FIXES.get(entry["name"], entry["name"])
         if name in DROPPED:
             print(f"dropped: {name}")
+            continue
+        if entry["name"] in REVIEWED:
+            print(f"skipped (reviewed {REVIEWED[entry['name']]}): {name}")
+            migrated.append((name, {"_reviewed": REVIEWED[entry["name"]]}))
             continue
         addresses = entry["address"]
         if isinstance(addresses, str):
