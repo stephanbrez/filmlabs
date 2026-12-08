@@ -1,16 +1,16 @@
 # Quick Color Photo
-# Migrated from the Notion database via the 2024 snapshot
-# (data/snapshots/notion-labs-2024.yaml); see
+# Migrated from the Notion database via the 2024 snapshot; see
 # docs/migration-review.md for the per-lab review state.
-# Triaged 2026-12-08: the site (including its price-list page) lists NO
-# film services at all - it is a custom print lab. Notion's C-41 dev+scan
-# $18 is unconfirmed and the lab may not develop film: confirm by phone
-# (212-253-5071) or drop per plan 11.3.
+# Reviewed 2026-12-08: the lab's price list (quickcolorlabnyc.com/
+# price-list/) carries film services as a scanned image; transcribed and
+# confirmed by the site owner (Stephan). They list 35mm COMBOS ONLY - no
+# dev-only, no 120, no E-6, and no scan sizes. Notion's "C-41 Low $18" is
+# the develop + hi-res scans combo, unchanged since 2024 (history kept).
 name: Quick Color Photo
-status: unverified
+status: open
 contact:
   email: qcplfoto@aol.com
-website: https://quickcolorlabnyc.com/
+website: https://quickcolorlabnyc.com/price-list/
 locations:
 - address: 119 W 23rd Str, New York, NY 10011
   area: manhattan
@@ -20,24 +20,32 @@ locations:
   lat: 40.7435881
   lng: -73.9933365
 roll_scans:
-- label: Low
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  includes_dev: unknown
+- label: Develop + hi-res scans (combo)
+  formats: [35mm]
+  processes: [c41]
+  includes_dev: true
   billing: per_roll
-  price: 18
+  price:
+  - amount: 18
+    date: 2026-12-08
+    source: { type: website, url: https://quickcolorlabnyc.com/price-list/ }
+  - amount: 18
+    date: 2024-10-25
+    source: { type: snapshot, ref: notion-labs-2024 }
+- label: Develop + hi-res scans + 4x6 prints (combo)
+  formats: [35mm]
+  processes: [c41]
+  includes_dev: true
+  billing: per_roll
+  price: 28
 notes: >-
-  Print-focused custom lab (second phone 917-608-9724). No film services
-  listed on the site (checked 2026-12-08) - Notion's C-41 dev+scan $18
-  unconfirmed. Not responsible for jobs left over 30 days; pickup only
-  unless shipping added. Mini-lab prints tiered by quantity (4x6 from
-  $2.50 down to $0.75 at 101+; 5x7 from $3.00 to $1.25).
+  Print-focused custom lab (second phone 917-608-9724). Film services are
+  35mm combos only (price list is an image; scan sizes not published):
+  dev + 4x6 prints $18; dev + hi-res scans $18; dev + prints & scans $28.
+  Not responsible for jobs left over 30 days; pickup only unless shipping
+  added. Mini-lab prints tiered by quantity (4x6 from $2.50 down to $0.75
+  at 101+; 5x7 from $3.00 to $1.25).
 
 prices_as_of:
-  date: 2024-10-25
-  source:
-    type: snapshot
-    ref: notion-labs-2024
+  date: 2026-12-08
+  source: { type: website, url: https://quickcolorlabnyc.com/price-list/ }

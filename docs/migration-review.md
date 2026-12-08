@@ -28,7 +28,10 @@ Migrated 21 labs from `data/snapshots/notion-labs-2024.yaml` on 2026-12-05, foll
 
 ## Notes for the review pass
 
-- Dropped per plan 11.3: Duggal, NYC Photo Lab, PhotoReal.
+- Dropped per plan 11.3: Duggal, NYC Photo Lab. PhotoReal stays on the
+  manual verify list (still operating per the site owner, 2026-12-08) but
+  its Notion row was empty - no address, website or prices to migrate;
+  verify in person, then add a lab file.
 - The 2026-12-08 review pass confirmed every reviewed lab against its own
   site; labs with 'Remaining work' below need a human (prices posted in
   store only, blocked sites, or unpublished prices). The Phase 3 contact
