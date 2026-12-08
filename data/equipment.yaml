@@ -83,7 +83,8 @@
   category: minilab
   description: >-
     Common minilab scanner family; basic scans are small JPEGs (size
-    class S or M).
+    class S or M). Photodom runs a Frontier SP-3000 with full-border
+    scans; other labs' exact models may differ.
 
 - id: imacon-949
   name: Imacon 949 (Flextight)
