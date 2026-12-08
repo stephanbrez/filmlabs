@@ -77,6 +77,9 @@ REVIEWED: dict[str, date] = {
     # Triaged 2026-12-08: site lists no film services; pending user
     # decision (confirm by phone or drop per plan 11.3).
     "Quick Color Photo": date(2026, 12, 8),
+    # Added 2026-12-08 at the site owner's request; film developing to be
+    # verified in person - hand-maintained until then.
+    "Ridgewood Photo": date(2026, 12, 8),
 }
 
 DELIVERY_MAP = {"USB": "usb", "E-mail": "email", "CD": "cd", "Website": "download"}
@@ -190,6 +193,9 @@ TODO = {
     "names only). Alive and moved to 996 Nostrand Ave; contact info confirmed 2026-12-08.",
     "5R Photo Lab": "Manual price check needed: site pricing page is under construction "
     "('call for pricing'). Contact info confirmed 2026-12-08.",
+    "Ridgewood Photo": "In-person verification needed: print shop on its site, no film "
+    "services listed, online store dead. Site owner verifies whether they develop film; "
+    "file has no prices until then.",
 }
 SCANNER_MAP = {
     "7fd12895b7e84f08a4f5db2df01047ed": "noritsu-hs-1800",

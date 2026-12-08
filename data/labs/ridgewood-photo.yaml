@@ -1,0 +1,24 @@
+# Ridgewood Photo
+# Added 2026-12-08 at the site owner's request. Their website is a small
+# print-shop page (no film services listed; the store.ridgewoodphoto.com
+# subdomain no longer resolves). Film developing is to be verified in
+# person - until then this file has no prices.
+name: Ridgewood Photo
+status: unverified
+website: http://ridgewoodphoto.com
+contact:
+  email: qlp2004@gmail.com
+locations:
+  - address: 55-23 Myrtle Ave, Ridgewood, NY 11385
+    area: queens
+    lat: 40.7001334
+    lng: -73.9076915
+    phone: "+17183817477"
+    hours: "Mo-Sa 10:00-20:00; Su off"
+    hours_verified: 2026-12-08
+notes: >-
+  Neighborhood shop on Myrtle Ave in Ridgewood, Queens - first lab in
+  our data outside Brooklyn/Manhattan. Their site advertises print
+  products only and their online store subdomain is dead; whether they
+  still develop film is unconfirmed (site owner will verify in person).
+  Contact details and hours are from their own site (2026-12-08).
