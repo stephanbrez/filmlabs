@@ -1,0 +1,173 @@
+# Accurate Photo
+# Migrated from the Notion database via the 2024 snapshot
+# (data/snapshots/notion-labs-2024.yaml); see
+# docs/migration-review.md for the per-lab review state.
+name: Accurate Photo
+status: open
+website: https://www.accuratephotoshop.com/#menu-section
+locations:
+- address: 639 5th Avenue, Brooklyn, NY 11215
+  area: brooklyn
+  lat: 40.6628451
+  lng: -73.991657
+developing:
+- format: 35mm
+  process: c41
+  price:
+  - amount: 7.99
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://www.accuratephotoshop.com/#menu-section
+  - amount: 6.99
+    date: 2024-10-22
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+  turnaround: same-day
+- format: 35mm
+  process: bw
+  price:
+  - amount: 8.99
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://www.accuratephotoshop.com/#menu-section
+  - amount: 7.99
+    date: 2024-10-22
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+  turnaround: same-day
+- format: '120'
+  process: c41
+  price:
+  - amount: 8.99
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://www.accuratephotoshop.com/#menu-section
+  - amount: 7.99
+    date: 2024-10-22
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+  turnaround: same-day
+- format: '120'
+  process: bw
+  price:
+  - amount: 9.99
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://www.accuratephotoshop.com/#menu-section
+  - amount: 8.99
+    date: 2024-10-22
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+  turnaround: same-day
+roll_scans:
+- label: Low
+  formats:
+  - 35mm
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price:
+  - amount: 14.99
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://www.accuratephotoshop.com/#menu-section
+  - amount: 13.99
+    date: 2024-10-22
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+- label: Low
+  formats:
+  - 35mm
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price:
+  - amount: 19.99
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://www.accuratephotoshop.com/#menu-section
+  - amount: 18.99
+    date: 2024-10-22
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+- label: Low
+  formats:
+  - '120'
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price:
+  - amount: 15.99
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://www.accuratephotoshop.com/#menu-section
+  - amount: 14.99
+    date: 2024-10-22
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+- label: Low
+  formats:
+  - '120'
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price:
+  - amount: 20.99
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://www.accuratephotoshop.com/#menu-section
+  - amount: 19.99
+    date: 2024-10-22
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+- label: Medium
+  formats:
+  - 35mm
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price:
+  - amount: 22.99
+    date: 2024-10-22
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+- label: Medium
+  formats:
+  - 35mm
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price:
+  - amount: 23.99
+    date: 2024-10-22
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+prices_as_of:
+  date: 2026-12-05
+  source:
+    type: website
+    url: https://www.accuratephotoshop.com/#menu-section

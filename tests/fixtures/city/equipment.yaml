@@ -1,0 +1,12 @@
+# Equipment for validator fixtures.
+- id: example-minilab-scanner
+  name: Example Minilab Scanner
+  kind: scanner
+  category: minilab
+  description: Placeholder minilab scanner.
+
+- id: example-dip-dunk
+  name: Example dip & dunk line
+  kind: processor
+  category: dip-dunk
+  description: Placeholder dip-and-dunk processor.

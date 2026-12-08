@@ -1,0 +1,155 @@
+# LTI Lightside
+# Migrated from the Notion database via the 2024 snapshot
+# (data/snapshots/notion-labs-2024.yaml); see
+# docs/migration-review.md for the per-lab review state.
+name: LTI Lightside
+status: open
+website: https://lti-lightside.artstorefronts.com/film-processing-proofing
+locations:
+- address: 34 E 30th St New York, NY 10016
+  area: manhattan
+  lat: 40.7447222
+  lng: -73.9841409
+developing:
+- format: 35mm
+  process: c41
+  price:
+  - amount: 9
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://lti-lightside.artstorefronts.com/film-processing-proofing
+  - amount: 8
+    date: 2024-11-01
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+  turnaround: same-day
+- format: 35mm
+  process: bw
+  price:
+  - amount: 9
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://lti-lightside.artstorefronts.com/film-processing-proofing
+  - amount: 8
+    date: 2024-11-01
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+  turnaround: same-day
+- format: '120'
+  process: c41
+  price:
+  - amount: 9
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://lti-lightside.artstorefronts.com/film-processing-proofing
+  - amount: 8
+    date: 2024-11-01
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+  turnaround: same-day
+- format: '120'
+  process: bw
+  price:
+  - amount: 9
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://lti-lightside.artstorefronts.com/film-processing-proofing
+  - amount: 8
+    date: 2024-11-01
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+  turnaround: same-day
+roll_scans:
+- label: Low
+  formats:
+  - 35mm
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price:
+  - amount: 18
+    date: 2024-11-01
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+- label: Low
+  formats:
+  - '120'
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price:
+  - amount: 22
+    date: 2024-11-01
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+- label: Medium
+  formats:
+  - 35mm
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price:
+  - amount: 33
+    date: 2024-11-01
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+- label: Medium
+  formats:
+  - '120'
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price:
+  - amount: 37
+    date: 2024-11-01
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+- label: High
+  formats:
+  - 35mm
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price:
+  - amount: 43
+    date: 2024-11-01
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+- label: High
+  formats:
+  - '120'
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price:
+  - amount: 47
+    date: 2024-11-01
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+notes: 'Assumption: the single ''Film Processing Only'' price is applied to B&W until confirmed (plan
+  11.2).'
+prices_as_of:
+  date: 2026-12-05
+  source:
+    type: website
+    url: https://lti-lightside.artstorefronts.com/film-processing-proofing

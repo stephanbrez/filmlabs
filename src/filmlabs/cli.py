@@ -8,10 +8,11 @@ from .validate import validate_all
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="filmlabs")
-    parser.add_argument("--data-dir", type=Path, default=Path("data"))
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--data-dir", type=Path, default=Path("data"))
+    parser = argparse.ArgumentParser(prog="filmlabs", parents=[common])
     subparsers = parser.add_subparsers(dest="command", required=True)
-    subparsers.add_parser("validate", help="validate data/ against the schema")
+    subparsers.add_parser("validate", help="validate data/ against the schema", parents=[common])
     args = parser.parse_args(argv)
 
     if args.command == "validate":

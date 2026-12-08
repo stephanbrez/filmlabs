@@ -1,0 +1,59 @@
+# Second example lab: full-form prices, frame-size variants, a "from"
+# minimum and an E-6 developing entry. Replace the data, keep the shape.
+name: Beta Photo
+status: open
+website: https://beta-photo.example.com
+contact:
+  email: lab@beta-photo.example.com
+locations:
+  - address: 2 Sample Avenue, Example City, EC 00002
+    area: south
+    lat: 40.99
+    lng: -73.99
+    phone: "+17185550100"
+    hours: "Mo-Sa 09:00-18:00; PH off"
+    hours_verified: 2026-11-20
+delivery: [email]
+
+prices_as_of:
+  date: 2026-12-01
+  source: { type: website, url: https://beta-photo.example.com/film }
+
+developing:
+  - format: 35mm
+    process: e6
+    price: 14
+    turnaround: 3d
+  - format: "120"
+    process: e6
+    price: 16
+    turnaround: 3d
+
+roll_scans:
+  - label: Large
+    formats: ["120"]
+    processes: [c41, e6]
+    includes_dev: false
+    billing: per_roll
+    file_type: tiff
+    bit_depth: 48
+    variants:
+      - frame_sizes: ["645", 6x6]
+        pixels: [4000, 4000]
+        price: 30
+      - frame_sizes: [6x7, 6x9]
+        pixels: [5000, 4000]
+        price: 34
+
+specialty_scans:
+  - type: drum
+    label: Drum scan
+    scanner: example-minilab-scanner
+    billing: per_frame
+    variants:
+      - formats: [35mm]
+        price: 50
+        output: up to 8000 dpi
+      - formats: ["120", 4x5]
+        quote_required: true
+    notes: Wet mount extra.

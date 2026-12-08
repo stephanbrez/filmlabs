@@ -1,0 +1,127 @@
+# Sammy Photo Lab
+# Migrated from the Notion database via the 2024 snapshot
+# (data/snapshots/notion-labs-2024.yaml); see
+# docs/migration-review.md for the per-lab review state.
+name: Sammy Photo Lab
+status: unverified
+website: https://www.yelp.com/biz/sammys-photo-lab-new-york
+locations:
+- address: 27 Essex St, New York, NY 10002
+  area: manhattan
+  lat: 40.7170272
+  lng: -73.9888746
+developing:
+- format: 35mm
+  process: c41
+  price: 8
+- format: 35mm
+  process: bw
+  price: 10
+- format: '120'
+  process: c41
+  price: 10
+- format: '120'
+  process: bw
+  price: 10
+roll_scans:
+- label: Low
+  formats:
+  - 35mm
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price: 18.37
+- label: Low
+  formats:
+  - 35mm
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 22.96
+- label: Low
+  formats:
+  - '120'
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price: 25.71
+- label: Low
+  formats:
+  - '120'
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 30.31
+- label: Medium
+  formats:
+  - 35mm
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price: 40
+  file_size_mb: 25
+- label: Medium
+  formats:
+  - 35mm
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 50
+  file_size_mb: 25
+- label: Medium
+  formats:
+  - '120'
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price: 22.96
+  file_size_mb: 25
+- label: Medium
+  formats:
+  - '120'
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 27.55
+  file_size_mb: 25
+- label: High
+  formats:
+  - '120'
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price: 20.2
+- label: High
+  formats:
+  - '120'
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 24.8
+specialty_scans:
+- type: other
+  label: 40 MB per-frame scan
+  billing: per_frame
+  variants:
+  - formats:
+    - 35mm
+    price: 5
+    output: 40 MB
+  notes: Notion listed the $5 per-frame 40 MB scan for C-41 and B&W alike.
+notes: Scan price includes dev? Medium scan is 25mb. High is 40mb, priced per frame. 120 pricing is for
+  6x4.5, 6x6, 6x7. $5 fee for e-mail delivery.
+prices_as_of:
+  date: 2024-10-28
+  source:
+    type: snapshot
+    ref: notion-labs-2024

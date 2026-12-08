@@ -1,0 +1,156 @@
+# Picture House + thesmalldarkroom
+# Migrated from the Notion database via the 2024 snapshot
+# (data/snapshots/notion-labs-2024.yaml); see
+# docs/migration-review.md for the per-lab review state.
+name: Picture House + thesmalldarkroom
+status: open
+website: https://phtsdr.com/services/film-processing/
+locations:
+- address: 437 West 16th Street, New York, NY 10011
+  area: manhattan
+  lat: 40.7431523
+  lng: -74.0059271
+developing:
+- format: 35mm
+  process: c41
+  price:
+  - amount: 10
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://phtsdr.com/services/film-processing/
+  - amount: 9
+    date: 2024-10-28
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+- format: 35mm
+  process: bw
+  price:
+  - amount: 16
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://phtsdr.com/services/film-processing/
+  - amount: 15
+    date: 2024-10-28
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+- format: '120'
+  process: c41
+  price:
+  - amount: 10
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://phtsdr.com/services/film-processing/
+  - amount: 9
+    date: 2024-10-28
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+- format: '120'
+  process: bw
+  price:
+  - amount: 16
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://phtsdr.com/services/film-processing/
+  - amount: 15
+    date: 2024-10-28
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+roll_scans:
+- label: Low
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price:
+  - amount: 21
+    date: 2024-10-28
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+- label: Low
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price:
+  - amount: 25
+    date: 2024-10-28
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+- label: Medium
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price:
+  - amount: 36
+    date: 2024-10-28
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+- label: Medium
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price:
+  - amount: 35
+    date: 2024-10-28
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+- label: High
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price:
+  - amount: 41
+    date: 2024-10-28
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+- label: High
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price:
+  - amount: 40
+    date: 2024-10-28
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+notes: Max 50mb scan. -10% for uncut, includes scan price? -20% for 7 day turnaround
+prices_as_of:
+  date: 2026-12-05
+  source:
+    type: website
+    url: https://phtsdr.com/services/film-processing/

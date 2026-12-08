@@ -1,0 +1,15 @@
+# Example city settings: a tiny fake city so a fresh fork runs (plan 6.0).
+name: Example City
+short_name: EC
+site_url: https://example-city.example.org
+map:
+  center: [41.0, -74.0]
+  zoom: 12
+bounds: [[40.9, -74.1], [41.1, -73.9]]
+area_label: Area
+areas: [north, south]
+currency: USD
+locale: en-US
+units: in
+timezone: America/New_York
+phone_region: US

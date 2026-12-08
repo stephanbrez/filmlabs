@@ -1,0 +1,38 @@
+# Equipment used by labs (plan section 6.4). Referenced by `scanner` on
+# scan options and `processing_equipment` on labs; ids must match.
+#
+# Seed list: only machines attested in lab notes or the plan. The Notion
+# Equipment database entries (Notion page ids recorded in
+# scripts/notion-equipment-ids.txt) still need to be matched to these
+# entries; unrecognised machines get added here as labs are reviewed.
+- id: noritsu-hs-1800
+  name: Noritsu HS-1800
+  kind: scanner
+  category: minilab
+  description: >-
+    High-end minilab scanner; full-resolution 35mm scans land in size
+    class L (plan 6.5).
+
+- id: fuji-frontier
+  name: Fujifilm Frontier
+  kind: scanner
+  category: minilab
+  description: >-
+    Common minilab scanner family; basic scans are small JPEGs (size
+    class S or M).
+
+- id: imacon-flextight
+  name: Imacon / Hasselblad Flextight
+  kind: scanner
+  category: virtual-drum
+  description: >-
+    Virtual-drum scanner producing very large files; scans land in size
+    class XL.
+
+- id: refrema-dip-dunk
+  name: Refrema dip & dunk
+  kind: processor
+  category: dip-dunk
+  description: >-
+    Dip-and-dunk C-41 processor; the film never touches rollers or
+    reels, so scratch risk is minimal.

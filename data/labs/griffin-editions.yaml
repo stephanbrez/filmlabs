@@ -1,0 +1,67 @@
+# Griffin Editions
+# Migrated from the Notion database via the 2024 snapshot
+# (data/snapshots/notion-labs-2024.yaml); see
+# docs/migration-review.md for the per-lab review state.
+name: Griffin Editions
+status: unverified
+website: https://www.griffineditions.com/processing-roll-scans
+locations:
+- address: 411 3rd Avenue, Brooklyn NY 11215
+  area: brooklyn
+  lat: 40.6729479
+  lng: -73.9895523
+developing:
+- format: 35mm
+  process: c41
+  price: 8
+- format: 35mm
+  process: bw
+  price: 12
+- format: '120'
+  process: c41
+  price: 8
+- format: '120'
+  process: bw
+  price: 12
+roll_scans:
+- label: Low
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price: 20
+- label: Low
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 22
+- label: Medium
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price: 40
+- label: Medium
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 42
+prices_as_of:
+  date: 2024-10-28
+  source:
+    type: snapshot
+    ref: notion-labs-2024

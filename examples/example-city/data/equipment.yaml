@@ -1,0 +1,12 @@
+# Equipment for the example city (plan section 6.4).
+- id: example-minilab-scanner
+  name: Example Minilab Scanner
+  kind: scanner
+  category: minilab
+  description: A placeholder minilab scanner for the example city.
+
+- id: example-dip-dunk
+  name: Example dip & dunk line
+  kind: processor
+  category: dip-dunk
+  description: A placeholder dip-and-dunk processor for the example city.

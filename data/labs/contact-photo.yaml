@@ -1,0 +1,62 @@
+# Contact Photo
+# Migrated from the Notion database via the 2024 snapshot
+# (data/snapshots/notion-labs-2024.yaml); see
+# docs/migration-review.md for the per-lab review state.
+name: Contact Photo
+status: unverified
+website: https://www.contactphotolab.com/
+locations:
+- address: 51 Porter Ave, Brooklyn 11237
+  area: brooklyn
+  lat: 40.7064036
+  lng: -73.9286218
+developing:
+- format: 35mm
+  process: c41
+  price: 8.25
+- format: 35mm
+  process: bw
+  price: 8.25
+- format: '120'
+  process: c41
+  price: 8.25
+- format: '120'
+  process: bw
+  price: 8.25
+roll_scans:
+- label: Low
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 16.25
+- label: High
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 22.25
+specialty_scans:
+- type: rental
+  label: Scanner rental
+  billing: per_hour
+  variants:
+  - formats:
+    - 35mm
+    - '120'
+    quote_required: true
+  notes: Scanners rentable per hour.
+notes: Scanners rentable per hour.
+prices_as_of:
+  date: 2024-10-20
+  source:
+    type: snapshot
+    ref: notion-labs-2024

@@ -1,0 +1,96 @@
+# The Color House
+# Migrated from the Notion database via the 2024 snapshot
+# (data/snapshots/notion-labs-2024.yaml); see
+# docs/migration-review.md for the per-lab review state.
+name: The Color House
+status: unverified
+website: http://thecolorhouseny.com/
+locations:
+- address: 177 Lafayette St New York, NY 10013
+  area: manhattan
+  lat: 40.7204339
+  lng: -73.9985361
+developing:
+- format: 35mm
+  process: c41
+  price: 8.65
+- format: 35mm
+  process: bw
+  price: 8.65
+- format: '120'
+  process: c41
+  price: 8.65
+- format: '120'
+  process: bw
+  price: 8.65
+roll_scans:
+- label: Low
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price: 16.65
+- label: Low
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 18.65
+- label: Medium
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price: 35
+- label: Medium
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 37
+- label: High
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price: 80
+- label: High
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 82
+specialty_scans:
+- type: drum
+  label: Drum scan
+  billing: per_frame
+  variants:
+  - formats:
+    - 35mm
+    - '120'
+    quote_required: true
+  notes: 'Notion note: drum scans available for 20/50/60 - mapping unclear.'
+notes: Refrema dip & dunk? Drum scans available for 20/50/60
+prices_as_of:
+  date: 2024-10-19
+  source:
+    type: snapshot
+    ref: notion-labs-2024

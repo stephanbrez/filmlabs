@@ -1,0 +1,9 @@
+# Pre-commit: data must validate before it lands anywhere (plan 7.3).
+repos:
+  - repo: local
+    hooks:
+      - id: filmlabs-validate
+        name: filmlabs validate
+        entry: uv run filmlabs validate
+        language: system
+        pass_filenames: false

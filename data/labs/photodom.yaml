@@ -1,0 +1,66 @@
+# Photodom
+# Migrated from the Notion database via the 2024 snapshot
+# (data/snapshots/notion-labs-2024.yaml); see
+# docs/migration-review.md for the per-lab review state.
+name: Photodom
+status: unverified
+website: https://filmprocessing.nyc/
+locations:
+- address: '1717 Broadway #310 Brooklyn, NY 11207'
+  area: brooklyn
+  lat: 40.6835639
+  lng: -73.9111799
+developing:
+- format: 35mm
+  process: c41
+  price: 6
+  turnaround: same-day
+- format: 35mm
+  process: bw
+  price: 6
+  turnaround: same-day
+- format: '120'
+  process: c41
+  price: 6
+  turnaround: same-day
+- format: '120'
+  process: bw
+  price: 6
+  turnaround: same-day
+roll_scans:
+- label: Low
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 12
+- label: Medium
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 17
+- label: High
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 20
+notes: Same day processing 35mm
+prices_as_of:
+  date: 2024-10-22
+  source:
+    type: snapshot
+    ref: notion-labs-2024

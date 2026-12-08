@@ -1,0 +1,102 @@
+# Eliz Digital
+# Migrated from the Notion database via the 2024 snapshot
+# (data/snapshots/notion-labs-2024.yaml); see
+# docs/migration-review.md for the per-lab review state.
+name: Eliz Digital
+status: unverified
+website: https://www.yelp.com/biz/eliz-digital-new-york-2
+locations:
+- address: 77 Elizabeth St New York, NY 10013
+  area: manhattan
+  lat: 40.7179357
+  lng: -73.9963112
+developing:
+- format: 35mm
+  process: c41
+  price: 7
+  turnaround: 2d
+- format: 35mm
+  process: bw
+  price: 9
+  turnaround: 2d
+- format: '120'
+  process: c41
+  price: 8
+  turnaround: 2d
+- format: '120'
+  process: bw
+  price: 10
+  turnaround: 2d
+roll_scans:
+- label: Low
+  formats:
+  - 35mm
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price: 11.5
+- label: Low
+  formats:
+  - 35mm
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 13.5
+- label: Low
+  formats:
+  - '120'
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price: 15
+- label: Low
+  formats:
+  - '120'
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 17
+- label: Medium
+  formats:
+  - 35mm
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price: 16
+- label: Medium
+  formats:
+  - 35mm
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 17
+- label: High
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price: 25
+- label: High
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 27
+notes: Cash only, tax included.
+prices_as_of:
+  date: 2024-11-05
+  source:
+    type: snapshot
+    ref: notion-labs-2024

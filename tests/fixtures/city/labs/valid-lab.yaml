@@ -1,0 +1,64 @@
+# A lab that must validate with no errors and no warnings.
+name: Valid Lab
+status: open
+website: https://validlab.example.com
+contact:
+  email: hi@validlab.example.com
+  instagram: validlab
+locations:
+  - address: 1 Test St, Example City, EC 00001
+    area: north
+    lat: 41.0
+    lng: -74.0
+    phone: "+12125550100"
+    hours: "Mo-Fr 10:00-19:00; Sa 11:00-17:00; PH off"
+    hours_verified: 2026-12-01
+delivery: [email, usb]
+minimum_charge: 5
+prices_as_of:
+  date: 2026-12-01
+  source: { type: website, url: https://validlab.example.com/prices }
+developing:
+  - format: 35mm
+    process: c41
+    price: 8
+    turnaround: same-day
+  - format: 35mm
+    process: e6
+    price: 14
+    turnaround: 3d
+roll_scans:
+  - label: Standard
+    formats: [35mm]
+    processes: [c41]
+    includes_dev: true
+    file_type: jpeg
+    file_size_mb: 18
+    bit_depth: 24
+    scanner: example-minilab-scanner
+    price: 18
+  - label: Large
+    formats: ["120"]
+    processes: [c41]
+    includes_dev: false
+    file_type: tiff
+    variants:
+      - frame_sizes: ["645", 6x6]
+        pixels: [4000, 4000]
+        price: 30
+      - frame_sizes: [6x7]
+        pixels: [5000, 4000]
+        price: 34
+specialty_scans:
+  - type: drum
+    label: Drum scan
+    billing: per_frame
+    variants:
+      - formats: [35mm]
+        price: 50
+        output: up to 8000 dpi
+sheet_film:
+  develops: [c41]
+  sizes: [4x5]
+  price_per_sheet: 6
+processing_equipment: [example-dip-dunk]

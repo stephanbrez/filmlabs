@@ -1,0 +1,17 @@
+# City settings for this instance (plan section 6.0). Everything
+# city-specific lives here; the code never mentions NYC.
+name: New York City
+short_name: NYC
+site_url: https://filmlabsnyc.com
+map:
+  center: [40.73, -73.97]
+  zoom: 11
+bounds: [[40.49, -74.27], [40.92, -73.68]]
+area_label: Borough
+areas: [manhattan, brooklyn, queens, bronx, staten-island]
+currency: USD
+locale: en-US
+units: in
+timezone: America/New_York
+phone_region: US
+# form: {tally_id: "..."}  # set when the Tally form exists (Phase 3)

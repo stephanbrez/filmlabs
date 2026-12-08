@@ -1,0 +1,59 @@
+# Example lab for a fresh fork: shorthand prices, an add-on, specialty
+# scans and sheet film. Replace the data, keep the shape (plan 6.1).
+name: Alpha Film Lab
+status: open
+website: https://alpha-film.example.com
+contact:
+  email: hello@alpha-film.example.com
+  instagram: alphafilmlab
+locations:
+  - address: 1 Example Street, Example City, EC 00001
+    area: north
+    lat: 41.01
+    lng: -74.01
+    phone: "+12125550100"
+    hours: "Mo-Fr 10:00-19:00; Sa 11:00-17:00; PH off"
+    hours_verified: 2026-12-01
+delivery: [download, email, usb]
+minimum_charge: 10
+notes: Cash only.
+
+prices_as_of:
+  date: 2026-12-01
+  source: { type: website, url: https://alpha-film.example.com/prices }
+
+developing:
+  - format: 35mm
+    process: c41
+    price: 8
+    turnaround: same-day
+  - format: "120"
+    process: c41
+    price: 10
+    turnaround: 1d
+  - format: 35mm
+    process: bw
+    price: 9
+    turnaround: 1d
+
+roll_scans:
+  - label: Standard
+    formats: [35mm, "120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 18
+    bit_depth: 24
+    scanner: example-minilab-scanner
+    price: 18
+    add_ons:
+      - { label: TIFF instead of JPEG, price: 5 }
+
+sheet_film:
+  develops: [c41]
+  sizes: [4x5]
+  price_per_sheet: 6
+  notes: Drop off by Tuesday for Thursday pickup.
+
+processing_equipment: [example-dip-dunk]

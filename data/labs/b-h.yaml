@@ -1,0 +1,118 @@
+# B&H
+# Migrated from the Notion database via the 2024 snapshot
+# (data/snapshots/notion-labs-2024.yaml); see
+# docs/migration-review.md for the per-lab review state.
+name: B&H
+status: unverified
+website: https://www.bhphotovideo.com/
+locations:
+- address: 420 9th Avenue, New York, NY 10001
+  area: manhattan
+  lat: 40.7531288
+  lng: -73.9961373
+delivery:
+- usb
+- email
+developing:
+- format: 35mm
+  process: c41
+  price: 9.99
+- format: 35mm
+  process: bw
+  price: 9.99
+- format: '120'
+  process: c41
+  price: 9.99
+- format: '120'
+  process: bw
+  price: 9.99
+roll_scans:
+- label: Low
+  formats:
+  - 35mm
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price: 19.99
+  file_type: jpeg
+  add_ons:
+  - label: TIFF instead of JPEG
+    price: 5
+- label: Low
+  formats:
+  - 35mm
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 24.99
+  file_type: jpeg
+  add_ons:
+  - label: TIFF instead of JPEG
+    price: 5
+- label: Low
+  formats:
+  - '120'
+  processes:
+  - c41
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 21.99
+  file_type: jpeg
+  add_ons:
+  - label: TIFF instead of JPEG
+    price: 5
+- label: Medium
+  formats:
+  - 35mm
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price: 37.99
+  file_type: jpeg
+- label: Medium
+  formats:
+  - 35mm
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 51.99
+  file_type: jpeg
+- label: High
+  formats:
+  - 35mm
+  processes:
+  - c41
+  includes_dev: unknown
+  billing: per_roll
+  price: 51.99
+  file_type: jpeg
+- label: High
+  formats:
+  - 35mm
+  processes:
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 72.99
+  file_type: jpeg
+- label: High
+  formats:
+  - '120'
+  processes:
+  - c41
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price: 36.99
+  file_type: jpeg
+notes: Scans are JPEG. $5 fee for TIFF.
+prices_as_of:
+  date: 2024-10-28
+  source:
+    type: snapshot
+    ref: notion-labs-2024

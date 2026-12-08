@@ -21,6 +21,13 @@ cd site && npm install  # the site (Astro)
 npm run dev
 ```
 
+One-off migration scripts (already run; kept for reference):
+
+```sh
+uv run python scripts/migrate_notion.py  # Notion snapshot -> data/labs/*.yaml
+uv run python scripts/geocode.py         # fill missing location coordinates
+```
+
 ## Start your own city
 
 Fork this repo, replace `city.yaml` and `data/` (start from

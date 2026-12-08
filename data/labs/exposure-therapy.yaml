@@ -1,0 +1,141 @@
+# Exposure Therapy
+# Migrated from the Notion database via the 2024 snapshot
+# (data/snapshots/notion-labs-2024.yaml); see
+# docs/migration-review.md for the per-lab review state.
+name: Exposure Therapy
+status: open
+website: https://www.exposuretherapy.nyc/services/film-processing
+locations:
+- address: 615 Marcy Ave - Brooklyn, NY 11206
+  area: brooklyn
+  lat: 40.6937778
+  lng: -73.9487535
+delivery:
+- email
+developing:
+- format: 35mm
+  process: c41
+  price:
+  - amount: 7.99
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://www.exposuretherapy.nyc/services/film-processing
+  - amount: 7.5
+    date: 2024-12-03
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+  turnaround: 3d
+- format: 35mm
+  process: bw
+  price:
+  - amount: 7.99
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://www.exposuretherapy.nyc/services/film-processing
+  - amount: 7.5
+    date: 2024-12-03
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+  turnaround: 3d
+- format: '120'
+  process: c41
+  price:
+  - amount: 7.99
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://www.exposuretherapy.nyc/services/film-processing
+  - amount: 7.5
+    date: 2024-12-03
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+  turnaround: 3d
+- format: '120'
+  process: bw
+  price:
+  - amount: 7.99
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://www.exposuretherapy.nyc/services/film-processing
+  - amount: 7.5
+    date: 2024-12-03
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+  turnaround: 3d
+roll_scans:
+- label: Low
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price:
+  - amount: 10.99
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://www.exposuretherapy.nyc/services/film-processing
+  - amount: 10
+    date: 2024-12-03
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+- label: Medium
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price:
+  - amount: 15.99
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://www.exposuretherapy.nyc/services/film-processing
+  - amount: 15
+    date: 2024-12-03
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+  file_size_mb: 18
+  scanner: noritsu-hs-1800
+- label: High
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  price:
+  - amount: 20.99
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://www.exposuretherapy.nyc/services/film-processing
+  - amount: 20
+    date: 2024-12-03
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+  scanner: noritsu-hs-1800
+notes: Med scan is 18mb. Agfa for low scans, Noritsu for Med + High.
+prices_as_of:
+  date: 2026-12-05
+  source:
+    type: website
+    url: https://www.exposuretherapy.nyc/services/film-processing

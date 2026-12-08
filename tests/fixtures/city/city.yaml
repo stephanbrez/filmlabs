@@ -1,0 +1,15 @@
+# Minimal city for validator fixtures.
+name: Test City
+short_name: TC
+site_url: https://testcity.example.org
+map:
+  center: [41.0, -74.0]
+  zoom: 12
+bounds: [[40.9, -74.1], [41.1, -73.9]]
+area_label: Area
+areas: [north, south]
+currency: USD
+locale: en-US
+units: in
+timezone: America/New_York
+phone_region: US
