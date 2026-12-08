@@ -1,75 +1,220 @@
 # Bleecker Digital
-# Migrated from the Notion database via the 2024 snapshot
-# (data/snapshots/notion-labs-2024.yaml); see
-# docs/migration-review.md for the per-lab review state.
+# Reviewed against the lab's services page on 2026-12-08
+# (https://www.bleekerdigital.com/services/film-processing/). Developing
+# prices confirmed unchanged from 2024; the scan side was rebulilt by the
+# lab into per-process JPEG/TIFF tiers with published file sizes - Notion's
+# Low/Medium/High tiers did not map cleanly, so they start fresh (the
+# snapshot preserves the old readings). E-6 developing and scans are new
+# data. Scans are delivered via WeTransfer/Hightail at no extra charge.
+# reviewed: 2026-12-08
 name: Bleecker Digital
-status: unverified
+status: open
 website: https://www.bleekerdigital.com/services/film-processing/
+contact:
+  email: bleekerphoto@gmail.com
 locations:
-- address: 85 Kenmare Street, New York, NY 10012
-  area: manhattan
-  lat: 40.7214067
-  lng: -73.9968869
-delivery:
-- usb
-- email
-developing:
-- format: 35mm
-  process: c41
-  price: 9.99
-- format: 35mm
-  process: bw
-  price: 9.99
-- format: '120'
-  process: c41
-  price: 9.99
-- format: '120'
-  process: bw
-  price: 9.99
-roll_scans:
-- label: Low
-  formats:
-  - 35mm
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price: 14.99
-- label: Low
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - bw
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price: 17.99
-- label: Medium
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 29.99
-- label: High
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 59.99
-notes: Extra charge for email delivery
-processing_equipment:
-- refrema-dip-dunk
+  - address: 85 Kenmare Street, Ground Floor, New York, NY 10012
+    area: manhattan
+    lat: 40.7221016
+    lng: -73.9971205
+    phone: "+12122544345"
+delivery: [download]
+notes: >-
+  All films processed on Refrema dip & dunk machines. Scans arrive via
+  WeTransfer or Hightail at no extra charge; negative sleeving is charged
+  extra (Cut & Page Archival Preservers $2.99 with developing, $1.99 with
+  scan bundles). Half-frame cameras: add $5 for 2-in-1 scans, $9.99 for
+  single frames. Prints (glossy or luster) are an add-on ($9.99). Negatives
+  unclaimed for more than 30 days are not recoverable. The site's "45MB to
+  48MB" TIFF tier is recorded at 45 MB.
+
 prices_as_of:
-  date: 2024-11-01
-  source:
-    type: snapshot
-    ref: notion-labs-2024
+  date: 2026-12-08
+  source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+
+developing:
+  - format: 35mm
+    process: c41
+    price:
+      - amount: 9.99
+        date: 2026-12-08
+        source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - amount: 9.99
+        date: 2024-11-01
+        source: { type: snapshot, ref: notion-labs-2024 }
+  - format: 35mm
+    process: bw
+    price:
+      - amount: 9.99
+        date: 2026-12-08
+        source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - amount: 9.99
+        date: 2024-11-01
+        source: { type: snapshot, ref: notion-labs-2024 }
+  - format: 35mm
+    process: e6
+    price: 11.99
+  - format: "120"
+    process: c41
+    price:
+      - amount: 9.99
+        date: 2026-12-08
+        source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - amount: 9.99
+        date: 2024-11-01
+        source: { type: snapshot, ref: notion-labs-2024 }
+  - format: "120"
+    process: bw
+    price:
+      - amount: 9.99
+        date: 2026-12-08
+        source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - amount: 9.99
+        date: 2024-11-01
+        source: { type: snapshot, ref: notion-labs-2024 }
+  - format: "120"
+    process: e6
+    price: 11.99
+
+sheet_film:
+  develops: [c41, bw, e6]
+  sizes: [4x5, 8x10]
+  price_per_sheet: 4.99
+  notes: >-
+    Per sheet: 4x5 $4.99, 8x10 $9.99 (same for C-41, B&W and E-6). 220
+    rolls: $14.99 (C-41), $16.99 (B&W), $19.99 (E-6).
+
+roll_scans:
+  - label: Process + Medium High-Res JPEG (2400x3600 px)
+    formats: [35mm]
+    processes: [c41]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    price: 16.99
+  - label: Process + Medium High-Res JPEG (2400x3600 px)
+    formats: [35mm]
+    processes: [bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    price: 19.99
+  - label: Process + Medium High-Res JPEG (2400x3600 px)
+    formats: [35mm]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    price: 21.99
+  - label: Process + High Resolution 25 MB TIFF
+    formats: [35mm]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 25
+    price: 21.99
+  - label: Process + High Resolution 25 MB TIFF
+    formats: [35mm]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 25
+    price: 26.99
+  - label: Process + High Resolution 45 MB TIFF
+    formats: [35mm]
+    processes: [c41, bw, e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 45
+    price: 36.99
+  - label: Process + Supreme Resolution 55 MB TIFF
+    formats: [35mm]
+    processes: [c41, bw, e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 55
+    price: 41.99
+  - label: Process + Extreme Resolution 80 MB TIFF
+    formats: [35mm]
+    processes: [c41, bw, e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 80
+    price: 61.99
+  - label: Process + Medium High-Res JPEG
+    formats: ["120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    price: 19.99
+  - label: Process + Medium High-Res JPEG
+    formats: ["120"]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    price: 21.99
+  - label: Process + High Resolution 27 MB TIFF
+    formats: ["120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 27
+    price: 21.99
+  - label: Process + High Resolution 27 MB TIFF
+    formats: ["120"]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 27
+    price: 26.99
+  - label: Process + High Resolution 45 MB TIFF
+    formats: ["120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 45
+    price: 34.99
+  - label: Process + High Resolution 45 MB TIFF
+    formats: ["120"]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 45
+    price: 36.99
+  - label: Process + Supreme Resolution 60 MB TIFF
+    formats: ["120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 60
+    price: 39.99
+  - label: Process + Supreme Resolution 60 MB TIFF
+    formats: ["120"]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 60
+    price: 41.99
+  - label: Process + Extreme Resolution 80 MB TIFF
+    formats: ["120"]
+    processes: [c41, bw, e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 80
+    price: 64.99
+
+processing_equipment: [refrema-dip-dunk]

@@ -1,0 +1,93 @@
+# Nice Film Club
+# Reviewed against the lab's site on 2026-12-08
+# (https://nicefilmclub.com/pricing and /scanning, /locations - React app,
+# needed the browser). Developing is never sold alone: every price is a
+# develop + scan bundle. Notion's "Low" $17.99 is the Develop + Standard
+# 2K bundle (unchanged - history attached) and "High" $29.98 is Develop +
+# Standard 4K (also unchanged); Notion's $24.99 custom scan is gone and
+# replaced by the hand-corrected Pro Scan. Membership tiers reprice all
+# bundles (see notes); recorded prices are non-member.
+# reviewed: 2026-12-08
+name: Nice Film Club
+status: open
+website: https://nicefilmclub.com/pricing
+contact:
+  email: contact@nicefilmclub.com
+locations:
+  - address: 181 N 11th St, Suite 104, Brooklyn, NY 11211
+    area: brooklyn
+    lat: 40.7178314
+    lng: -73.9502747
+    phone: "+19179101025"
+    hours: "Mo-Th 08:30-20:00; Fr 08:30-17:30; Sa 09:30-18:30; Su 11:00-19:00"
+    hours_verified: 2026-12-08
+delivery: [download]
+notes: >-
+  Mail-in-focused lab with a private online gallery for scans. Scan specs:
+  Standard 2K is 2000x3016 px JPEG at 35mm (6 MP); Standard 4K is the
+  scanner's maximum (4492x6774 px, 30.4 MP), delivered as JPEG + TIFF;
+  Pro Scan is the same 4K files with frame-by-frame hand correction.
+  Standard 1K (1000 px short side) dev + scan is $13.99. Membership tiers
+  reprice bundles (35mm/120, C-41/B&W): Nice ($199.99/yr) 2K $14.99, 4K
+  $24.98, Pro $34.98; Very Nice ($999.99/yr) $11.99/$14.98/$26.98; Super
+  Nice ($4999.99/yr) $9.99/$12.98/$19.98. Add-ons (non-member): E-6
+  process +$5 per roll, ECN-2 process +$15, rush scans +$14.99 (+$9.99
+  Nice, +$4.99 Very Nice), Fuji Frontier scans +$5 (full-frame +$15), cut
+  sleeving $1.99, uncut sleeving $1.99 ($0.99 Nice, free above), push/pull
+  $2.99 ($1.99 members), half-frames $9.99 ($7.99 members), 4x6 prints
+  $11.99 ($9.99 members), return shipping $7.99 ($6.99 Nice, free above).
+  Color runs in Fuji chemistry on a Noritsu V50 roller transport; scans on
+  a Noritsu HS-1800 (Fuji Frontier on request). Additional ICP film
+  drop-off point at 79 Essex St, Manhattan.
+
+prices_as_of:
+  date: 2026-12-08
+  source: { type: website, url: https://nicefilmclub.com/pricing }
+
+roll_scans:
+  - label: Develop + Standard 1K scan (1000 px short side)
+    formats: [35mm, "120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    scanner: noritsu-hs-1800
+    price: 13.99
+  - label: Develop + Standard 2K scan (2000x3016 px)
+    formats: [35mm, "120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    scanner: noritsu-hs-1800
+    price:
+      - amount: 17.99
+        date: 2026-12-08
+        source: { type: website, url: https://nicefilmclub.com/pricing }
+      - amount: 17.99
+        date: 2024-12-03
+        source: { type: snapshot, ref: notion-labs-2024 }
+  - label: Develop + Standard 4K scan (4492x6774 px, JPEG + TIFF)
+    formats: [35mm, "120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    scanner: noritsu-hs-1800
+    price:
+      - amount: 29.98
+        date: 2026-12-08
+        source: { type: website, url: https://nicefilmclub.com/pricing }
+      - amount: 29.98
+        date: 2024-12-03
+        source: { type: snapshot, ref: notion-labs-2024 }
+  - label: Develop + Pro Scan (4K files, hand-corrected)
+    formats: [35mm, "120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    scanner: noritsu-hs-1800
+    price: 42.98
+
+processing_equipment: [noritsu-v50]

@@ -1,156 +1,210 @@
 # Picture House + thesmalldarkroom
-# Migrated from the Notion database via the 2024 snapshot
-# (data/snapshots/notion-labs-2024.yaml); see
-# docs/migration-review.md for the per-lab review state.
+# Reviewed against the lab's film processing page on 2026-12-08
+# (https://phtsdr.com/services/film-processing/). Developing confirmed
+# unchanged since 2026-12-05 ($10 C-41 / $16 B&W per roll; 2024: $9/$15).
+# Notion's Low tier ($21 C-41 / $25 B&W) is exactly the site's 10 MB tier
+# - history attached there. Notion's Medium/High tiers do not match the
+# site's five published tiers (10/20/30/40/50 MB) and start fresh.
+# B&W is hand-processed (Kodak D-76 standard, special developers +$8);
+# color runs on the Refrema dip & dunk machine. No E-6: they cross-
+# process E-6 to C-41 negatives at no extra cost and refuse ECN-2.
+# reviewed: 2026-12-08
 name: Picture House + thesmalldarkroom
 status: open
 website: https://phtsdr.com/services/film-processing/
+contact:
+  email: mail@phtsdr.com
 locations:
-- address: 437 West 16th Street, New York, NY 10011
-  area: manhattan
-  lat: 40.7431523
-  lng: -74.0059271
-developing:
-- format: 35mm
-  process: c41
-  price:
-  - amount: 10
-    date: 2026-12-05
-    source:
-      type: website
-      url: https://phtsdr.com/services/film-processing/
-  - amount: 9
-    date: 2024-10-28
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-- format: 35mm
-  process: bw
-  price:
-  - amount: 16
-    date: 2026-12-05
-    source:
-      type: website
-      url: https://phtsdr.com/services/film-processing/
-  - amount: 15
-    date: 2024-10-28
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-- format: '120'
-  process: c41
-  price:
-  - amount: 10
-    date: 2026-12-05
-    source:
-      type: website
-      url: https://phtsdr.com/services/film-processing/
-  - amount: 9
-    date: 2024-10-28
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-- format: '120'
-  process: bw
-  price:
-  - amount: 16
-    date: 2026-12-05
-    source:
-      type: website
-      url: https://phtsdr.com/services/film-processing/
-  - amount: 15
-    date: 2024-10-28
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-roll_scans:
-- label: Low
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price:
-  - amount: 21
-    date: 2024-10-28
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-- label: Low
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price:
-  - amount: 25
-    date: 2024-10-28
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-- label: Medium
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price:
-  - amount: 36
-    date: 2024-10-28
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-- label: Medium
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price:
-  - amount: 35
-    date: 2024-10-28
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-- label: High
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price:
-  - amount: 41
-    date: 2024-10-28
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-- label: High
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price:
-  - amount: 40
-    date: 2024-10-28
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-notes: Max 50mb scan. -10% for uncut, includes scan price? -20% for 7 day turnaround
+  - address: 437 West 16th Street, Third Floor, New York, NY 10011
+    area: manhattan
+    lat: 40.7421214
+    lng: -74.0053157
+    phone: "+12122430170"
+    hours: "Mo-Fr 10:00-18:00; Sa 11:00-17:00; Su off"
+    hours_verified: 2026-12-08
+delivery: [download]
+notes: >-
+  Turnaround: dev only 1 day, dev + scan or contact 2 days, + prints 3
+  days (rush by email). 10 MB scans are 300 ppi sRGB JPEGs; 20 MB and up
+  are 300 ppi AdobeRGB TIFFs. Dev + contact: $25 (35/120 C-41), $31 (B&W);
+  contact only $16; enlarged contacts 16x20 $50, 20x24 $70 (fiber +50%).
+  220: dev $14/$21, dev + scan $35-57/$39-60, dev + contact $44/$48.
+  4x5 dev + scan: $10-$29 (C-41), $13-$32 (B&W); 8x10: $19-$40 (C-41),
+  $27-$45 (B&W); 4x5 dev + contact depends on sheets (max 4 frames).
+  Extras: push/pull <1.5 stops $1, >1.5 stops $2; clip test $5; special ID
+  $2; cut & sleeve $2 + $1 PrintFile; special B&W developer $8; roll scan
+  custom color $75/hr; half-frame individual scans +100%. Mini-lab prints
+  (set per roll): 4x4/4x6 $7, 5x5/5x7 $12. Discounts (not combinable):
+  -10% discard film, -20% 7-day turnaround. Mail-in service $7 one-way /
+  $14 round trip. Negatives left over 45 days are considered abandoned.
+
 prices_as_of:
-  date: 2026-12-05
-  source:
-    type: website
-    url: https://phtsdr.com/services/film-processing/
+  date: 2026-12-08
+  source: { type: website, url: https://phtsdr.com/services/film-processing/ }
+
+developing:
+  - format: 35mm
+    process: c41
+    price:
+      - amount: 10
+        date: 2026-12-08
+        source: { type: website, url: https://phtsdr.com/services/film-processing/ }
+      - amount: 10
+        date: 2026-12-05
+        source: { type: website, url: https://phtsdr.com/services/film-processing/ }
+      - amount: 9
+        date: 2024-10-28
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: 1d
+  - format: 35mm
+    process: bw
+    price:
+      - amount: 16
+        date: 2026-12-08
+        source: { type: website, url: https://phtsdr.com/services/film-processing/ }
+      - amount: 16
+        date: 2026-12-05
+        source: { type: website, url: https://phtsdr.com/services/film-processing/ }
+      - amount: 15
+        date: 2024-10-28
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: 1d
+  - format: "120"
+    process: c41
+    price:
+      - amount: 10
+        date: 2026-12-08
+        source: { type: website, url: https://phtsdr.com/services/film-processing/ }
+      - amount: 10
+        date: 2026-12-05
+        source: { type: website, url: https://phtsdr.com/services/film-processing/ }
+      - amount: 9
+        date: 2024-10-28
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: 1d
+  - format: "120"
+    process: bw
+    price:
+      - amount: 16
+        date: 2026-12-08
+        source: { type: website, url: https://phtsdr.com/services/film-processing/ }
+      - amount: 16
+        date: 2026-12-05
+        source: { type: website, url: https://phtsdr.com/services/film-processing/ }
+      - amount: 15
+        date: 2024-10-28
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: 1d
+
+sheet_film:
+  develops: [c41, bw]
+  sizes: [4x5, 8x10]
+  price_per_sheet: 5
+  notes: >-
+    Dev only per sheet: 4x5 $5 (C-41) / $9 (B&W), 8x10 $8 (C-41) / $16
+    (B&W). Dev + 10 MB scan: 4x5 $10 (C-41) / $13 (B&W), 8x10 $19/$27;
+    tiers up to 50 MB (C-41 4x5 to $29, B&W to $32; 8x10 to $40/$45).
+
+roll_scans:
+  - label: Process + 10 MB scan
+    formats: [35mm, "120"]
+    processes: [c41]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 10
+    file_type: jpeg
+    price:
+      - amount: 21
+        date: 2026-12-08
+        source: { type: website, url: https://phtsdr.com/services/film-processing/ }
+      - amount: 21
+        date: 2024-10-28
+        source: { type: snapshot, ref: notion-labs-2024 }
+  - label: Process + 10 MB scan
+    formats: [35mm, "120"]
+    processes: [bw]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 10
+    file_type: jpeg
+    price:
+      - amount: 25
+        date: 2026-12-08
+        source: { type: website, url: https://phtsdr.com/services/film-processing/ }
+      - amount: 25
+        date: 2024-10-28
+        source: { type: snapshot, ref: notion-labs-2024 }
+  - label: Process + 20 MB scan
+    formats: [35mm, "120"]
+    processes: [c41]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 20
+    file_type: tiff
+    price: 23
+  - label: Process + 20 MB scan
+    formats: [35mm, "120"]
+    processes: [bw]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 20
+    file_type: tiff
+    price: 27
+  - label: Process + 30 MB scan
+    formats: [35mm, "120"]
+    processes: [c41]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 30
+    file_type: tiff
+    price: 33
+  - label: Process + 30 MB scan
+    formats: [35mm, "120"]
+    processes: [bw]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 30
+    file_type: tiff
+    price: 37
+  - label: Process + 40 MB scan
+    formats: [35mm, "120"]
+    processes: [c41]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 40
+    file_type: tiff
+    price: 38
+  - label: Process + 40 MB scan
+    formats: [35mm, "120"]
+    processes: [bw]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 40
+    file_type: tiff
+    price: 42
+  - label: Process + 50 MB scan
+    formats: [35mm, "120"]
+    processes: [c41]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 50
+    file_type: tiff
+    price: 43
+  - label: Process + 50 MB scan
+    formats: [35mm, "120"]
+    processes: [bw]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 50
+    file_type: tiff
+    price: 47
+
+specialty_scans:
+  - type: other
+    label: Roll scan custom color
+    billing: per_hour
+    variants:
+      - { formats: [35mm, "120"], price: 75 }
+    notes: Custom color work on roll scans, $75 per hour.
+
+processing_equipment: [refrema-dip-dunk, colenta-roboline-9t]

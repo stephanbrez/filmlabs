@@ -2,16 +2,30 @@
 # Migrated from the Notion database via the 2024 snapshot
 # (data/snapshots/notion-labs-2024.yaml); see
 # docs/migration-review.md for the per-lab review state.
+# Reviewed against the lab's film developing page on 2026-12-08.
+# Developing confirmed unchanged since 2026-12-05 (and 2024). Scans are
+# add-ons at time of developing (includes_dev: false): Notion's Low tier
+# ($16, was $14.95) is the Standard TIFF / Hi-res JPEG tier, Medium ($29)
+# is Hi-res TIFF 24-bit, High ($40) is Professional TIFF 48-bit - history
+# attached. The $8 Standard JPEG (3088x2048 px) was not in Notion.
+# The site's "$20 minimum scan price" applies to the reprint-from-negative
+# workflow, not at-developing scans (which start at $8).
 name: Pro Image
 status: open
 website: https://proimagephoto.com/film-developing
 locations:
 - address: 289 Amsterdam Ave., NYC, NY 10023
   area: manhattan
+  phone: "+12125793244"
+  hours: "Mo-Fr 10:00-19:00; Sa-Su 11:00-18:00"
+  hours_verified: 2026-12-08
   lat: 40.7795685
   lng: -73.980809
 - address: 2510 Broadway, NYC, NY 10025
   area: manhattan
+  phone: "+12122226001"
+  hours: "Mo-Fr 10:00-19:00; Sa-Su 11:00-18:00"
+  hours_verified: 2026-12-08
   lat: 40.7929693
   lng: -73.9726732
 developing:
@@ -68,120 +82,59 @@ developing:
       type: snapshot
       ref: notion-labs-2024
 roll_scans:
-- label: Low
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  includes_dev: unknown
+- label: Standard JPEG (3088x2048 px)
+  formats: [35mm, '120']
+  processes: [c41, bw]
+  includes_dev: false
   billing: per_roll
+  file_type: jpeg
+  price: 8
+- label: Standard TIFF (3088x2048 px, uncompressed)
+  formats: [35mm, '120']
+  processes: [c41, bw]
+  includes_dev: false
+  billing: per_roll
+  file_type: tiff
   price:
   - amount: 16
     date: 2026-12-05
-    source:
-      type: website
-      url: https://proimagephoto.com/film-developing
+    source: { type: website, url: https://proimagephoto.com/film-developing }
   - amount: 14.95
     date: 2024-10-19
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-- label: Low
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - bw
-  includes_dev: unknown
+    source: { type: snapshot, ref: notion-labs-2024 }
+- label: Hi-res JPEG (6774x4495 px)
+  formats: [35mm, '120']
+  processes: [c41, bw]
+  includes_dev: false
   billing: per_roll
-  price:
-  - amount: 16
-    date: 2026-12-05
-    source:
-      type: website
-      url: https://proimagephoto.com/film-developing
-  - amount: 15.95
-    date: 2024-10-19
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-- label: Medium
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  includes_dev: unknown
+  file_type: jpeg
+  price: 16
+- label: Hi-res TIFF, 24-bit (6774x4492 px, uncompressed)
+  formats: [35mm, '120']
+  processes: [c41, bw]
+  includes_dev: false
   billing: per_roll
+  file_type: tiff
   price:
   - amount: 29
     date: 2026-12-05
-    source:
-      type: website
-      url: https://proimagephoto.com/film-developing
+    source: { type: website, url: https://proimagephoto.com/film-developing }
   - amount: 26.95
     date: 2024-10-19
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-- label: Medium
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - bw
-  includes_dev: unknown
+    source: { type: snapshot, ref: notion-labs-2024 }
+- label: Professional TIFF, 48-bit (6774x4492 px, uncompressed)
+  formats: [35mm, '120']
+  processes: [c41, bw]
+  includes_dev: false
   billing: per_roll
-  price:
-  - amount: 29
-    date: 2026-12-05
-    source:
-      type: website
-      url: https://proimagephoto.com/film-developing
-  - amount: 27.95
-    date: 2024-10-19
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-- label: High
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
+  file_type: tiff
   price:
   - amount: 40
     date: 2026-12-05
-    source:
-      type: website
-      url: https://proimagephoto.com/film-developing
+    source: { type: website, url: https://proimagephoto.com/film-developing }
   - amount: 36.95
     date: 2024-10-19
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-- label: High
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price:
-  - amount: 40
-    date: 2026-12-05
-    source:
-      type: website
-      url: https://proimagephoto.com/film-developing
-  - amount: 37.95
-    date: 2024-10-19
-    source:
-      type: snapshot
-      ref: notion-labs-2024
+    source: { type: snapshot, ref: notion-labs-2024 }
 prices_as_of:
   date: 2026-12-05
   source:

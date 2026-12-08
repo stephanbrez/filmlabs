@@ -157,3 +157,10 @@
   description: >-
     Dip-and-dunk C-41 processor; the film never touches rollers or
     reels, so scratch risk is minimal.
+- id: colenta-roboline-9t
+  kind: processor
+  category: dip-dunk
+  name: Colenta RoboLine 9T
+  description: >-
+    Universal dip-and-dunk film processor line (Picture House processes
+    B&W in a RoboLine 9T).
