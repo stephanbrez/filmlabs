@@ -1,155 +1,158 @@
 # LTI Lightside
-# Migrated from the Notion database via the 2024 snapshot
-# (data/snapshots/notion-labs-2024.yaml); see
-# docs/migration-review.md for the per-lab review state.
+# Reviewed against the lab's film processing page on 2026-12-08
+# (https://lti-lightside.artstorefronts.com/film-processing-proofing).
+# Developing: the site's single price table covers BOTH C-41 and B&W -
+# the former Notion assumption is confirmed. Developing was $8 in 2024,
+# $9 since 2026-12-05, confirmed unchanged today. Notion's Low/Medium/High
+# scan tiers (18/33/43 etc.) did not map to the site's four published
+# file-size tiers (18/24/48/80 MB), so scan options start fresh.
+# reviewed: 2026-12-08
 name: LTI Lightside
 status: open
 website: https://lti-lightside.artstorefronts.com/film-processing-proofing
 locations:
-- address: 34 E 30th St New York, NY 10016
-  area: manhattan
-  lat: 40.7447222
-  lng: -73.9841409
-developing:
-- format: 35mm
-  process: c41
-  price:
-  - amount: 9
-    date: 2026-12-05
-    source:
-      type: website
-      url: https://lti-lightside.artstorefronts.com/film-processing-proofing
-  - amount: 8
-    date: 2024-11-01
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-  turnaround: same-day
-- format: 35mm
-  process: bw
-  price:
-  - amount: 9
-    date: 2026-12-05
-    source:
-      type: website
-      url: https://lti-lightside.artstorefronts.com/film-processing-proofing
-  - amount: 8
-    date: 2024-11-01
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-  turnaround: same-day
-- format: '120'
-  process: c41
-  price:
-  - amount: 9
-    date: 2026-12-05
-    source:
-      type: website
-      url: https://lti-lightside.artstorefronts.com/film-processing-proofing
-  - amount: 8
-    date: 2024-11-01
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-  turnaround: same-day
-- format: '120'
-  process: bw
-  price:
-  - amount: 9
-    date: 2026-12-05
-    source:
-      type: website
-      url: https://lti-lightside.artstorefronts.com/film-processing-proofing
-  - amount: 8
-    date: 2024-11-01
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-  turnaround: same-day
-roll_scans:
-- label: Low
-  formats:
-  - 35mm
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price:
-  - amount: 18
-    date: 2024-11-01
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-- label: Low
-  formats:
-  - '120'
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price:
-  - amount: 22
-    date: 2024-11-01
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-- label: Medium
-  formats:
-  - 35mm
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price:
-  - amount: 33
-    date: 2024-11-01
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-- label: Medium
-  formats:
-  - '120'
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price:
-  - amount: 37
-    date: 2024-11-01
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-- label: High
-  formats:
-  - 35mm
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price:
-  - amount: 43
-    date: 2024-11-01
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-- label: High
-  formats:
-  - '120'
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price:
-  - amount: 47
-    date: 2024-11-01
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-notes: 'Assumption: the single ''Film Processing Only'' price is applied to B&W until confirmed (plan
-  11.2).'
+  - address: 34 E 30th St New York, NY 10016
+    area: manhattan
+    lat: 40.7453879
+    lng: -73.9844835
+    phone: "+12126856871"
+delivery: [email]
+notes: >-
+  One price covers C-41 and B&W processing (C-41 normal service 6 hours,
+  B&W 12 hours - both same-day; rush 24h +100%, same-day +200%). Process +
+  scan turnaround 48 hours (24h +100%, same day +200%); scans are from
+  uncut rolls and delivered via e-mail. 35mm 36-exposure rolls cost $4
+  more per tier than 24-exposure/disposable ($24/$29/$39/$49). Add a full
+  set of 4x6 prints to any process + scan order for $7. Sheet film:
+  process + 18 MB scan $10 (4x5), + 24 MB scan $15; special C-41 large-
+  format processing 4x5 $8, 5x7 $10, 8x10 $15, 11x14 $24, 16x20 $20 --
+  11x14 $24, 16x20 $40. Push/pull up to 1 3/4 stops $1, 2-3 stops $2;
+  clip test $5; ID/cut/sleeve $2 + $0.25 PrintFile; B&W 3200-speed films
+  +$4 per roll. Contact sheets from C-41 and B&W: 10x12 $18 (B&W fiber
+  proof +100%); enlarged contacts 11x14 $35, 16x20 $50, 20x24 $75.
+  Disposable cameras welcome.
+
 prices_as_of:
-  date: 2026-12-05
-  source:
-    type: website
-    url: https://lti-lightside.artstorefronts.com/film-processing-proofing
+  date: 2026-12-08
+  source: { type: website, url: https://lti-lightside.artstorefronts.com/film-processing-proofing }
+
+developing:
+  - format: 35mm
+    process: c41
+    price:
+      - amount: 9
+        date: 2026-12-08
+        source: { type: website, url: https://lti-lightside.artstorefronts.com/film-processing-proofing }
+      - amount: 9
+        date: 2026-12-05
+        source: { type: website, url: https://lti-lightside.artstorefronts.com/film-processing-proofing }
+      - amount: 8
+        date: 2024-11-01
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: same-day
+  - format: 35mm
+    process: bw
+    price:
+      - amount: 9
+        date: 2026-12-08
+        source: { type: website, url: https://lti-lightside.artstorefronts.com/film-processing-proofing }
+      - amount: 9
+        date: 2026-12-05
+        source: { type: website, url: https://lti-lightside.artstorefronts.com/film-processing-proofing }
+      - amount: 8
+        date: 2024-11-01
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: same-day
+  - format: "120"
+    process: c41
+    price:
+      - amount: 9
+        date: 2026-12-08
+        source: { type: website, url: https://lti-lightside.artstorefronts.com/film-processing-proofing }
+      - amount: 9
+        date: 2026-12-05
+        source: { type: website, url: https://lti-lightside.artstorefronts.com/film-processing-proofing }
+      - amount: 8
+        date: 2024-11-01
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: same-day
+  - format: "120"
+    process: bw
+    price:
+      - amount: 9
+        date: 2026-12-08
+        source: { type: website, url: https://lti-lightside.artstorefronts.com/film-processing-proofing }
+      - amount: 9
+        date: 2026-12-05
+        source: { type: website, url: https://lti-lightside.artstorefronts.com/film-processing-proofing }
+      - amount: 8
+        date: 2024-11-01
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: same-day
+
+sheet_film:
+  develops: [c41, bw]
+  sizes: [4x5, 5x7, 8x10]
+  price_per_sheet: 4
+  notes: >-
+    Process only per sheet: 4x5 $4, 5x7 $5, 8x10 $8, 11x14 $12, 16x20 $20
+    (same price for C-41 and B&W). Special C-41 large-format processing:
+    4x5 $8, 5x7 $10, 8x10 $15, 11x14 $24, 16x20 $40.
+
+roll_scans:
+  - label: Process + 18 MB full-roll scan
+    formats: [35mm]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 18
+    price: 20
+  - label: Process + 24 MB full-roll scan
+    formats: [35mm]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 24
+    price: 25
+  - label: Process + 48 MB full-roll scan
+    formats: [35mm]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 48
+    price: 35
+  - label: Process + 80 MB full-roll scan
+    formats: [35mm]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 80
+    price: 45
+  - label: Process + 18 MB full-roll scan
+    formats: ["120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 18
+    price: 24
+  - label: Process + 24 MB full-roll scan
+    formats: ["120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 24
+    price: 29
+  - label: Process + 48 MB full-roll scan
+    formats: ["120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 48
+    price: 39
+  - label: Process + 80 MB full-roll scan
+    formats: ["120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 80
+    price: 49

@@ -1,86 +1,191 @@
 # NYC Film Lab
-# Migrated from the Notion database via the 2024 snapshot
-# (data/snapshots/notion-labs-2024.yaml); see
-# docs/migration-review.md for the per-lab review state.
+# Reviewed against the lab's site on 2026-12-08
+# (https://nycfilmlab.com/lab-services/processing and /lab-services/scanning).
+# Full price tables found there. Developing dropped from Notion's $10/$20 to
+# $9.50 (history attached; the odd Notion 120 B&W $20 was likely a migration
+# artifact - the site prices 120 the same as 35mm). Notion's scan tiers did
+# not match the site's structure (dev+Large JPEG / dev+X-Large 16-bit TIFF
+# bundles, plus scan-only, Pro Camera, flatbed and drum services) - they
+# start fresh. E-6 and ECN-2 developing are new data (both same price as
+# B&W/C-41 plus a premium). 120 prices equal 35mm; 220 bills as 2x 120.
+# reviewed: 2026-12-08
 name: NYC Film Lab
-status: unverified
-website: https://nycfilmlab.com/our-services
+status: open
+website: https://nycfilmlab.com/lab-services/processing
 locations:
-- address: 321 Starr Street, Suite E, Brooklyn, NY 11237
-  area: brooklyn
-  lat: 40.7079334
-  lng: -73.9204699
-developing:
-- format: 35mm
-  process: c41
-  price: 10
-- format: 35mm
-  process: bw
-  price: 10
-- format: '120'
-  process: c41
-  price: 10
-- format: '120'
-  process: bw
-  price: 20
-roll_scans:
-- label: Low
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 18
-- label: Low
-  formats:
-  - '120'
-  processes:
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 36
-- label: Medium
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 24
-- label: Medium
-  formats:
-  - '120'
-  processes:
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 48
-- label: High
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 30
-- label: High
-  formats:
-  - '120'
-  processes:
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 60
-notes: Raw scans available for extra
+  - address: 321 Starr Street, Suite E, Brooklyn, NY 11237
+    area: brooklyn
+    lat: 40.7043744
+    lng: -73.9225138
+delivery: [download]
+notes: >-
+  Full-service analog lab (also runs LA Film Lab). Turnaround: C-41/B&W up
+  to 2 days, E-6/ECN-2 up to 7 days. Lab scans on a Noritsu HS-1800
+  (JPEG ~2200 DPI/6 MP at 35mm; X-Large 16-bit TIFF ~4800 DPI/30 MP);
+  half-frame and panoramic supported. Pro Camera scans on a Fujifilm GFX
+  100S (100 MP sensor, High-CRI LED), turnaround up to 7 days, priced per
+  full roll. Flatbed scans 4x5 $25, 5x7 $30, 8x10 $42.50 scan-only (add
+  $20 per sheet during processing; reflective work custom quote). Drum
+  scans wet-mounted, from $45/scan (645, 4000 DPI, 8-bit). Extras: push/
+  pull +$3 any level; uncut & boxed +$0.50 per roll; cut & sleeve +$4.50;
+  minilab prints +$12.75 per roll; sheet film 5x7/8x10 +$1 surcharge.
+  24/7 drop box at Starr Street; mail-in available.
+
 prices_as_of:
-  date: 2024-10-19
-  source:
-    type: snapshot
-    ref: notion-labs-2024
+  date: 2026-12-08
+  source: { type: website, url: https://nycfilmlab.com/lab-services/processing }
+
+developing:
+  - format: 35mm
+    process: c41
+    price:
+      - amount: 9.5
+        date: 2026-12-08
+        source: { type: website, url: https://nycfilmlab.com/lab-services/processing }
+      - amount: 10
+        date: 2024-10-28
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: 2d
+  - format: 35mm
+    process: bw
+    price:
+      - amount: 9.5
+        date: 2026-12-08
+        source: { type: website, url: https://nycfilmlab.com/lab-services/processing }
+      - amount: 10
+        date: 2024-10-28
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: 2d
+  - format: 35mm
+    process: e6
+    price: 12.5
+    turnaround: 7d
+  - format: "120"
+    process: c41
+    price:
+      - amount: 9.5
+        date: 2026-12-08
+        source: { type: website, url: https://nycfilmlab.com/lab-services/processing }
+      - amount: 10
+        date: 2024-10-28
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: 2d
+  - format: "120"
+    process: bw
+    price:
+      - amount: 9.5
+        date: 2026-12-08
+        source: { type: website, url: https://nycfilmlab.com/lab-services/processing }
+      - amount: 20
+        date: 2024-10-28
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: 2d
+  - format: "120"
+    process: e6
+    price: 12.5
+    turnaround: 7d
+
+roll_scans:
+  - label: Process + Large JPEG scan
+    formats: [35mm, "120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    scanner: noritsu-hs-1800
+    price: 17.5
+  - label: Process + Large JPEG scan
+    formats: [35mm, "120"]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    scanner: noritsu-hs-1800
+    price: 20.5
+  - label: Process + X-Large 16-bit TIFF scan
+    formats: [35mm, "120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    scanner: noritsu-hs-1800
+    price: 24.5
+  - label: Process + X-Large 16-bit TIFF scan
+    formats: [35mm, "120"]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    scanner: noritsu-hs-1800
+    price: 27.5
+  - label: Scan only, Large JPEG
+    formats: [35mm, "120"]
+    processes: [c41, bw, e6]
+    includes_dev: false
+    billing: per_roll
+    file_type: jpeg
+    scanner: noritsu-hs-1800
+    price: 11
+  - label: Scan only, X-Large 16-bit TIFF
+    formats: [35mm, "120"]
+    processes: [c41, bw, e6]
+    includes_dev: false
+    billing: per_roll
+    file_type: tiff
+    scanner: noritsu-hs-1800
+    price: 18
+
+specialty_scans:
+  - type: camera
+    label: Pro Camera scan (Fujifilm GFX 100S)
+    billing: per_frame
+    scanner: dslr
+    variants:
+      - { formats: [35mm, "120"], price: 20, output: "Raw negatives (Standard)" }
+      - { formats: [35mm, "120"], price: 30, output: "Raw negatives (Ultra)" }
+      - { formats: [35mm, "120"], price: 45, output: "Raw negatives (Hyper)" }
+      - { formats: [35mm, "120"], price: 30, output: "Standard TIFF (converted)" }
+      - { formats: [35mm, "120"], price: 40, output: "Standard TIFF (Ultra)" }
+      - { formats: [35mm, "120"], price: 55, output: "Standard TIFF (Hyper)" }
+      - { formats: [35mm, "120"], price: 36, output: "TIFF + Raw (Standard)" }
+      - { formats: [35mm, "120"], price: 46, output: "TIFF + Raw (Ultra)" }
+      - { formats: [35mm, "120"], price: 61, output: "TIFF + Raw (Hyper)" }
+      - { formats: [35mm, "120"], price: 39, output: "TIFF + Raw + LR catalog (Standard)" }
+      - { formats: [35mm, "120"], price: 49, output: "TIFF + Raw + LR catalog (Ultra)" }
+      - { formats: [35mm, "120"], price: 64, output: "TIFF + Raw + LR catalog (Hyper)" }
+    notes: >-
+      Camera scans on a 100 MP medium-format sensor with a High-CRI LED
+      light source; turnaround up to 7 days. Single strips and Polaroids
+      priced separately at ordering.
+
+  - type: flatbed
+    label: Flatbed scan
+    billing: per_frame
+    variants:
+      - { formats: [4x5], price: 25 }
+      - { formats: [5x7], price: 30 }
+      - { formats: [8x10], price: 42.5 }
+    notes: >-
+      Scan-only prices; add $20 per sheet when ordered with processing.
+      Reflective (photos, artwork) scans are custom quote. Turnaround up
+      to 7 days.
+
+  - type: drum
+    label: Drum scan
+    billing: per_frame
+    scanner: drum-scanner
+    variants:
+      - { formats: ["120", 4x5, 5x7, 8x10], price: 45 }
+    notes: >-
+      Wet-mounted drum scans; from $45 per scan (645, 4000 DPI, 8-bit).
+      Includes light negative cleaning, color neutralization, bordered or
+      borderless output. Standard turnaround under a week; rush available.
+
+sheet_film:
+  develops: [c41, bw, e6]
+  sizes: [4x5, 5x7, 8x10]
+  price_per_sheet: 6
+  notes: >-
+    Process only per 4x5 sheet: $6 (C-41/B&W), $8.50 (E-6). Process + Pro
+    Res scan: $26 (C-41/B&W), $28.50 (E-6). 5x7 and 8x10 add a $1
+    surcharge.

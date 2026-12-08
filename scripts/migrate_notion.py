@@ -41,6 +41,7 @@ SNAPSHOT_REF = "notion-labs-2024"
 DROPPED = {"Duggal", "NYC Photo Lab", "PhotoReal"}  # plan 11.2/11.3
 NAME_FIXES = {
     "Grifin Editions": "Griffin Editions",  # plan 11.2
+    "Nice": "Nice Film Club",  # the lab's own brand name
     # Rebranded: the lab is the film-lab arm of NYC Street Photography
     # Collective D.B.A. Contact Photo (confirmed on thefilmlabnyc.com).
     "Contact Photo": "The Film Lab by Contact Photo",
@@ -63,6 +64,16 @@ REVIEWED: dict[str, date] = {
     "Photo Life": date(2026, 12, 8),
     "Sammy Photo Lab": date(2026, 12, 8),
     "Eliz Digital": date(2026, 12, 8),
+    # Batch 2 (2026-12-08): full reviews against each lab's site.
+    "Bleecker Digital": date(2026, 12, 8),
+    "LTI Lightside": date(2026, 12, 8),
+    "Picture House + thesmalldarkroom": date(2026, 12, 8),
+    "Accurate Photo": date(2026, 12, 8),
+    "Pro Image": date(2026, 12, 8),
+    "Nice": date(2026, 12, 8),
+    "NYC Film Lab": date(2026, 12, 8),
+    "Griffin Editions": date(2026, 12, 8),
+    "Exposure Therapy": date(2026, 12, 8),
 }
 
 DELIVERY_MAP = {"USB": "usb", "E-mail": "email", "CD": "cd", "Website": "download"}
