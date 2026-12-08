@@ -62,4 +62,6 @@ jobs:
         run: |
           SSH_OPTS="-p ${DEPLOY_PORT:-22} -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new"
           ssh $SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" \
-            "ln -sfn '$DEPLOY_PATH/releases/$RELEASE' '$DEPLOY_PATH/current'"
+            "ln -sfn '$DEPLOY_PATH/releases/$RELEASE' '$DEPLOY_PATH/releases/current'"
+          # remove the stray home-root symlink an earlier workflow version created
+          ssh $SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" "rm -f '$DEPLOY_PATH/current'"
