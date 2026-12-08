@@ -54,6 +54,7 @@ REVIEWED: dict[str, date] = {
     "The Color House": date(2026, 12, 8),
     "Contact Photo": date(2026, 12, 8),
     "Photodom": date(2026, 12, 8),
+    "Kubus Photo": date(2026, 12, 8),
 }
 
 DELIVERY_MAP = {"USB": "usb", "E-mail": "email", "CD": "cd", "Website": "download"}
