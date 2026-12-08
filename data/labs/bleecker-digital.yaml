@@ -66,6 +66,8 @@ roll_scans:
   billing: per_roll
   price: 59.99
 notes: Extra charge for email delivery
+processing_equipment:
+- refrema-dip-dunk
 prices_as_of:
   date: 2024-11-01
   source:

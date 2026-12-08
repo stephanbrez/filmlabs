@@ -34,5 +34,7 @@ Migrated 21 labs from `data/snapshots/notion-labs-2024.yaml` on 2026-12-05, foll
 - Dropped per plan 11.3: Duggal, NYC Photo Lab, PhotoReal.
 - LTI Lightside: B&W developing price is an assumption (see its notes).
 - Pro Image: minimum_charge 20 comes from the site's '$20 minimum scan price'.
-- Notion equipment page ids wait in `scripts/notion-equipment-ids.txt`.
+- `equipment.yaml` is built from the Notion Equipment database; id mapping in
+  `scripts/notion-equipment-ids.txt`. Scanner refs are set only where a lab
+  note names the machine; assign the rest during review.
 - Coordinates are filled by `scripts/geocode.py` (Nominatim).
