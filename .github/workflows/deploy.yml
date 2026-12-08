@@ -65,3 +65,6 @@ jobs:
             "ln -sfn '$DEPLOY_PATH/releases/$RELEASE' '$DEPLOY_PATH/releases/current'"
           # remove the stray home-root symlink an earlier workflow version created
           ssh $SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" "rm -f '$DEPLOY_PATH/current'"
+          # bootstrap/repair the docroot symlink (idempotent)
+          ssh $SSH_OPTS "$DEPLOY_USER@$DEPLOY_HOST" \
+            "ln -sfn '$DEPLOY_PATH/releases/current' '$DEPLOY_PATH/public_html'"
