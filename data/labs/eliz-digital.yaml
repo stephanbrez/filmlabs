@@ -2,14 +2,23 @@
 # Migrated from the Notion database via the 2024 snapshot
 # (data/snapshots/notion-labs-2024.yaml); see
 # docs/migration-review.md for the per-lab review state.
+# Triaged 2026-12-08: the lab's own site is live (elizphoto.com, marked
+# "Coming Soon") with contact info; it publishes no prices yet - manual
+# price verification needed. Prices below are the 2024 Notion readings,
+# unconfirmed. (The older elizdigitalny.com is a WordPress blog.)
 name: Eliz Digital
-status: unverified
-website: https://www.yelp.com/biz/eliz-digital-new-york-2
+status: open
+website: https://www.elizphoto.com/
+contact:
+  email: ElizPhoto@yahoo.com
 locations:
 - address: 77 Elizabeth St New York, NY 10013
   area: manhattan
   lat: 40.7179357
   lng: -73.9963112
+  phone: "+12123433669"
+  hours: "Mo-Fr 10:00-19:00; Sa-Su 11:00-19:00"
+  hours_verified: 2026-12-08
 developing:
 - format: 35mm
   process: c41
