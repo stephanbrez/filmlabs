@@ -1,0 +1,216 @@
+# The Film Lab by Contact Photo
+# Reviewed against the lab's site on 2026-12-08 (https://thefilmlabnyc.com/,
+# a Shopify store; plain fetches get 403 bot protection, a real browser works).
+# The lab is the film-lab arm of NYC Street Photography Collective D.B.A.
+# Contact Photo (non-profit): rebrand, not a merger. Prices are per roll
+# across 35mm and 120; the site's prices are the default variant (continuous
+# sleeve, no push); deltas in notes. Notion tiers (dev $8.25, scans
+# $16.25/$22.25) have no matching structure on the new site, so the 2024
+# readings stay in the snapshot only.
+# reviewed: 2026-12-08
+name: The Film Lab by Contact Photo
+status: open
+website: https://thefilmlabnyc.com/
+contact:
+  email: Hello@ContactPhotoLab.com
+  instagram: contactphotonyc
+locations:
+  - address: 51 Porter Ave, Brooklyn, NY 11237
+    area: brooklyn
+    lat: 40.7064025
+    lng: -73.9286184
+    phone: "+13472929303"
+    hours: "Tu-Fr 12:00-18:30; Sa-Su 12:00-17:00"
+    hours_verified: 2026-12-08
+delivery: [email]
+notes: >-
+  Mail-in lab (free UPS label with every order) with in-person drop-off.
+  Formerly listed as Contact Photo. Turnaround: C-41 and B&W 2-3 business
+  days (recorded as 3d), E-6 5-7 days (recorded as 7d); rush 1 business day
+  for C-41/B&W at $5-10 per roll. Develop-only base price is No Sleeve;
+  continuous sleeve +$0.50, cut & sleeve +$3.00. Develop+scan prices are
+  the default variant (continuous sleeve, no push): no sleeve -$0.50,
+  destroy negatives -$0.75, cut & sleeve +$2.50, push +$1 per stop. Also
+  processes 110, APS and large format, and disposable cameras. The footer
+  says open Monday-Friday but the FAQ's hours answer says Tuesday-Friday.
+  Scans: Standard JPEG up to 3000x2000, High Resolution JPEG up to 6000x4000,
+  TIFF 8-bit up to 6000x4000.
+
+prices_as_of:
+  date: 2026-12-08
+  source: { type: website, url: https://thefilmlabnyc.com/ }
+
+developing:
+  - format: 35mm
+    process: c41
+    price: 9.5
+    turnaround: 3d
+  - format: 35mm
+    process: bw
+    price: 9.5
+    turnaround: 3d
+  - format: 35mm
+    process: e6
+    price: 15
+    turnaround: 7d
+  - format: "120"
+    process: c41
+    price: 9.5
+    turnaround: 3d
+  - format: "120"
+    process: bw
+    price: 9.5
+    turnaround: 3d
+  - format: "120"
+    process: e6
+    price: 15
+    turnaround: 7d
+
+roll_scans:
+  - label: Develop + Standard JPEG
+    formats: [35mm, "120"]
+    processes: [c41]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    variants:
+      - frame_sizes: [all]
+        pixels: [3000, 2000]
+        price:
+          - amount: 18
+            date: 2026-12-08
+            source: { type: website, url: https://thefilmlabnyc.com/products/color-film-develop-scan-35mm-120 }
+  - label: Develop + High Resolution JPEG
+    formats: [35mm, "120"]
+    processes: [c41]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    variants:
+      - frame_sizes: [all]
+        pixels: [6000, 4000]
+        price:
+          - amount: 23
+            date: 2026-12-08
+            source: { type: website, url: https://thefilmlabnyc.com/products/color-film-develop-scan-35mm-120 }
+  - label: Develop + High Resolution TIFF
+    formats: [35mm, "120"]
+    processes: [c41]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    variants:
+      - frame_sizes: [all]
+        pixels: [6000, 4000]
+        price:
+          - amount: 24
+            date: 2026-12-08
+            source: { type: website, url: https://thefilmlabnyc.com/products/color-film-develop-scan-35mm-120 }
+  - label: Develop + Standard JPEG
+    formats: [35mm, "120"]
+    processes: [bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    variants:
+      - frame_sizes: [all]
+        pixels: [3000, 2000]
+        price:
+          - amount: 18
+            date: 2026-12-08
+            source: { type: website, url: https://thefilmlabnyc.com/products/b-w-film-develop-scan-35mm-120 }
+  - label: Develop + High Resolution JPEG
+    formats: [35mm, "120"]
+    processes: [bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    variants:
+      - frame_sizes: [all]
+        pixels: [6000, 4000]
+        price:
+          - amount: 23
+            date: 2026-12-08
+            source: { type: website, url: https://thefilmlabnyc.com/products/b-w-film-develop-scan-35mm-120 }
+  - label: Develop + High Resolution TIFF
+    formats: [35mm, "120"]
+    processes: [bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    variants:
+      - frame_sizes: [all]
+        pixels: [6000, 4000]
+        price:
+          - amount: 24
+            date: 2026-12-08
+            source: { type: website, url: https://thefilmlabnyc.com/products/b-w-film-develop-scan-35mm-120 }
+  - label: Develop + Standard JPEG
+    formats: [35mm, "120"]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    variants:
+      - frame_sizes: [all]
+        pixels: [3000, 2000]
+        price:
+          - amount: 23.5
+            date: 2026-12-08
+            source: { type: website, url: https://thefilmlabnyc.com/products/e-6-film-develop-scan-35mm-120 }
+  - label: Develop + High Resolution JPEG
+    formats: [35mm, "120"]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    variants:
+      - frame_sizes: [all]
+        pixels: [6000, 4000]
+        price:
+          - amount: 28.5
+            date: 2026-12-08
+            source: { type: website, url: https://thefilmlabnyc.com/products/e-6-film-develop-scan-35mm-120 }
+  - label: Develop + High Resolution TIFF
+    formats: [35mm, "120"]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    variants:
+      - frame_sizes: [all]
+        pixels: [6000, 4000]
+        price:
+          - amount: 29.5
+            date: 2026-12-08
+            source: { type: website, url: https://thefilmlabnyc.com/products/e-6-film-develop-scan-35mm-120 }
+
+specialty_scans:
+  - type: rental
+    label: Scanner rental
+    billing: per_hour
+    variants:
+      - formats: [35mm, "120", 4x5, 5x7, 8x10]
+        quote_required: true
+    notes: >-
+      Imacon 949 and Noritsu LS-1100 rentable by the hour, plus monthly
+      access plans; book at contactphoto.org/lab. Hourly rates not
+      published on the page.
+
+  - type: other
+    label: Disposable camera processing
+    billing: per_frame
+    variants:
+      - formats: [35mm]
+        price: 24.5
+        output: High-resolution JPEG
+    notes: >-
+      Per camera. Standard JPEG $20.50; sleeve choices change the price
+      (see roll scan deltas). Mail-in or drop-off.
+
+sheet_film:
+  develops: [c41, bw, e6]
+  sizes: [4x5, 5x7, 8x10]
+  price_per_sheet: 7
+  notes: >-
+    Develop only, no sleeve: 4x5 $7, 5x7 $10, 8x10 $12, all processes.
