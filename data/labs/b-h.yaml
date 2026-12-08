@@ -2,6 +2,10 @@
 # Migrated from the Notion database via the 2024 snapshot
 # (data/snapshots/notion-labs-2024.yaml); see
 # docs/migration-review.md for the per-lab review state.
+# Triaged 2026-12-08: B&H posts film-lab prices in store only - they were
+# never findable online, and the old imaging-services pages are gone from
+# bhphotovideo.com. In-person verification needed; prices below are the
+# 2024 Notion readings, unconfirmed.
 name: B&H
 status: unverified
 website: https://www.bhphotovideo.com/
@@ -110,7 +114,10 @@ roll_scans:
   billing: per_roll
   price: 36.99
   file_type: jpeg
-notes: Scans are JPEG. $5 fee for TIFF.
+notes: >-
+  Film-lab prices are posted in store, not online; confirm by visiting the
+  SuperStore (film services were previously on imaging-services pages that
+  are no longer on the site). Scans are JPEG; $5 fee for TIFF.
 prices_as_of:
   date: 2024-10-28
   source:

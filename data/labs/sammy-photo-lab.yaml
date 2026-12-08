@@ -2,6 +2,10 @@
 # Migrated from the Notion database via the 2024 snapshot
 # (data/snapshots/notion-labs-2024.yaml); see
 # docs/migration-review.md for the per-lab review state.
+# Triaged 2026-12-08: no website of its own (Yelp/Google Maps listings
+# only; Yelp blocks automated fetches). Phone from its Google Maps listing.
+# Manual verification needed; prices below are the 2024 Notion readings,
+# unconfirmed.
 name: Sammy Photo Lab
 status: unverified
 website: https://www.yelp.com/biz/sammys-photo-lab-new-york
@@ -10,6 +14,7 @@ locations:
   area: manhattan
   lat: 40.7170272
   lng: -73.9888746
+  phone: "+12129959890"
 developing:
 - format: 35mm
   process: c41

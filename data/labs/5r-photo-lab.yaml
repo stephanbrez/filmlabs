@@ -2,14 +2,23 @@
 # Migrated from the Notion database via the 2024 snapshot
 # (data/snapshots/notion-labs-2024.yaml); see
 # docs/migration-review.md for the per-lab review state.
+# Triaged 2026-12-08: site is live but its pricing page is under
+# construction ("for pricing on mail-in services, please call"); contact
+# info confirmed from the site. Prices below are the 2024 Notion readings,
+# unconfirmed.
 name: 5R Photo Lab
-status: unverified
-website: https://5rphotolab.com/services
+status: open
+website: https://5rphotolab.com/
+contact:
+  email: info@5rphotolab.com
 locations:
 - address: 31 Washington Square West, Suite 3R-C, New York, 10011
   area: manhattan
   lat: 40.7319603
   lng: -73.999205
+  phone: "+16463194106"
+  hours: "Mo-Su 10:00-20:00"
+  hours_verified: 2026-12-08
 roll_scans:
 - label: Low
   formats:
@@ -45,7 +54,11 @@ roll_scans:
   includes_dev: unknown
   billing: per_roll
   price: 29.99
-notes: No resolution info.
+notes: >-
+  Third-floor walk-up: ring buzzer 3R-C. Mail-in pricing by phone; the
+  site's pricing page is under construction (checked 2026-12-08). Also
+  handles 110, APS/Advantix, disposable cameras, and scanning of already-
+  developed negatives and slides. No resolution info published.
 prices_as_of:
   date: 2024-10-22
   source:

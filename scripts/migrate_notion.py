@@ -56,6 +56,13 @@ REVIEWED: dict[str, date] = {
     "Photodom": date(2026, 12, 8),
     "Kubus Photo": date(2026, 12, 8),
     "CRC": date(2026, 12, 8),
+    # Triaged 2026-12-08 (problematic-sites pass): contact info recorded,
+    # prices still need manual verification.
+    "5R Photo Lab": date(2026, 12, 8),
+    "B&H": date(2026, 12, 8),
+    "Photo Life": date(2026, 12, 8),
+    "Sammy Photo Lab": date(2026, 12, 8),
+    "Eliz Digital": date(2026, 12, 8),
 }
 
 DELIVERY_MAP = {"USB": "usb", "E-mail": "email", "CD": "cd", "Website": "download"}

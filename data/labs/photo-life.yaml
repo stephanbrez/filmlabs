@@ -2,6 +2,10 @@
 # Migrated from the Notion database via the 2024 snapshot
 # (data/snapshots/notion-labs-2024.yaml); see
 # docs/migration-review.md for the per-lab review state.
+# Triaged 2026-12-08: the Instagram profile (@922photolife) has been
+# REMOVED and no other web presence was found - manual verification needed
+# to confirm Photo Life still operates at 922 Nostrand Ave. Prices below
+# are the 2024 Notion readings, unconfirmed.
 name: Photo Life
 status: unverified
 website: https://www.instagram.com/922photolife/
