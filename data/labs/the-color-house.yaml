@@ -18,12 +18,11 @@ locations:
 delivery: [ftp, download]
 notes: >-
   E-6 runs in a dip-and-dunk processor with a 3-hour standard turnaround;
-  rush processing available, push/pull $2 per stop. 220: E-6 $21.65. The
-  site no longer lists C-41/B&W develop-only prices (bundles only), and the
-  drum-scan page lists "up to 300 MB" twice ($150 and $225) without
-  explaining the difference - confirm both at the next price check. The
-  site carries injected spam links in its footer; content pages look
-  otherwise maintained.
+  rush processing available. Push/pull: C-41 $1 (up to 1 stop), B&W and E-6
+  $2 per stop. 220 developing: C-41/B&W $14.65, E-6 $21.65. The drum-scan
+  page lists "up to 300 MB" twice ($150 and $225) without explaining the
+  difference - confirm at the next price check. The site carries injected
+  spam links in its footer; content pages look otherwise maintained.
 
 prices_as_of:
   date: 2026-12-08
@@ -34,11 +33,17 @@ developing:
     process: c41
     price:
       - amount: 8.65
+        date: 2026-12-08
+        source: { type: website, url: http://thecolorhouseny.com/film-processing/ }
+      - amount: 8.65
         date: 2024-10-19
         source: { type: snapshot, ref: notion-labs-2024 }
   - format: 35mm
     process: bw
     price:
+      - amount: 8.65
+        date: 2026-12-08
+        source: { type: website, url: http://thecolorhouseny.com/black-and-white-film-processing/ }
       - amount: 8.65
         date: 2024-10-19
         source: { type: snapshot, ref: notion-labs-2024 }
@@ -46,11 +51,17 @@ developing:
     process: c41
     price:
       - amount: 8.65
+        date: 2026-12-08
+        source: { type: website, url: http://thecolorhouseny.com/film-processing/ }
+      - amount: 8.65
         date: 2024-10-19
         source: { type: snapshot, ref: notion-labs-2024 }
   - format: "120"
     process: bw
     price:
+      - amount: 8.65
+        date: 2026-12-08
+        source: { type: website, url: http://thecolorhouseny.com/black-and-white-film-processing/ }
       - amount: 8.65
         date: 2024-10-19
         source: { type: snapshot, ref: notion-labs-2024 }
@@ -169,12 +180,12 @@ specialty_scans:
       11x14 $25/$50/$90, 12x18 $35/$70/$120 (100/200/300% TIFF).
 
 sheet_film:
-  develops: [e6]
+  develops: [c41, bw, e6]
   sizes: [4x5, 5x7, 8x10]
-  price_per_sheet: 4.75
+  price_per_sheet: 3.25
   notes: >-
-    E-6 sheet processing per sheet: 4x5 $4.75, 5x7 $7.10, 8x10 $10.85,
-    11x14 $15 (size not in our list yet). C-41 and B&W sheet prices not
-    published.
+    Per sheet: 4x5 $3.25 (all three processes), 5x7 $4.25 C-41 / $4.35 B&W /
+    $7.10 E-6, 8x10 $7.65 C-41/B&W / $10.85 E-6, 11x14 $15 (size not in our
+    list yet).
 
 processing_equipment: [refrema-dip-dunk]

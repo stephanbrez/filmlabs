@@ -44,7 +44,10 @@ NAME_FIXES = {"Grifin Editions": "Griffin Editions"}  # plan 11.2
 # Labs whose file is now hand-maintained after the per-lab review
 # (plan 11.2); migration leaves them alone. Key: snapshot lab name.
 # Value: review date, shown in docs/migration-review.md.
-REVIEWED: dict[str, date] = {"Luster": date(2026, 12, 8)}
+REVIEWED: dict[str, date] = {
+    "Luster": date(2026, 12, 8),
+    "The Color House": date(2026, 12, 8),
+}
 
 DELIVERY_MAP = {"USB": "usb", "E-mail": "email", "CD": "cd", "Website": "download"}
 
