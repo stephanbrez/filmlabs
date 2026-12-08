@@ -1,93 +1,194 @@
-# CRC
-# Migrated from the Notion database via the 2024 snapshot
-# (data/snapshots/notion-labs-2024.yaml); see
-# docs/migration-review.md for the per-lab review state.
+# CRC (Color Resource Center)
+# Reviewed against the lab's site on 2026-12-08
+# (https://www.colorresourcecenter.com/all-film-services). Developing
+# prices are confirmed unchanged from 2024 (35mm $8.50, 120 $7.00) and now
+# explicitly cover C-41, B&W and E-6 alike. Notion's scan tiers map to the
+# site's process+scan bundles: scan_low $18.90 (35mm) / $15.75 (120) are
+# the low-res bundles, unchanged. Notion's Med/High tiers correspond to
+# the Imacon hi-res scanning menu.
+# reviewed: 2026-12-08
 name: CRC
-status: unverified
+status: open
 website: https://www.colorresourcecenter.com/all-film-services
+contact:
+  email: info@crc-nyc.com
 locations:
-- address: 73 Ludlow St, New York, NY 10002
-  area: manhattan
-  lat: 40.7175171
-  lng: -73.9897784
-delivery:
-- download
-- usb
-- cd
-developing:
-- format: 35mm
-  process: c41
-  price: 8.5
-  turnaround: 2d
-- format: 35mm
-  process: bw
-  price: 8.5
-  turnaround: 2d
-- format: '120'
-  process: c41
-  price: 7
-  turnaround: 2d
-- format: '120'
-  process: bw
-  price: 7
-  turnaround: 2d
-roll_scans:
-- label: Low
-  formats:
-  - 35mm
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price: 18.9
-  file_size_mb: 18
-  scanner: fuji-frontier
-- label: Low
-  formats:
-  - '120'
-  processes:
-  - c41
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 15.75
-  file_size_mb: 18
-  scanner: fuji-frontier
-- label: Medium
-  formats:
-  - 35mm
-  processes:
-  - c41
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 48.5
-- label: Medium
-  formats:
-  - '120'
-  processes:
-  - c41
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 47
-- label: High
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 60
-  scanner: imacon-949
-notes: Free cut & sleeve. Max scan size is 18mb with process. Imacon for high rez. Frontier for Archival.
-  At $10/15 uncut/cut.
-processing_equipment:
-- refrema-dip-dunk
+  - address: 73 Ludlow Street, New York, NY 10002
+    area: manhattan
+    lat: 40.7175417
+    lng: -73.9897661
+    phone: "+12128072300"
+    hours: "Mo-Fr 09:00-18:30; Sa 09:30-17:30; Su off"
+    hours_verified: 2026-12-08
+delivery: [cd, usb, ftp]
+notes: >-
+  All film processed on a Refrema dip-and-dunk machine with full battery
+  backup; B&W uses Kodak Xtol; E-6 processed standard without a color dye;
+  cross-processing at no extra charge. Also processes 220 ($12) and takes
+  sheet film to 11x14. Turnaround: process+prints+scan bundles 24-36 hrs
+  Mon-Fri (recorded as 1d); scanning 48 hrs. Cut & sleeve $1/roll; slides
+  (mounted) $2/roll. Scan-only prices are for uncut rolls; cut rolls are
+  $5 more ($15 low / $30 high, 220: $30/$40); single frames $2 each.
+  220 scan-only: low res $20, high res $30 (uncut). FTP via WeTransfer at
+  no extra cost; scans are burned to CD unless a USB is provided. Push/
+  pull -2 to +2 stops at $1/stop.
+
 prices_as_of:
-  date: 2024-10-28
-  source:
-    type: snapshot
-    ref: notion-labs-2024
+  date: 2026-12-08
+  source: { type: website, url: https://www.colorresourcecenter.com/all-film-services }
+
+developing:
+  - format: 35mm
+    process: c41
+    price:
+      - amount: 8.5
+        date: 2026-12-08
+        source: { type: website, url: https://www.colorresourcecenter.com/all-film-services }
+      - amount: 8.5
+        date: 2024-10-28
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: 1d
+  - format: 35mm
+    process: bw
+    price:
+      - amount: 8.5
+        date: 2026-12-08
+        source: { type: website, url: https://www.colorresourcecenter.com/all-film-services }
+      - amount: 8.5
+        date: 2024-10-28
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: 1d
+  - format: 35mm
+    process: e6
+    price: 8.5
+    turnaround: 1d
+  - format: "120"
+    process: c41
+    price:
+      - amount: 7
+        date: 2026-12-08
+        source: { type: website, url: https://www.colorresourcecenter.com/all-film-services }
+      - amount: 7
+        date: 2024-10-28
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: 1d
+  - format: "120"
+    process: bw
+    price:
+      - amount: 7
+        date: 2026-12-08
+        source: { type: website, url: https://www.colorresourcecenter.com/all-film-services }
+      - amount: 7
+        date: 2024-10-28
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: 1d
+  - format: "120"
+    process: e6
+    price: 7
+    turnaround: 1d
+
+roll_scans:
+  - label: Process + low-res scan (4.5 MB)
+    formats: [35mm]
+    processes: [c41, bw, e6]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 4.5
+    scanner: fuji-frontier
+    price:
+      - amount: 18.9
+        date: 2026-12-08
+        source: { type: website, url: https://www.colorresourcecenter.com/all-film-services }
+      - amount: 18.9
+        date: 2024-10-28
+        source: { type: snapshot, ref: notion-labs-2024 }
+  - label: Process + low-res scan (4.5 MB)
+    formats: ["120"]
+    processes: [c41, bw, e6]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 4.5
+    scanner: fuji-frontier
+    price:
+      - amount: 15.75
+        date: 2026-12-08
+        source: { type: website, url: https://www.colorresourcecenter.com/all-film-services }
+      - amount: 15.75
+        date: 2024-10-28
+        source: { type: snapshot, ref: notion-labs-2024 }
+  - label: Process + high-res scan (18 MB)
+    formats: [35mm]
+    processes: [c41, bw, e6]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 18
+    scanner: fuji-frontier
+    price: 29.4
+  - label: Process + high-res scan (18 MB)
+    formats: ["120"]
+    processes: [c41, bw, e6]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 18
+    scanner: fuji-frontier
+    price: 27.75
+  - label: Scan only, low-res (4.5 MB)
+    formats: [35mm, "120"]
+    processes: [c41, bw, e6]
+    includes_dev: false
+    billing: per_roll
+    file_size_mb: 4.5
+    scanner: fuji-frontier
+    price: 10
+  - label: Scan only, high-res (18 MB)
+    formats: [35mm, "120"]
+    processes: [c41, bw, e6]
+    includes_dev: false
+    billing: per_roll
+    file_size_mb: 18
+    scanner: fuji-frontier
+    price: 20
+
+specialty_scans:
+  - type: virtual-drum
+    label: Imacon hi-res scan
+    billing: per_frame
+    scanner: imacon-949
+    variants:
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 10, output: "10 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 20, output: "20 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 30, output: "35 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 40, output: "50 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 60, output: "75 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 75, output: "100 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 120, output: "150 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 180, output: "250 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 300, output: "500 MB" }
+    notes: >-
+      High-quality film scans for large-format printing; billing basis not
+      stated (per scan assumed). Formats are not restricted on the site.
+
+  - type: flatbed
+    label: Flatbed scan
+    billing: per_frame
+    variants:
+      - { formats: [4x5, 5x7, 8x10], price: 15, output: "5 MB" }
+      - { formats: [4x5, 5x7, 8x10], price: 20, output: "10 MB" }
+      - { formats: [4x5, 5x7, 8x10], price: 35, output: "25 MB" }
+      - { formats: [4x5, 5x7, 8x10], price: 45, output: "35 MB" }
+      - { formats: [4x5, 5x7, 8x10], price: 55, output: "50 MB" }
+      - { formats: [4x5, 5x7, 8x10], price: 65, output: "100 MB" }
+    notes: >-
+      For photographs and flat artwork (up to 11x17), not film; billing
+      basis not stated (per scan assumed). Quote required for hi-res or
+      larger jobs.
+
+sheet_film:
+  develops: [c41, bw, e6]
+  sizes: [4x5, 8x10]
+  price_per_sheet: 3.5
+  notes: >-
+    Per sheet: 4x5 $3.50, 8x10 $6.50, 11x14 $10 (size not in our list
+    yet); same price for C-41, B&W and E-6.
+
+processing_equipment: [refrema-dip-dunk]
