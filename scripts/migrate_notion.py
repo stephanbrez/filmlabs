@@ -53,7 +53,7 @@ NAME_FIXES = {
 REVIEWED: dict[str, date] = {
     "Luster": date(2026, 12, 8),
     "The Color House": date(2026, 12, 8),
-    "Contact Photo": date(2026, 12, 8),
+    "The Film Lab by Contact Photo": date(2026, 12, 8),
     "Photodom": date(2026, 12, 8),
     "Kubus Photo": date(2026, 12, 8),
     "CRC": date(2026, 12, 8),
@@ -70,10 +70,13 @@ REVIEWED: dict[str, date] = {
     "Picture House + thesmalldarkroom": date(2026, 12, 8),
     "Accurate Photo": date(2026, 12, 8),
     "Pro Image": date(2026, 12, 8),
-    "Nice": date(2026, 12, 8),
+    "Nice Film Club": date(2026, 12, 8),
     "NYC Film Lab": date(2026, 12, 8),
     "Griffin Editions": date(2026, 12, 8),
     "Exposure Therapy": date(2026, 12, 8),
+    # Triaged 2026-12-08: site lists no film services; pending user
+    # decision (confirm by phone or drop per plan 11.3).
+    "Quick Color Photo": date(2026, 12, 8),
 }
 
 DELIVERY_MAP = {"USB": "usb", "E-mail": "email", "CD": "cd", "Website": "download"}
@@ -175,38 +178,101 @@ CONFIRMED: dict[str, dict[str, object]] = {
 # docs/migration-review.md. Labs absent here had nothing to do beyond
 # the migration itself.
 TODO = {
-    "Accurate Photo": "Scans: site standard JPEG mapped to Low; 35mm Medium (22.99/23.99) "
-    "has no match on the site - decide keep or drop.",
-    "LTI Lightside": "Confirm the single 'Film Processing Only' price covers B&W. "
-    "Scans: site tiers are 18 / 24 / 48 / 80 MB - map sizes and real labels.",
-    "Pro Image": "Site contradicts itself ('$20 minimum scan price' vs $8 standard JPEG); "
-    "minimum_charge set to 20 - confirm. Two locations.",
-    "Photodom": "Site: developing 'from $8', scans 'from $6' (Noritsu) / 'from $9' (Frontier) "
-    "vs Notion 12/17/20 - check by hand, then replace tier labels.",
-    "Kubus Photo": "Site 35mm $8.50, 120 $7.00 vs Notion. Unsure the page matched the right "
-    "lab - check by hand.",
-    "CRC": "35mm B&W Low/High blank in Notion; site 35mm low-res bundle $18.90 - "
-    "map Med/High tiers to real site options.",
-    "Contact Photo": "Site redirected to thefilmlabnyc.com - check for rebrand or merger. "
-    "Site: 'from $17.25' (dev + scan), developing 'from $7.00'.",
-    "Griffin Editions": "Site lists no C-41 or scan prices. Check by hand.",
-    "Sammy Photo Lab": "Not checkable (Yelp 403). 35mm High moved to specialty (per-frame 40 MB) - "
-    "confirm. Check by hand.",
-    "B&H": "Not checkable (403). Check by hand.",
-    "Eliz Digital": "Not checkable (Yelp 403). Check by hand.",
-    "Photo Life": "Not checkable (Instagram). Check by hand.",
-    "Luster": "Not checkable (certificate error). Confirm still open; check by hand.",
-    "The Color House": "Not checkable (certificate error). Confirm still open; drum-scan prices "
-    "20/50/60 need mapping. Check by hand.",
-    "NYC Film Lab": "No prices on services page. Check by hand.",
-    "Nice": "No prices on homepage. Check by hand.",
-    "5R Photo Lab": "Prices didn't load. Check by hand.",
-    "Quick Color Photo": "No film prices on site; Notion C-41 Low 18 unconfirmed.",
-    "Picture House + thesmalldarkroom": "Scans: map the site's 5 MB tiers; includes_dev unclear. "
-    "Max 50 MB scan; -10% uncut; -20% for 7-day turnaround.",
-    "Bleecker Digital": "Scans: map JPEG / 25 / 45-48 / 55 / 80 MB options from the site.",
-    "Exposure Therapy": "Nothing (all 16 prices confirmed 2026-12-05).",
+    "Quick Color Photo": "Site lists no film services at all (print lab; price-list page "
+    "checked 2026-12-08). Confirm by phone (212-253-5071) or drop per plan 11.3.",
+    "Sammy Photo Lab": "Manual verification needed: no website of its own (Yelp blocks "
+    "bots); phone +1 212-995-9890 from its Google Maps listing. Prices unconfirmed.",
+    "B&H": "In-person verification needed: film-lab prices are posted in store only and "
+    "were never online (imaging-services pages are gone). Prices unconfirmed.",
+    "Eliz Digital": "Manual price check needed: own site (elizphoto.com) is live but "
+    "publishes no prices. Contact info confirmed 2026-12-08.",
+    "Photo Life": "Manual price check needed: no prices anywhere (order form lists tier "
+    "names only). Alive and moved to 996 Nostrand Ave; contact info confirmed 2026-12-08.",
+    "5R Photo Lab": "Manual price check needed: site pricing page is under construction "
+    "('call for pricing'). Contact info confirmed 2026-12-08.",
 }
+SCANNER_MAP = {
+    "7fd12895b7e84f08a4f5db2df01047ed": "noritsu-hs-1800",
+    "ba2c829c7083449da1f960003b2d2883": "noritsu-ls-600",
+    "89a3415347404ce9a425ddace07a448b": "durst-sigma",
+    "5d77d2a519b14a159194508aee333717": "fuji-frontier",
+    "3141f5da0442452c95e29677527f8f7e": "imacon-949",
+    "d61db1f5941d4579bd3c9495e69927fd": "noritsu-ls-1100",
+    "12d32c97805e80dcbdbbeb8269d87837": "kodak-hr-500",
+    "a18281ad00724bfbbc5ed07a9ea0ec4d": "drum-scanner",
+    "a2b507bfb5194eaba40b8067a57051ce": "dslr",
+    "0476419c64aa4a91bffe4eeab6b43114": "epson-v600",
+    "b1a00ea54e9a4d2d833245feabe24185": "epson-v850",
+    "12932c97805e8029b02be706d2bf74d3": "epson-v700",
+    "12d32c97805e8077931cefc11afe06e1": "epson-10000xl",
+    "12d32c97805e8084ae2ecec240c8a363": "creo-eversmart-supreme",
+}
+
+# Confirmed 2026 values from plan 11.2. Dev: (format, process) -> amount.
+# Scans: (format, process) -> {tier: amount}; tiers absent there keep
+# only their 2024 reading.
+CONFIRMED: dict[str, dict[str, object]] = {
+    "Exposure Therapy": {
+        "status": "open",
+        "dev": {
+            ("35mm", "c41"): 7.99,
+            ("35mm", "bw"): 7.99,
+            ("120", "c41"): 7.99,
+            ("120", "bw"): 7.99,
+        },
+        "scans": {
+            ("35mm", "c41"): {"low": 10.99, "medium": 15.99, "high": 20.99},
+            ("35mm", "bw"): {"low": 10.99, "medium": 15.99, "high": 20.99},
+            ("120", "c41"): {"low": 10.99, "medium": 15.99, "high": 20.99},
+            ("120", "bw"): {"low": 10.99, "medium": 15.99, "high": 20.99},
+        },
+    },
+    "Accurate Photo": {
+        "status": "open",
+        "dev": {
+            ("35mm", "c41"): 7.99,
+            ("35mm", "bw"): 8.99,
+            ("120", "c41"): 8.99,
+            ("120", "bw"): 9.99,
+        },
+        # "Standard JPEG" replaces Notion Low; 35mm Medium has no match
+        # on the site, so those stay 2024-only until reviewed.
+        "scans": {
+            ("35mm", "c41"): {"low": 14.99},
+            ("35mm", "bw"): {"low": 19.99},
+            ("120", "c41"): {"low": 15.99},
+            ("120", "bw"): {"low": 20.99},
+        },
+    },
+    "Picture House + thesmalldarkroom": {
+        "status": "open",
+        "dev": {("35mm", "c41"): 10, ("35mm", "bw"): 16, ("120", "c41"): 10, ("120", "bw"): 16},
+    },
+    "LTI Lightside": {
+        "status": "open",
+        # Assumption (plan 11.2): the site lists one "Film Processing
+        # Only" price; confirmed for C-41, applied to B&W until checked.
+        "dev": {("35mm", "c41"): 9, ("35mm", "bw"): 9, ("120", "c41"): 9, ("120", "bw"): 9},
+    },
+    "Pro Image": {
+        "status": "open",
+        # Developing confirmed unchanged (plan 11.2): new reading dated
+        # with the check pass, on top of the 2024 reading.
+        "dev": {
+            ("35mm", "c41"): 8.95,
+            ("35mm", "bw"): 9.95,
+            ("120", "c41"): 8.95,
+            ("120", "bw"): 9.95,
+        },
+        "scans": {
+            ("35mm", "c41"): {"low": 16, "medium": 29, "high": 40},
+            ("35mm", "bw"): {"low": 16, "medium": 29, "high": 40},
+            ("120", "c41"): {"low": 16, "medium": 29, "high": 40},
+            ("120", "bw"): {"low": 16, "medium": 29, "high": 40},
+        },
+    },
+}
+
 
 # Snapshot scan tiers, in display order.
 TIERS = (
@@ -628,7 +694,7 @@ def write_review_doc(migrated: list[tuple[str, dict]]) -> None:
         if "_reviewed" in lab:
             lines.append(
                 f"| {name} | reviewed {lab['_reviewed']} | hand-maintained | "
-                f"see data/labs/ (migration no longer regenerates it) |"
+                f"{TODO.get(name, 'see data/labs/ (migration no longer regenerates it)')} |"
             )
             continue
         verified = lab.get("status") == "open"
@@ -641,15 +707,14 @@ def write_review_doc(migrated: list[tuple[str, dict]]) -> None:
         "",
         "## Notes for the review pass",
         "",
-        "- Scan option labels Low/Medium/High are Notion tiers; replace them",
-        "  with each lab's real options and file sizes (plan 11.2).",
-        "- `includes_dev` is `unknown` everywhere; confirm per lab and per option.",
         "- Dropped per plan 11.3: Duggal, NYC Photo Lab, PhotoReal.",
-        "- LTI Lightside: B&W developing price is an assumption (see its notes).",
-        "- Pro Image: minimum_charge 20 comes from the site's '$20 minimum scan price'.",
+        "- The 2026-12-08 review pass confirmed every reviewed lab against its own",
+        "  site; labs with 'Remaining work' below need a human (prices posted in",
+        "  store only, blocked sites, or unpublished prices). The Phase 3 contact",
+        "  form accepts price-list/receipt photo uploads (plan 8.1) - the in-store",
+        "  labs (B&H, Sammy) are prime targets for it.",
         "- `equipment.yaml` is built from the Notion Equipment database; id mapping in",
-        "  `scripts/notion-equipment-ids.txt`. Scanner refs are set only where a lab",
-        "  note names the machine; assign the rest during review.",
+        "  `scripts/notion-equipment-ids.txt`.",
         "- Coordinates are filled by `scripts/geocode.py` (Nominatim).",
         "",
     ]
@@ -678,9 +743,10 @@ def main() -> None:
         if name in DROPPED:
             print(f"dropped: {name}")
             continue
-        if entry["name"] in REVIEWED:
-            print(f"skipped (reviewed {REVIEWED[entry['name']]}): {name}")
-            migrated.append((name, {"_reviewed": REVIEWED[entry["name"]]}))
+        fixed = NAME_FIXES.get(entry["name"], entry["name"])
+        if fixed in REVIEWED:
+            print(f"skipped (reviewed {REVIEWED[fixed]}): {name}")
+            migrated.append((name, {"_reviewed": REVIEWED[fixed]}))
             continue
         addresses = entry["address"]
         if isinstance(addresses, str):
