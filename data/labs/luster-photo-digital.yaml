@@ -1,0 +1,342 @@
+# Luster Photo & Digital
+# Reviewed against the lab's site on 2026-12-08 (http://www.lusterphoto.com/,
+# https serves a broken certificate). 2024 Notion snapshot readings kept as
+# price history where the same option existed.
+# reviewed: 2026-12-08
+name: Luster Photo & Digital
+status: open
+website: http://www.lusterphoto.com/
+contact:
+  email: Print@Lusterphoto.com
+locations:
+  - address: 121 Avenue A, New York, NY 10009
+    area: manhattan
+    lat: 40.7265262
+    lng: -73.9834459
+    phone: "+12129791669"
+    hours: "Mo-Fr 10:00-20:00; Sa 12:00-19:00; Su off"
+    hours_verified: 2026-12-08
+delivery: [cd, usb, ftp]
+notes: >-
+  Same or next day service. Push/pull $1 per stop. Clip tests: C-41 $5,
+  B&W/E-6 $8. 220 film: developing C-41 $14, B&W $17, E-6 $16; add scan $16.
+  35mm developing prices are for 24-exposure rolls (36-exposure C-41 $9.50).
+  Cross-processing $12 (35mm/120), $17 (220). Machine contact sheet 10x12:
+  develop + contact $18.99 C-41 / $16.99 B&W, contact only $15. Scan size
+  labels on the site are ambiguous (per roll vs "opened in Photoshop") -
+  confirm at the next price check.
+
+prices_as_of:
+  date: 2026-12-08
+  source: { type: website, url: http://www.lusterphoto.com/ }
+
+developing:
+  - format: 35mm
+    process: c41
+    price:
+      - amount: 8.5
+        date: 2026-12-08
+        source: { type: website, url: http://www.lusterphoto.com/ }
+      - amount: 8.5
+        date: 2024-10-22
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: same-day
+  - format: 35mm
+    process: bw
+    price:
+      - amount: 10
+        date: 2026-12-08
+        source: { type: website, url: http://www.lusterphoto.com/ }
+      - amount: 10
+        date: 2024-10-22
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: same-day
+  - format: 35mm
+    process: e6
+    price:
+      - amount: 10
+        date: 2026-12-08
+        source: { type: website, url: http://www.lusterphoto.com/ }
+    turnaround: same-day
+  - format: "120"
+    process: c41
+    price:
+      - amount: 8
+        date: 2026-12-08
+        source: { type: website, url: http://www.lusterphoto.com/ }
+      - amount: 8
+        date: 2024-10-22
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: same-day
+  - format: "120"
+    process: bw
+    price:
+      - amount: 10
+        date: 2026-12-08
+        source: { type: website, url: http://www.lusterphoto.com/ }
+      - amount: 10
+        date: 2024-10-22
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: same-day
+  - format: "120"
+    process: e6
+    price:
+      - amount: 9
+        date: 2026-12-08
+        source: { type: website, url: http://www.lusterphoto.com/ }
+    turnaround: same-day
+
+roll_scans:
+  - label: Add scan (JPEG)
+    formats: [35mm, "120"]
+    processes: [c41, bw, e6]
+    includes_dev: false
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 25
+    bit_depth: 24
+    price:
+      - amount: 8
+        date: 2026-12-08
+        source: { type: website, url: http://www.lusterphoto.com/ }
+
+  # Develop + scan bundles (dev only + $8 add scan is often cheaper;
+  # both are recorded as the site publishes them).
+  - label: Dev + 25 MB JPEG
+    formats: [35mm]
+    processes: [c41]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 25
+    bit_depth: 24
+    price:
+      - amount: 15.99
+        date: 2026-12-08
+        source: { type: website, url: http://www.lusterphoto.com/ }
+      - amount: 14.99
+        date: 2024-10-22
+        source: { type: snapshot, ref: notion-labs-2024 }
+  - label: Dev + 25 MB JPEG
+    formats: [35mm]
+    processes: [bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 25
+    bit_depth: 24
+    price:
+      - amount: 19.99
+        date: 2026-12-08
+        source: { type: website, url: http://www.lusterphoto.com/ }
+      - amount: 18.99
+        date: 2024-10-22
+        source: { type: snapshot, ref: notion-labs-2024 }
+  - label: Dev + 25 MB JPEG
+    formats: [35mm]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 25
+    bit_depth: 24
+    price: 30
+  - label: Dev + 25 MB JPEG
+    formats: ["120"]
+    processes: [c41]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 25
+    bit_depth: 24
+    price:
+      - amount: 21.99
+        date: 2026-12-08
+        source: { type: website, url: http://www.lusterphoto.com/ }
+      - amount: 20.99
+        date: 2024-10-22
+        source: { type: snapshot, ref: notion-labs-2024 }
+  - label: Dev + 25 MB JPEG
+    formats: ["120"]
+    processes: [bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 25
+    bit_depth: 24
+    price: 21.99
+  - label: Dev + 25 MB JPEG
+    formats: ["120"]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 25
+    bit_depth: 24
+    price: 29
+
+  - label: Dev + 25 MB TIFF
+    formats: [35mm]
+    processes: [c41]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 25
+    bit_depth: 48
+    price: 23
+  - label: Dev + 25 MB TIFF
+    formats: [35mm]
+    processes: [bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 25
+    bit_depth: 48
+    price: 28
+  - label: Dev + 25 MB TIFF
+    formats: [35mm]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 25
+    bit_depth: 48
+    price: 38
+  - label: Dev + 25 MB TIFF
+    formats: ["120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 25
+    bit_depth: 48
+    price: 28
+  - label: Dev + 25 MB TIFF
+    formats: ["120"]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 25
+    bit_depth: 48
+    price: 37
+
+  - label: Dev + 50 MB TIFF
+    formats: [35mm]
+    processes: [c41]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 50
+    bit_depth: 48
+    price: 35
+  - label: Dev + 50 MB TIFF
+    formats: [35mm]
+    processes: [bw, e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 50
+    bit_depth: 48
+    price: 40
+  - label: Dev + 50 MB TIFF
+    formats: ["120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 50
+    bit_depth: 48
+    price: 40
+  - label: Dev + 50 MB TIFF
+    formats: ["120"]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 50
+    bit_depth: 48
+    price: 49
+
+  - label: Dev + 85 MB TIFF
+    formats: [35mm]
+    processes: [c41]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 85
+    bit_depth: 48
+    price: 75
+  - label: Dev + 85 MB TIFF
+    formats: [35mm]
+    processes: [bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 85
+    bit_depth: 48
+    price: 80
+  - label: Dev + 85 MB TIFF
+    formats: [35mm]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 85
+    bit_depth: 48
+    price: 90
+  - label: Dev + 85 MB TIFF
+    formats: ["120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 85
+    bit_depth: 48
+    price: 80
+  - label: Dev + 85 MB TIFF
+    formats: ["120"]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 85
+    bit_depth: 48
+    price: 89
+
+specialty_scans:
+  - type: other
+    label: CCD scan
+    billing: per_frame
+    variants:
+      - { formats: [35mm, "120"], price: 10, output: "10 MB" }
+      - { formats: [35mm, "120"], price: 12, output: "20 MB" }
+      - { formats: [35mm, "120"], price: 16, output: "30 MB" }
+      - { formats: [35mm, "120"], price: 20, output: "40 MB" }
+      - { formats: [35mm, "120"], price: 25, output: "50 MB" }
+      - { formats: [35mm, "120"], price: 30, output: "60 MB" }
+      - { formats: [35mm, "120"], price: 35, output: "70 MB" }
+      - { formats: [35mm, "120"], price: 40, output: "80 MB" }
+      - { formats: [35mm, "120"], price: 45, output: "90 MB" }
+      - { formats: [35mm, "120"], price: 50, output: "100 MB" }
+    notes: >-
+      High-end publishing scans; billing basis not stated on the site
+      (per image assumed). Bigger files by quote.
+
+  - type: drum
+    label: Drum scan
+    billing: per_frame
+    variants:
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 20, output: "5 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 25, output: "9 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 30, output: "14 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 40, output: "20 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 55, output: "40 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 65, output: "48 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 80, output: "82 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 110, output: "112 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 125, output: "150 MB" }
+      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 150, output: "250 MB" }
+    notes: >-
+      250-500 MB scans are a flat $200; larger by quote. Formats are not
+      restricted on the site; the list covers what the lab handles.

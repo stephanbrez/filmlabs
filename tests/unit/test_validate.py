@@ -303,6 +303,7 @@ def test_higher_class_cheaper_warns(tmp_path: Path) -> None:
             "formats": ["35mm"],
             "processes": ["c41"],
             "includes_dev": True,
+            "file_type": "jpeg",
             "file_size_mb": 45,
             "bit_depth": 24,
             "price": 10,

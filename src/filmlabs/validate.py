@@ -165,29 +165,31 @@ def _check_roll_scans(lab: Lab, ctx: str, report: Report) -> None:
     if no_size:
         report.warn(ctx, f"no size information for scans: {', '.join(no_size)}")
     # A higher size class must not cost less than a lower one (7.2).
+    # Compared only within the same file type: megapixels estimated from
+    # file size shift with bit depth (a 25 MB 48-bit TIFF is ~4 MP, a
+    # 25 MB JPEG ~8 MP), so cross-type pairs are false positives.
+    inversions: set[tuple[str, str]] = set()
     for film_format in ("35mm", "120"):
-        priced: list[tuple[str, float, str]] = []
+        priced: list[tuple[str, float, str, str | None]] = []
         for scan in lab.roll_scans:
             if film_format not in scan.formats or scan.billing != "per_roll":
                 continue
             resolution = derive.resolution_for(scan, film_format)
             price = derive.scan_price_for(scan)
             if resolution is not None and resolution.size_class and price is not None:
-                priced.append((resolution.size_class, price, scan.label))
-        for (class_a, price_a, label_a), (class_b, price_b, label_b) in [
-            (a, b) for i, a in enumerate(priced) for b in priced[i + 1 :]
-        ]:
+                priced.append((resolution.size_class, price, scan.label, scan.file_type))
+        for a, b in [(a, b) for i, a in enumerate(priced) for b in priced[i + 1 :]]:
+            class_a, price_a, label_a, type_a = a
+            class_b, price_b, label_b, type_b = b
+            if type_a != type_b:
+                continue
             rank_a, rank_b = derive.CLASS_RANK[class_a], derive.CLASS_RANK[class_b]
             if rank_a > rank_b and price_a < price_b:
-                report.warn(
-                    ctx,
-                    f"scan {label_a!r} ({class_a}) costs less than {label_b!r} ({class_b})",
-                )
+                inversions.add((f"{label_a!r} ({class_a})", f"{label_b!r} ({class_b})"))
             elif rank_b > rank_a and price_b < price_a:
-                report.warn(
-                    ctx,
-                    f"scan {label_b!r} ({class_b}) costs less than {label_a!r} ({class_a})",
-                )
+                inversions.add((f"{label_b!r} ({class_b})", f"{label_a!r} ({class_a})"))
+    for higher, lower in sorted(inversions):
+        report.warn(ctx, f"scan {higher} costs less than {lower}")
 
 
 def _check_lab(

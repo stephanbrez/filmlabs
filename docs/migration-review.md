@@ -15,7 +15,7 @@ Migrated 21 labs from `data/snapshots/notion-labs-2024.yaml` on 2026-12-05, foll
 | LTI Lightside | checked 2026-12-05 | 4 dev, 6 scan options | Confirm the single 'Film Processing Only' price covers B&W. Scans: site tiers are 18 / 24 / 48 / 80 MB - map sizes and real labels. |
 | Nice | unverified | 0 dev, 2 scan options | No prices on homepage. Check by hand. |
 | Photo Life | unverified | 4 dev, 4 scan options | Not checkable (Instagram). Check by hand. |
-| Luster | unverified | 4 dev, 7 scan options | Not checkable (certificate error). Confirm still open; check by hand. |
+| Luster | reviewed 2026-12-08 | hand-maintained | see data/labs/ (migration no longer regenerates it) |
 | Exposure Therapy | checked 2026-12-05 | 4 dev, 3 scan options | Nothing (all 16 prices confirmed 2026-12-05). |
 | NYC Film Lab | unverified | 4 dev, 6 scan options | No prices on services page. Check by hand. |
 | Pro Image | checked 2026-12-05 | 4 dev, 6 scan options | Site contradicts itself ('$20 minimum scan price' vs $8 standard JPEG); minimum_charge set to 20 - confirm. Two locations. |
