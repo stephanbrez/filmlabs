@@ -1,0 +1,71 @@
+# West Lab (+ Gallery)
+# Added 2026-12-08 from https://westlab.nyc/lab (all prices on the page).
+name: West Lab
+status: open
+website: https://westlab.nyc/lab
+contact:
+  email: admin@westlab.nyc
+locations:
+  - address: 131 Irving Avenue, Brooklyn, NY 11237
+    area: brooklyn
+    lat: 40.7033732
+    lng: -73.9216278
+    phone: "+19292696442"
+delivery: [download]
+notes: >-
+  C-41 developing for 35mm, 120 and 110 (110 not in our format list yet).
+  Scan tiers are 35mm only at this time; the site's tier table sits under
+  its "35mm Develop + Scan" heading, so every tier includes developing.
+  XL tier: $5 plus $1 per frame, 145 MB TIFF at 6048x4011. 4x6 glossy
+  prints from a develop + scan order: $12 (24-exp roll) / $18 (36-exp);
+  custom prints from in-house scans 60 cents per print ($6 minimum).
+  Same-day turnaround rush: +$8 per roll. Continuous archival sleeving
+  $1 per roll; negatives held two weeks after scans are sent. Also a
+  film retail shop and SLR workshop inside the Bushwick gallery space.
+  XL scan tier is priced as $5 plus $1 per frame.
+
+prices_as_of:
+  date: 2026-12-08
+  source: { type: website, url: https://westlab.nyc/lab }
+
+developing:
+  - format: 35mm
+    process: c41
+    price: 9
+  - format: "120"
+    process: c41
+    price: 9
+
+roll_scans:
+  - label: Develop + Standard scan (3024x2005 px, 1-2 MB JPEG)
+    formats: [35mm]
+    processes: [c41]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 1
+    price: 18
+  - label: Develop + Medium scan (3024x2005 px, 4-6 MB JPEG)
+    formats: [35mm]
+    processes: [c41]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 4
+    price: 20
+  - label: Develop + Large scan (3024x2005 px, 18-20 MB TIFF)
+    formats: [35mm]
+    processes: [c41]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 18
+    price: 22
+  - label: Develop + XL scan (6048x4011 px, 145 MB TIFF)
+    formats: [35mm]
+    processes: [c41]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 145
+    price: 5

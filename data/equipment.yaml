@@ -157,6 +157,20 @@
   description: >-
     Dip-and-dunk C-41 processor; the film never touches rollers or
     reels, so scratch risk is minimal.
+- id: fuji-fp-360b-al
+  kind: processor
+  category: minilab
+  name: Fuji FP 360B AL
+  description: >-
+    Fujifilm minilab film processor (Full Spectrum runs C-41 in it with
+    Fuji C-16FA chemistry).
+- id: jobo
+  kind: processor
+  category: rotary
+  name: Jobo processor
+  description: >-
+    Rotary processor line; Full Spectrum uses one for B&W (Jobo Alpha
+    developer) and E-6 (Kodak E-6 chemistry). Model unspecified.
 - id: colenta-roboline-9t
   kind: processor
   category: dip-dunk

@@ -1,0 +1,99 @@
+# Gowanus Darkroom
+# Added 2026-12-08 from https://www.gowanusdarkroom.com/prices
+# (hand-processed B&W and C-41; also a community darkroom with hourly
+# rental and membership).
+name: Gowanus Darkroom
+status: open
+website: https://www.gowanusdarkroom.com/prices
+locations:
+  - address: 119 8th St, Suite 212, Brooklyn, NY 11215
+    area: brooklyn
+    lat: 40.6724390
+    lng: -73.9910824
+    phone: "+17187881751"
+    hours: "Mo-Su 12:00-18:00"
+    hours_verified: 2026-12-08
+notes: >-
+  All film is hand processed (B&W or C-41, all film types); no E-6.
+  Scan rates are in addition to processing. Push/pull $5 per roll; B&W
+  contact sheet $12, color contact sheet $15; digital prints $1 per 4x6,
+  $3 per 6x6/6x8, $15 per roll of 4x6, $30 per roll of 5x8/6x6/6x8; 10%
+  discount for 5+ rolls of the same film type. Turnaround about a week,
+  rush available. Darkroom rental: film processing area $15/hr, darkroom
+  $15/hr, color darkroom $18/hr ($30/hr with two enlargers), 8x10
+  enlarger $20/hr, Epson V850 scanner station $15/hr (all chemistry
+  provided, bring your own paper); 24-hour unlimited membership $295/
+  month (5-month minimum, orientation required).
+
+prices_as_of:
+  date: 2026-12-08
+  source: { type: website, url: https://www.gowanusdarkroom.com/prices }
+
+developing:
+  - format: 35mm
+    process: c41
+    price: 10
+    turnaround: 7d
+  - format: 35mm
+    process: bw
+    price: 10
+    turnaround: 7d
+  - format: "120"
+    process: c41
+    price: 10
+    turnaround: 7d
+  - format: "120"
+    process: bw
+    price: 10
+    turnaround: 7d
+
+roll_scans:
+  - label: Scan (~2.5 MB JPEG)
+    formats: [35mm]
+    processes: [c41, bw]
+    includes_dev: false
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 2.5
+    price: 5
+  - label: Hi-res scan (~5 MB JPEG)
+    formats: [35mm]
+    processes: [c41, bw]
+    includes_dev: false
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 5
+    price: 10
+  - label: Scan (1200 DPI)
+    formats: ["120"]
+    processes: [c41, bw]
+    includes_dev: false
+    billing: per_roll
+    price: 10
+  - label: Hi-res scan (2400 DPI)
+    formats: ["120"]
+    processes: [c41, bw]
+    includes_dev: false
+    billing: per_roll
+    price: 15
+
+sheet_film:
+  develops: [c41, bw]
+  sizes: [4x5, 8x10]
+  price_per_sheet: 5
+  notes: >-
+    4x5: $5 per sheet (4-sheet minimum), scans $5 per 2 sheets (~30 MB)
+    or $10 per 2 sheets hi-res (~60 MB). 8x10: $10 per sheet (2-sheet
+    minimum), scans $5 per sheet or $10 hi-res. Scans are in addition to
+    processing.
+
+specialty_scans:
+  - type: flatbed
+    label: Flatbed scan (Epson V850)
+    billing: per_frame
+    scanner: epson-v850
+    variants:
+      - { formats: [4x5, 5x7, 8x10], price: 5 }
+    notes: >-
+      Also available as hourly rental ($15/hr). Sheet-scan prices above;
+      hi-res about double.

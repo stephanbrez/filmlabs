@@ -1,0 +1,214 @@
+# Pink Folder Film House
+# Added 2026-12-08 from https://www.pinkfolderfilmhouse.com
+# (/film-developing, /scan, /contact). Bushwick lab, established 2017.
+name: Pink Folder Film House
+status: open
+website: https://www.pinkfolderfilmhouse.com/film-developing
+contact:
+  email: info@pinkfolderfilmhouse.com
+locations:
+  - address: 1171 Bedford Ave, Brooklyn, NY 11216
+    area: brooklyn
+    lat: 40.6833761
+    lng: -73.9536685
+    phone: "+19174987688"
+notes: >-
+  Hours "change on whim" (small team) - check Google before visiting.
+  C-41 runs on a Noritsu film processor with daily control strips (rotary
+  processor on request, +$10); B&W by hand or rotary processor, same
+  prices as C-41. Develop-only covers APS, 35mm, 120 and 4x5 (APS not in
+  our format list). Film returns uncut and rolled by default; continuous
+  sleeving or cut & sleeve in PrintFile sheets available. Scan-only
+  prices below are for uncut rolls; precut rolls cost more ($10 / $17 /
+  $22 / $27 / $50 per tier) and per-frame scanning is $4 / $6 / $10 /
+  $12 / $20. Flat/log scans at no extra charge. Flatbed (prints and
+  Polaroids): low 300 dpi $2/frame, medium 600 dpi $6/frame. Extras:
+  E-6 +$10, black point correction +$10, prints +$12, push/pull +$5,
+  rush +$10 starting, retouching $75/hr. Scan links stay active two
+  weeks (scans backed up on their servers); pick up negatives within a
+  month. Mail-in orders accepted.
+
+prices_as_of:
+  date: 2026-12-08
+  source: { type: website, url: https://www.pinkfolderfilmhouse.com/film-developing }
+
+developing:
+  - format: 35mm
+    process: c41
+    price: 8
+  - format: 35mm
+    process: bw
+    price: 8
+  - format: 35mm
+    process: e6
+    price: 18
+  - format: "120"
+    process: c41
+    price: 8
+  - format: "120"
+    process: bw
+    price: 8
+  - format: "120"
+    process: e6
+    price: 18
+
+roll_scans:
+  - label: Developing + low-res JPEG (1565x1037 px, ~1 MB)
+    formats: [35mm, "120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 1
+    scanner: noritsu-hs-1800
+    price: 9
+  - label: Developing + medium JPEG (3130x2075 px, ~6 MB)
+    formats: [35mm, "120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 6
+    scanner: noritsu-hs-1800
+    price: 16
+  - label: Developing + high JPEG (6774x4492 px, ~20 MB)
+    formats: [35mm, "120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 20
+    scanner: noritsu-hs-1800
+    price: 23
+  - label: Developing + 8-bit TIFF (6774x4492 px, ~90 MB)
+    formats: [35mm, "120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 90
+    bit_depth: 24
+    scanner: noritsu-hs-1800
+    price: 30
+  - label: Developing + 16-bit TIFF (6774x4492 px, ~180 MB)
+    formats: [35mm, "120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 180
+    bit_depth: 48
+    scanner: noritsu-hs-1800
+    price: 40
+  - label: Developing + low-res JPEG (1565x1037 px)
+    formats: [35mm, "120"]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 1
+    scanner: noritsu-hs-1800
+    price: 19
+  - label: Developing + medium JPEG (3130x2075 px)
+    formats: [35mm, "120"]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 6
+    scanner: noritsu-hs-1800
+    price: 26
+  - label: Developing + high JPEG (6774x4492 px)
+    formats: [35mm, "120"]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 20
+    scanner: noritsu-hs-1800
+    price: 33
+  - label: Developing + 8-bit TIFF (6774x4492 px)
+    formats: [35mm, "120"]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 90
+    bit_depth: 24
+    scanner: noritsu-hs-1800
+    price: 40
+  - label: Developing + 16-bit TIFF (6774x4492 px)
+    formats: [35mm, "120"]
+    processes: [e6]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 180
+    bit_depth: 48
+    scanner: noritsu-hs-1800
+    price: 50
+  - label: Scan only, low-res JPEG (1565x1037 px, ~1 MB)
+    formats: [35mm, "120"]
+    processes: [c41, bw, e6]
+    includes_dev: false
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 1
+    scanner: noritsu-hs-1800
+    price: 6
+  - label: Scan only, medium JPEG (3130x2075 px, ~6 MB)
+    formats: [35mm, "120"]
+    processes: [c41, bw, e6]
+    includes_dev: false
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 6
+    scanner: noritsu-hs-1800
+    price: 10
+  - label: Scan only, high JPEG (6774x5592 px, ~30 MB)
+    formats: [35mm, "120"]
+    processes: [c41, bw, e6]
+    includes_dev: false
+    billing: per_roll
+    file_type: jpeg
+    file_size_mb: 30
+    scanner: noritsu-hs-1800
+    price: 16
+  - label: Scan only, 8-bit TIFF (6774x5592 px, ~90 MB)
+    formats: [35mm, "120"]
+    processes: [c41, bw, e6]
+    includes_dev: false
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 90
+    bit_depth: 24
+    scanner: noritsu-hs-1800
+    price: 18
+  - label: Scan only, 16-bit TIFF (6774x5592 px, ~180 MB)
+    formats: [35mm, "120"]
+    processes: [c41, bw, e6]
+    includes_dev: false
+    billing: per_roll
+    file_type: tiff
+    file_size_mb: 180
+    bit_depth: 48
+    scanner: noritsu-hs-1800
+    price: 30
+
+specialty_scans:
+  - type: virtual-drum
+    label: Imacon virtual drum scan
+    billing: per_frame
+    scanner: imacon-949
+    variants:
+      - { formats: [35mm, "120", 4x5], price: 40, output: "16-bit full quality" }
+    notes: >-
+      Highest quality they offer; mounted 35mm slides up to 4x5 film. No
+      digital ICE - dust removal is pressurized air only. Quote for
+      larger jobs.
+
+sheet_film:
+  develops: [c41, bw, e6]
+  sizes: [4x5]
+  price_per_sheet: 8
+  notes: Develop-only price is the same $8 across APS, 35mm, 120 and 4x5.
