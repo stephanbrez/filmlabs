@@ -1,67 +1,161 @@
 # Kubus Photo
-# Migrated from the Notion database via the 2024 snapshot
-# (data/snapshots/notion-labs-2024.yaml); see
-# docs/migration-review.md for the per-lab review state.
+# Reviewed against the lab's site on 2026-12-08 (https://www.kubusphoto.com/film-developing-scanning).
+# Identity question from plan 11.2 resolved: it IS Kubus Photo Service, but
+# they moved - 630 Metropolitan Ave, Brooklyn 11211 (was 102A Nassau Ave,
+# 11222). The price list is an embedded Google Slides deck ("2025 Q4 Pricing
+# Menu Book", 9 identical pages) transcribed via OCR + its accessibility
+# text; the site page says "Prices updated February 2026".
+# reviewed: 2026-12-08
 name: Kubus Photo
-status: unverified
-website: https://www.kubusphoto.com/film-developing-scanning
+status: open
+website: https://www.kubusphoto.com/
 locations:
-- address: 102A Nassau Ave, Brooklyn 11222
-  area: brooklyn
-  lat: 40.7239778
-  lng: -73.9496676
-delivery:
-- usb
-- email
-developing:
-- format: 35mm
-  process: c41
-  price: 5.16
-- format: 35mm
-  process: bw
-  price: 6.2
-- format: '120'
-  process: c41
-  price: 6.2
-- format: '120'
-  process: bw
-  price: 8.27
-roll_scans:
-- label: Low
-  formats:
-  - 35mm
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price: 12.41
-- label: Low
-  formats:
-  - 35mm
-  processes:
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 13.44
-- label: Medium
-  formats:
-  - 35mm
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price: 21.72
-- label: Medium
-  formats:
-  - 35mm
-  processes:
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 22.75
-notes: Scans are $-4/-3 if you provide a USB drive. 3.5% cash discount
+  - address: 630 Metropolitan Ave, Brooklyn, NY 11211
+    area: brooklyn
+    lat: 40.7139695
+    lng: -73.9480199
+    phone: "+17183891339"
+    hours: "Mo-Sa 09:00-19:00"
+    hours_verified: 2026-12-08
+delivery: [email, usb]
+notes: >-
+  In Williamsburg since 1994; no email support ("please call"). Instagram
+  @kubusphoto. Turnaround: standard 4-6 business days (recorded as 6d);
+  rush same-day/next-day for +50% of the order subtotal. Standard scans go
+  to email or USB (bring your own USB or buy a 4GB drive for $5.99; email
+  links stay active 30 days, then prints and negatives are disposed of).
+  Half-frame scans +$3.99/roll, half-frame prints +$3.99/set/roll. Push/
+  pull on B&W only (+$2.99/roll); 3200 ISO developing $12.99/roll; empty
+  or overexposed rolls are charged developing only. Prints add-on: 4x6
+  sets +$11.99 (1 set) / +$18.99 (2 sets) per roll, about 67% off reprint
+  prices. Cross-processes E-6 slide film in C-41 chemistry (not traditional
+  E-6); cannot process ECN-2. Also develops disposable cameras; passport
+  photos in store. 3.5% cash discount is built into all prices; sales tax
+  not included. Scans are Noritsu HS-1800 only, up to 30.4 MP
+  (6774x4492); standard is 6.5 MP (3130x2075). The slide's 8-bit/16-bit
+  labels are per channel, stored as 24/48 total.
+
 prices_as_of:
-  date: 2024-10-28
-  source:
-    type: snapshot
-    ref: notion-labs-2024
+  date: 2026-12-08
+  source: { type: website, url: https://www.kubusphoto.com/film-developing-scanning }
+
+developing:
+  - format: 35mm
+    process: c41
+    price:
+      - amount: 9.99
+        date: 2026-12-08
+        source: { type: website, url: https://www.kubusphoto.com/film-developing-scanning }
+      - amount: 5.16
+        date: 2024-10-28
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: 6d
+  - format: 35mm
+    process: bw
+    price:
+      - amount: 9.99
+        date: 2026-12-08
+        source: { type: website, url: https://www.kubusphoto.com/film-developing-scanning }
+      - amount: 6.2
+        date: 2024-10-28
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: 6d
+  - format: "120"
+    process: c41
+    price:
+      - amount: 9.99
+        date: 2026-12-08
+        source: { type: website, url: https://www.kubusphoto.com/film-developing-scanning }
+      - amount: 6.2
+        date: 2024-10-28
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: 6d
+  - format: "120"
+    process: bw
+    price:
+      - amount: 9.99
+        date: 2026-12-08
+        source: { type: website, url: https://www.kubusphoto.com/film-developing-scanning }
+      - amount: 8.27
+        date: 2024-10-28
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: 6d
+
+roll_scans:
+  - label: Dev + scan JPG 6.5 MP
+    formats: [35mm, "120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    bit_depth: 24
+    scanner: noritsu-hs-1800
+    variants:
+      - frame_sizes: [all]
+        pixels: [3130, 2075]
+        price:
+          - amount: 14.99
+            date: 2026-12-08
+            source: { type: website, url: https://www.kubusphoto.com/film-developing-scanning }
+  - label: Dev + scan JPG 30 MP
+    formats: [35mm, "120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    bit_depth: 24
+    scanner: noritsu-hs-1800
+    variants:
+      - frame_sizes: [all]
+        pixels: [6774, 4492]
+        price:
+          - amount: 24.99
+            date: 2026-12-08
+            source: { type: website, url: https://www.kubusphoto.com/film-developing-scanning }
+  - label: Dev + scan TIFF 6.5 MP
+    formats: [35mm, "120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    bit_depth: 24
+    scanner: noritsu-hs-1800
+    variants:
+      - frame_sizes: [all]
+        pixels: [3130, 2075]
+        price:
+          - amount: 19.99
+            date: 2026-12-08
+            source: { type: website, url: https://www.kubusphoto.com/film-developing-scanning }
+  - label: Dev + scan TIFF 30 MP 8-bit
+    formats: [35mm, "120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    bit_depth: 24
+    scanner: noritsu-hs-1800
+    variants:
+      - frame_sizes: [all]
+        pixels: [6774, 4492]
+        price:
+          - amount: 29.99
+            date: 2026-12-08
+            source: { type: website, url: https://www.kubusphoto.com/film-developing-scanning }
+  - label: Dev + scan TIFF 30 MP 16-bit
+    formats: [35mm, "120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    bit_depth: 48
+    scanner: noritsu-hs-1800
+    variants:
+      - frame_sizes: [all]
+        pixels: [6774, 4492]
+        price:
+          - amount: 34.99
+            date: 2026-12-08
+            source: { type: website, url: https://www.kubusphoto.com/film-developing-scanning }
+
+processing_equipment: [noritsu-v30]
