@@ -43,6 +43,8 @@ specialty_scans:
     - '120'
     price: 24.99
 notes: Membership discounts available. Custom scanning for $24.99.
+processing_equipment:
+- noritsu-v50
 prices_as_of:
   date: 2024-12-03
   source:

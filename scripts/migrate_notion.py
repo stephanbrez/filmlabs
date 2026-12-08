@@ -43,6 +43,34 @@ NAME_FIXES = {"Grifin Editions": "Griffin Editions"}  # plan 11.2
 
 DELIVERY_MAP = {"USB": "usb", "E-mail": "email", "CD": "cd", "Website": "download"}
 
+# Notion Equipment database page ids -> data/equipment.yaml ids (resolved
+# from Notion; see scripts/notion-equipment-ids.txt for the full record).
+PROC_EQUIPMENT_MAP = {
+    "6b29ea60d87c41d4b68297b413d5773c": "refrema-dip-dunk",
+    "e44b4e52cd1b46bbb163586e9a5e0ec6": "agfa-dlab-1",
+    "5e55458ee83c4d8e81c263598bbf8181": "agfa-fp-1-44",
+    "582c395acca644d8a5280fe5cbcb14c7": "noritsu-v30",
+    "46b855a84ac64fabb0a229c98403cbf7": "noritsu-v30-bw",
+    "a061996183ca40769127cc6fe634eee3": "manual-bw",
+    "12932c97805e80c19730d3b65855996b": "noritsu-v50",
+}
+SCANNER_MAP = {
+    "7fd12895b7e84f08a4f5db2df01047ed": "noritsu-hs-1800",
+    "ba2c829c7083449da1f960003b2d2883": "noritsu-ls-600",
+    "89a3415347404ce9a425ddace07a448b": "durst-sigma",
+    "5d77d2a519b14a159194508aee333717": "fuji-frontier",
+    "3141f5da0442452c95e29677527f8f7e": "imacon-949",
+    "d61db1f5941d4579bd3c9495e69927fd": "noritsu-ls-1100",
+    "12d32c97805e80dcbdbbeb8269d87837": "kodak-hr-500",
+    "a18281ad00724bfbbc5ed07a9ea0ec4d": "drum-scanner",
+    "a2b507bfb5194eaba40b8067a57051ce": "dslr",
+    "0476419c64aa4a91bffe4eeab6b43114": "epson-v600",
+    "b1a00ea54e9a4d2d833245feabe24185": "epson-v850",
+    "12932c97805e8029b02be706d2bf74d3": "epson-v700",
+    "12d32c97805e8077931cefc11afe06e1": "epson-10000xl",
+    "12d32c97805e8084ae2ecec240c8a363": "creo-eversmart-supreme",
+}
+
 # Confirmed 2026 values from plan 11.2. Dev: (format, process) -> amount.
 # Scans: (format, process) -> {tier: amount}; tiers absent there keep
 # only their 2024 reading.
@@ -153,8 +181,6 @@ TIERS = (
 )
 FORMATS = ("35mm", "120")
 PROCESSES = ("c41", "bw")
-
-DELIVERY_MAP = {"USB": "usb", "E-mail": "email", "CD": "cd", "Website": "download"}
 
 
 class Flow(dict):
@@ -409,7 +435,9 @@ def _scan_tweaks(scan: dict, name: str) -> None:
     """Size/equipment facts attested in snapshot notes, per option label."""
     label = scan["label"]
     if name == "Exposure Therapy":
-        if label in {"Medium", "High"}:
+        if label == "Low":
+            scan["scanner"] = "agfa-dlab-1"  # note: 'Agfa for low scans'
+        elif label in {"Medium", "High"}:
             scan["file_size_mb"] = 18 if label == "Medium" else None
             scan["scanner"] = "noritsu-hs-1800"
     elif name == "Sammy Photo Lab" and label == "Medium":
@@ -419,7 +447,7 @@ def _scan_tweaks(scan: dict, name: str) -> None:
             scan["file_size_mb"] = 18
             scan["scanner"] = "fuji-frontier"
         elif label == "High":
-            scan["scanner"] = "imacon-flextight"
+            scan["scanner"] = "imacon-949"
     elif name == "B&H":
         scan["file_type"] = "jpeg"
         if label == "Low":
@@ -428,7 +456,7 @@ def _scan_tweaks(scan: dict, name: str) -> None:
             ]
 
 
-def migrate_lab(entry: dict) -> dict | None:
+def migrate_lab(entry: dict, coords: dict[str, tuple[float, float]] | None = None) -> dict | None:
     name = NAME_FIXES.get(entry["name"], entry["name"])
     if name in DROPPED:
         return None
@@ -437,7 +465,15 @@ def migrate_lab(entry: dict) -> dict | None:
     addresses = entry["address"]
     if isinstance(addresses, str):
         addresses = [addresses]
-    locations = [{"address": address, "area": _area_of(address)} for address in addresses]
+    coords = coords or {}
+    locations = [
+        {
+            "address": address,
+            "area": _area_of(address),
+            **({"lat": coords[address][0], "lng": coords[address][1]} if address in coords else {}),
+        }
+        for address in addresses
+    ]
 
     delivery = [DELIVERY_MAP[d] for d in entry.get("scan_delivery", []) if d in DELIVERY_MAP]
     turnaround = _turnaround(entry.get("dev_turnaround"))
@@ -497,6 +533,11 @@ def migrate_lab(entry: dict) -> dict | None:
     if notes:
         lab["notes"] = notes
 
+    if proc_ids := [
+        PROC_EQUIPMENT_MAP[i] for i in entry.get("proc_equipment", []) if i in PROC_EQUIPMENT_MAP
+    ]:
+        lab["processing_equipment"] = proc_ids
+
     if as_of := _as_of(all_readings):
         lab["prices_as_of"] = as_of
     _apply_shorthand(lab)
@@ -520,19 +561,21 @@ def _cleanup(lab: dict) -> dict:
 
 
 def write_equipment_ids(snapshot: dict) -> None:
-    """Record Notion equipment page ids for the manual id -> name mapping."""
+    """Record Notion equipment page ids and their data/equipment.yaml ids."""
     ids: dict[str, list[str]] = {}
     for entry in snapshot["labs"]:
         for field in ("proc_equipment", "scan_equipment"):
             for equipment_id in entry.get(field) or []:
                 ids.setdefault(equipment_id, []).append(entry["name"])
     lines = [
-        "# Notion Equipment database page ids (manual mapping pending).",
-        "# Match each id to an entry in data/equipment.yaml or add one.",
+        "# Notion Equipment database page ids, mapped to data/equipment.yaml ids.",
+        "# Resolved from Notion in Phase 1.",
         "",
     ]
     for equipment_id, users in sorted(ids.items()):
-        lines.append(f"- {equipment_id}: used by {', '.join(users)}")
+        mapped = PROC_EQUIPMENT_MAP.get(equipment_id) or SCANNER_MAP.get(equipment_id)
+        suffix = f" -> {mapped}" if mapped else " -> UNMAPPED"
+        lines.append(f"- {equipment_id}{suffix}: used by {', '.join(users)}")
     EQUIPMENT_IDS_DOC.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -563,23 +606,42 @@ def write_review_doc(migrated: list[tuple[str, dict]]) -> None:
         "- Dropped per plan 11.3: Duggal, NYC Photo Lab, PhotoReal.",
         "- LTI Lightside: B&W developing price is an assumption (see its notes).",
         "- Pro Image: minimum_charge 20 comes from the site's '$20 minimum scan price'.",
-        "- Notion equipment page ids wait in `scripts/notion-equipment-ids.txt`.",
+        "- `equipment.yaml` is built from the Notion Equipment database; id mapping in",
+        "  `scripts/notion-equipment-ids.txt`. Scanner refs are set only where a lab",
+        "  note names the machine; assign the rest during review.",
         "- Coordinates are filled by `scripts/geocode.py` (Nominatim).",
         "",
     ]
     REVIEW_DOC.write_text("\n".join(lines), encoding="utf-8")
 
 
+def existing_coords() -> dict[str, tuple[float, float]]:
+    """Address -> (lat, lng) from lab files already on disk, so a
+    regeneration never loses geocoded coordinates."""
+    coords: dict[str, tuple[float, float]] = {}
+    for path in sorted(LABS_DIR.glob("*.yaml")):
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        for location in data.get("locations", []):
+            if location.get("lat") is not None and location.get("lng") is not None:
+                coords[location["address"]] = (location["lat"], location["lng"])
+    return coords
+
+
 def main() -> None:
     snapshot = yaml.safe_load(SNAPSHOT.read_text(encoding="utf-8"))
     LABS_DIR.mkdir(parents=True, exist_ok=True)
+    coords_by_address = existing_coords()
     migrated: list[tuple[str, dict]] = []
     for entry in snapshot["labs"]:
         name = NAME_FIXES.get(entry["name"], entry["name"])
         if name in DROPPED:
             print(f"dropped: {name}")
             continue
-        lab = _cleanup(migrate_lab(entry))
+        addresses = entry["address"]
+        if isinstance(addresses, str):
+            addresses = [addresses]
+        lab_coords = {a: coords_by_address[a] for a in addresses if a in coords_by_address}
+        lab = _cleanup(migrate_lab(entry, lab_coords))
         path = LABS_DIR / f"{slugify(name)}.yaml"
         header = (
             f"# {name}\n"

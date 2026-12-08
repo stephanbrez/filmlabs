@@ -81,9 +81,11 @@ roll_scans:
   includes_dev: unknown
   billing: per_roll
   price: 60
-  scanner: imacon-flextight
+  scanner: imacon-949
 notes: Free cut & sleeve. Max scan size is 18mb with process. Imacon for high rez. Frontier for Archival.
   At $10/15 uncut/cut.
+processing_equipment:
+- refrema-dip-dunk
 prices_as_of:
   date: 2024-10-28
   source:

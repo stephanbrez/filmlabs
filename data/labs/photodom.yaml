@@ -59,6 +59,10 @@ roll_scans:
   billing: per_roll
   price: 20
 notes: Same day processing 35mm
+processing_equipment:
+- noritsu-v30
+- manual-bw
+- noritsu-v30-bw
 prices_as_of:
   date: 2024-10-22
   source:

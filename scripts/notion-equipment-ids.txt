@@ -1,23 +1,23 @@
-# Notion Equipment database page ids (manual mapping pending).
-# Match each id to an entry in data/equipment.yaml or add one.
+# Notion Equipment database page ids, mapped to data/equipment.yaml ids.
+# Resolved from Notion in Phase 1.
 
-- 0476419c64aa4a91bffe4eeab6b43114: used by Contact Photo
-- 12932c97805e80c19730d3b65855996b: used by Nice
-- 12d32c97805e8077931cefc11afe06e1: used by LTI Lightside
-- 12d32c97805e8084ae2ecec240c8a363: used by LTI Lightside
-- 12d32c97805e80dcbdbbeb8269d87837: used by LTI Lightside
-- 3141f5da0442452c95e29677527f8f7e: used by CRC, Picture House + thesmalldarkroom, Contact Photo
-- 46b855a84ac64fabb0a229c98403cbf7: used by Photodom
-- 582c395acca644d8a5280fe5cbcb14c7: used by Eliz Digital, Photodom
-- 5d77d2a519b14a159194508aee333717: used by CRC
-- 5e55458ee83c4d8e81c263598bbf8181: used by Exposure Therapy
-- 6b29ea60d87c41d4b68297b413d5773c: used by Bleecker Digital, CRC, Grifin Editions, The Color House
-- 7fd12895b7e84f08a4f5db2df01047ed: used by Picture House + thesmalldarkroom, Eliz Digital, Nice, Exposure Therapy, NYC Film Lab, Photodom
-- 89a3415347404ce9a425ddace07a448b: used by Picture House + thesmalldarkroom, Exposure Therapy
-- a061996183ca40769127cc6fe634eee3: used by Grifin Editions, Photodom
-- a18281ad00724bfbbc5ed07a9ea0ec4d: used by Bleecker Digital, Picture House + thesmalldarkroom, Contact Photo
-- a2b507bfb5194eaba40b8067a57051ce: used by NYC Film Lab
-- b1a00ea54e9a4d2d833245feabe24185: used by Photodom
-- ba2c829c7083449da1f960003b2d2883: used by Exposure Therapy
-- d61db1f5941d4579bd3c9495e69927fd: used by Contact Photo
-- e44b4e52cd1b46bbb163586e9a5e0ec6: used by Exposure Therapy
+- 0476419c64aa4a91bffe4eeab6b43114 -> epson-v600: used by Contact Photo
+- 12932c97805e80c19730d3b65855996b -> noritsu-v50: used by Nice
+- 12d32c97805e8077931cefc11afe06e1 -> epson-10000xl: used by LTI Lightside
+- 12d32c97805e8084ae2ecec240c8a363 -> creo-eversmart-supreme: used by LTI Lightside
+- 12d32c97805e80dcbdbbeb8269d87837 -> kodak-hr-500: used by LTI Lightside
+- 3141f5da0442452c95e29677527f8f7e -> imacon-949: used by CRC, Picture House + thesmalldarkroom, Contact Photo
+- 46b855a84ac64fabb0a229c98403cbf7 -> noritsu-v30-bw: used by Photodom
+- 582c395acca644d8a5280fe5cbcb14c7 -> noritsu-v30: used by Eliz Digital, Photodom
+- 5d77d2a519b14a159194508aee333717 -> fuji-frontier: used by CRC
+- 5e55458ee83c4d8e81c263598bbf8181 -> agfa-fp-1-44: used by Exposure Therapy
+- 6b29ea60d87c41d4b68297b413d5773c -> refrema-dip-dunk: used by Bleecker Digital, CRC, Grifin Editions, The Color House
+- 7fd12895b7e84f08a4f5db2df01047ed -> noritsu-hs-1800: used by Picture House + thesmalldarkroom, Eliz Digital, Nice, Exposure Therapy, NYC Film Lab, Photodom
+- 89a3415347404ce9a425ddace07a448b -> durst-sigma: used by Picture House + thesmalldarkroom, Exposure Therapy
+- a061996183ca40769127cc6fe634eee3 -> manual-bw: used by Grifin Editions, Photodom
+- a18281ad00724bfbbc5ed07a9ea0ec4d -> drum-scanner: used by Bleecker Digital, Picture House + thesmalldarkroom, Contact Photo
+- a2b507bfb5194eaba40b8067a57051ce -> dslr: used by NYC Film Lab
+- b1a00ea54e9a4d2d833245feabe24185 -> epson-v850: used by Photodom
+- ba2c829c7083449da1f960003b2d2883 -> noritsu-ls-600: used by Exposure Therapy
+- d61db1f5941d4579bd3c9495e69927fd -> noritsu-ls-1100: used by Contact Photo
+- e44b4e52cd1b46bbb163586e9a5e0ec6 -> agfa-dlab-1: used by Exposure Therapy

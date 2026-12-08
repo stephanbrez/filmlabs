@@ -60,6 +60,9 @@ roll_scans:
   includes_dev: unknown
   billing: per_roll
   price: 42
+processing_equipment:
+- refrema-dip-dunk
+- manual-bw
 prices_as_of:
   date: 2024-10-28
   source:

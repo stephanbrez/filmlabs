@@ -89,6 +89,8 @@ specialty_scans:
     quote_required: true
   notes: 'Notion note: drum scans available for 20/50/60 - mapping unclear.'
 notes: Refrema dip & dunk? Drum scans available for 20/50/60
+processing_equipment:
+- refrema-dip-dunk
 prices_as_of:
   date: 2024-10-19
   source:

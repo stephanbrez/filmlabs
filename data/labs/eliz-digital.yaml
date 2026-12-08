@@ -95,6 +95,8 @@ roll_scans:
   billing: per_roll
   price: 27
 notes: Cash only, tax included.
+processing_equipment:
+- noritsu-v30
 prices_as_of:
   date: 2024-11-05
   source:

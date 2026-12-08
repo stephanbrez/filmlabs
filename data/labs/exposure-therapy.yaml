@@ -90,6 +90,7 @@ roll_scans:
     source:
       type: snapshot
       ref: notion-labs-2024
+  scanner: agfa-dlab-1
 - label: Medium
   formats:
   - 35mm
@@ -134,6 +135,9 @@ roll_scans:
       ref: notion-labs-2024
   scanner: noritsu-hs-1800
 notes: Med scan is 18mb. Agfa for low scans, Noritsu for Med + High.
+processing_equipment:
+- agfa-dlab-1
+- agfa-fp-1-44
 prices_as_of:
   date: 2026-12-05
   source:

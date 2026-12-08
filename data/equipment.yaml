@@ -1,17 +1,81 @@
 # Equipment used by labs (plan section 6.4). Referenced by `scanner` on
 # scan options and `processing_equipment` on labs; ids must match.
 #
-# Seed list: only machines attested in lab notes or the plan. The Notion
-# Equipment database entries (Notion page ids recorded in
-# scripts/notion-equipment-ids.txt) still need to be matched to these
-# entries; unrecognised machines get added here as labs are reviewed.
-- id: noritsu-hs-1800
-  name: Noritsu HS-1800
+# Built from the Notion "Equipment" database in Phase 1; the page-id ->
+# id mapping is recorded in scripts/notion-equipment-ids.txt.
+# Descriptions are written by hand (Notion stores no description).
+- id: agfa-dlab-1
+  name: AGFA dLab.1
+  kind: processor
+  category: minilab
+  description: >-
+    Compact minilab for C-41. Exposure Therapy's low-res scans come off
+    its built-in scanner.
+
+- id: agfa-fp-1-44
+  name: AGFA FP 1-44
+  kind: processor
+  category: dip-dunk
+  description: >-
+    B&W film processor at Exposure Therapy. Notion records no model
+    details; confirm the machine type during review.
+
+- id: creo-eversmart-supreme
+  name: Creo Eversmart Supreme
+  kind: scanner
+  category: flatbed
+  description: >-
+    High-end flatbed scanner from Creo (Scitex); better optics than a
+    consumer flatbed.
+
+- id: drum-scanner
+  name: Drum Scanner (model unconfirmed)
+  kind: scanner
+  category: drum
+  description: >-
+    Notion lists a drum scanner without a model for Bleecker Digital,
+    Picture House and Contact Photo; confirm which machine at review.
+
+- id: dslr
+  name: DSLR copy stand
+  kind: scanner
+  category: camera
+  description: >-
+    Film photographed frame by frame with a digital camera on a copy
+    stand; fast, and quality depends on the rig.
+
+- id: durst-sigma
+  name: Durst Sigma
   kind: scanner
   category: minilab
   description: >-
-    High-end minilab scanner; full-resolution 35mm scans land in size
-    class L (plan 6.5).
+    High-end Durst laser scanner, sharper than a typical minilab scan.
+
+- id: epson-10000xl
+  name: Epson 10000XL
+  kind: scanner
+  category: flatbed
+  description: Large-format flatbed scanner; takes medium and sheet film.
+
+- id: epson-v600
+  name: Epson V600
+  kind: scanner
+  category: flatbed
+  description: Consumer flatbed scanner; modest resolution for 120 film.
+
+- id: epson-v700
+  name: Epson V700
+  kind: scanner
+  category: flatbed
+  description: Photo flatbed scanner with 120 and 4x5 film holders.
+
+- id: epson-v850
+  name: Epson V850 Pro
+  kind: scanner
+  category: flatbed
+  description: >-
+    Photo flatbed scanner, the V700's successor; common for 120 and
+    sheet film at small labs.
 
 - id: fuji-frontier
   name: Fujifilm Frontier
@@ -21,13 +85,69 @@
     Common minilab scanner family; basic scans are small JPEGs (size
     class S or M).
 
-- id: imacon-flextight
-  name: Imacon / Hasselblad Flextight
+- id: imacon-949
+  name: Imacon 949 (Flextight)
   kind: scanner
   category: virtual-drum
   description: >-
     Virtual-drum scanner producing very large files; scans land in size
     class XL.
+
+- id: kodak-hr-500
+  name: Kodak HR 500
+  kind: scanner
+  category: minilab
+  description: High-volume Kodak roll scanner used by service bureaus.
+
+- id: manual-bw
+  name: Manual B&W line
+  kind: processor
+  category: dip-dunk
+  description: Hand-run B&W processing in tanks; no rollers touch the film.
+
+- id: manual-c41
+  name: Manual C-41 line
+  kind: processor
+  category: dip-dunk
+  description: Hand-run C-41 dip-and-dunk processing.
+
+- id: noritsu-hs-1800
+  name: Noritsu HS-1800
+  kind: scanner
+  category: minilab
+  description: >-
+    High-end minilab scanner; full-resolution 35mm scans land in size
+    class L (plan 6.5).
+
+- id: noritsu-ls-1100
+  name: Noritsu LS-1100
+  kind: scanner
+  category: minilab
+  description: Noritsu roll scanner; mid-tier scans.
+
+- id: noritsu-ls-600
+  name: Noritsu LS-600
+  kind: scanner
+  category: minilab
+  description: Compact Noritsu roll scanner; basic scans (size class S/M).
+
+- id: noritsu-v30
+  name: Noritsu V30
+  kind: processor
+  category: minilab
+  description: Small Noritsu minilab running C-41.
+
+- id: noritsu-v30-bw
+  name: Noritsu V30 (B&W)
+  kind: processor
+  category: minilab
+  description: Noritsu V30 minilab running B&W chemistry.
+
+- id: noritsu-v50
+  name: Noritsu V50
+  kind: processor
+  category: minilab
+  description: Small Noritsu minilab for C-41.
 
 - id: refrema-dip-dunk
   name: Refrema dip & dunk
