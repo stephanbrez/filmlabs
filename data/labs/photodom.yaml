@@ -1,70 +1,146 @@
 # Photodom
-# Migrated from the Notion database via the 2024 snapshot
-# (data/snapshots/notion-labs-2024.yaml); see
-# docs/migration-review.md for the per-lab review state.
+# Reviewed against the lab's site on 2026-12-08 (https://filmprocessing.nyc/pricing/,
+# a WordPress page with a fully structured lab price list). The lab moved
+# within the building: suite #310 (Notion) is now #3. Everything is priced
+# as a minimum ("from"), which the lab publishes deliberately - the
+# kind: from warnings are expected, not errors.
+# reviewed: 2026-12-08
 name: Photodom
-status: unverified
+status: open
 website: https://filmprocessing.nyc/
+contact:
+  email: contact@photodom.nyc
 locations:
-- address: '1717 Broadway #310 Brooklyn, NY 11207'
-  area: brooklyn
-  lat: 40.6835639
-  lng: -73.9111799
-developing:
-- format: 35mm
-  process: c41
-  price: 6
-  turnaround: same-day
-- format: 35mm
-  process: bw
-  price: 6
-  turnaround: same-day
-- format: '120'
-  process: c41
-  price: 6
-  turnaround: same-day
-- format: '120'
-  process: bw
-  price: 6
-  turnaround: same-day
-roll_scans:
-- label: Low
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 12
-- label: Medium
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 17
-- label: High
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 20
-notes: Same day processing 35mm
-processing_equipment:
-- noritsu-v30
-- manual-bw
-- noritsu-v30-bw
+  - address: 1717 Broadway #3, Brooklyn, NY 11207
+    area: brooklyn
+    lat: 40.6835639
+    lng: -73.9111799
+    phone: "+13473655660"
+    hours: "Mo-Su 10:00-19:00"
+    hours_verified: 2026-12-08
+delivery: [download]
+notes: >-
+  Film lab, camera shop, print shop and studio in Bushwick (Black-owned,
+  since 2020). Open daily 10-7. Turnaround: C-41 and B&W usually 2-3 days
+  (recorded as 3d), E-6 and ECN-2 about 7-10 days (recorded as 10d), 4x5
+  developing 7-10 days. Rush: C-41/B&W in 24 hours or less, +$10. Also
+  processes 110 film and ECN-2 motion picture stills ($15, 35mm/120).
+  Member plans take 10/20/30% off developing and scanning ($15/$30/$50 a
+  month, with $10/$20/$30 monthly lab credit). Sleeving +$0.50/roll;
+  push/pull free on B&W; mail-in label $7; negatives returned by mail $7.
+  Scans are delivered to your phone. Pay online before drop-off.
+
 prices_as_of:
-  date: 2024-10-22
-  source:
-    type: snapshot
-    ref: notion-labs-2024
+  date: 2026-12-08
+  source: { type: website, url: https://filmprocessing.nyc/pricing/ }
+
+developing:
+  - format: 35mm
+    process: c41
+    price:
+      - amount: 8
+        kind: from
+        date: 2026-12-08
+        source: { type: website, url: https://filmprocessing.nyc/pricing/ }
+      - amount: 6
+        date: 2024-10-22
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: 3d
+  - format: 35mm
+    process: bw
+    price:
+      - amount: 8
+        kind: from
+        date: 2026-12-08
+        source: { type: website, url: https://filmprocessing.nyc/pricing/ }
+      - amount: 6
+        date: 2024-10-22
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: 3d
+  - format: 35mm
+    process: e6
+    price: 15
+    turnaround: 10d
+  - format: "120"
+    process: c41
+    price:
+      - amount: 8
+        kind: from
+        date: 2026-12-08
+        source: { type: website, url: https://filmprocessing.nyc/pricing/ }
+      - amount: 6
+        date: 2024-10-22
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: 3d
+  - format: "120"
+    process: bw
+    price:
+      - amount: 8
+        kind: from
+        date: 2026-12-08
+        source: { type: website, url: https://filmprocessing.nyc/pricing/ }
+      - amount: 6
+        date: 2024-10-22
+        source: { type: snapshot, ref: notion-labs-2024 }
+    turnaround: 3d
+  - format: "120"
+    process: e6
+    price: 15
+    turnaround: 10d
+
+roll_scans:
+  - label: Noritsu HS-1800 scan
+    formats: [35mm, "120"]
+    processes: [c41, bw, e6]
+    includes_dev: false
+    billing: per_roll
+    scanner: noritsu-hs-1800
+    price:
+      - amount: 6
+        kind: from
+        date: 2026-12-08
+        source: { type: website, url: https://filmprocessing.nyc/pricing/ }
+    add_ons:
+      - { label: "TIFF upgrade, 8-bit", price: 2 }
+      - { label: "TIFF upgrade, 16-bit", price: 5 }
+
+  - label: Fujifilm Frontier SP-3000 scan
+    formats: [35mm, "120"]
+    processes: [c41, bw, e6]
+    includes_dev: false
+    billing: per_roll
+    scanner: fuji-frontier
+    price:
+      - amount: 9
+        kind: from
+        date: 2026-12-08
+        source: { type: website, url: https://filmprocessing.nyc/pricing/ }
+    add_ons:
+      - { label: "TIFF upgrade, 8-bit", price: 2 }
+      - { label: "TIFF upgrade, 16-bit", price: 5 }
+
+specialty_scans:
+  - type: flatbed
+    label: Flatbed scan
+    billing: per_frame
+    scanner: epson-v850
+    variants:
+      - formats: [4x5]
+        price:
+          - amount: 6
+            kind: from
+            date: 2026-12-08
+            source: { type: website, url: https://filmprocessing.nyc/pricing/ }
+    notes: >-
+      For 4x5, instant and odd sizes. The site also lists 110 support on
+      the Frontier (110 is not one of our formats yet).
+
+sheet_film:
+  develops: [c41, bw, e6]
+  sizes: [4x5]
+  notes: >-
+    C-41 and B&W 4x5 developing falls under the "from $8" develop minimum
+    (7-10 day turnaround); E-6 4x5 is $15. Flatbed scans from $6 on the
+    Epson V850.
+
+processing_equipment: [refrema-dip-dunk, noritsu-v30, noritsu-v30-bw, manual-bw]
