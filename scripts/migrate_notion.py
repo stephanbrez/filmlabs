@@ -39,7 +39,12 @@ CHECK_DATE = date(2026, 12, 5)  # the 2026 price-check pass (plan 11.2)
 SNAPSHOT_REF = "notion-labs-2024"
 
 DROPPED = {"Duggal", "NYC Photo Lab", "PhotoReal"}  # plan 11.2/11.3
-NAME_FIXES = {"Grifin Editions": "Griffin Editions"}  # plan 11.2
+NAME_FIXES = {
+    "Grifin Editions": "Griffin Editions",  # plan 11.2
+    # Rebranded: the lab is the film-lab arm of NYC Street Photography
+    # Collective D.B.A. Contact Photo (confirmed on thefilmlabnyc.com).
+    "Contact Photo": "The Film Lab by Contact Photo",
+}
 
 # Labs whose file is now hand-maintained after the per-lab review
 # (plan 11.2); migration leaves them alone. Key: snapshot lab name.
@@ -47,6 +52,7 @@ NAME_FIXES = {"Grifin Editions": "Griffin Editions"}  # plan 11.2
 REVIEWED: dict[str, date] = {
     "Luster": date(2026, 12, 8),
     "The Color House": date(2026, 12, 8),
+    "Contact Photo": date(2026, 12, 8),
 }
 
 DELIVERY_MAP = {"USB": "usb", "E-mail": "email", "CD": "cd", "Website": "download"}
