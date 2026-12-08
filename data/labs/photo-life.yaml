@@ -10,10 +10,13 @@ name: Photo Life
 status: unverified
 website: https://www.instagram.com/922photolife/
 locations:
-- address: 922 Nostrand Ave, Brooklyn, NY 11225
+- address: 996 Nostrand Ave, Brooklyn, NY 11225
   area: brooklyn
-  lat: 40.6660309
-  lng: -73.9509674
+  lat: 40.6643361
+  lng: -73.9511857
+  phone: "+17186042590"
+  hours: "Mo-Sa 08:00-20:00; Su off"
+  hours_verified: 2026-12-08
 developing:
 - format: 35mm
   process: c41
