@@ -22,31 +22,27 @@ from .schema import (
     ScanVariant,
 )
 
-# Megapixel thresholds per size class (plan 6.5): upper bounds of S, M, L.
-# 35mm: S < 4, M 4-12, L 12-30, XL >= 30. 120: S < 8, M 8-25, L 25-60, XL >= 60.
-_SIZE_CLASS_BOUNDS: dict[str, tuple[float, float, float]] = {
-    "35mm": (4, 12, 30),
-    "120": (8, 25, 60),
-}
+# --- Scan levels: online, print size, detail (plan 6.5.3) ---------------------
+#
+# Three measures, all from the frame's pixel dimensions (6.5.2), kept
+# separate and never merged. They replace the retired S/M/L/XL classes.
 
-CLASS_RANK = {"S": 0, "M": 1, "L": 2, "XL": 3}
+# 1. Online level: the short side must reach the width Instagram
+# displays. Source: Instagram Help Center, "Image resolution of photos
+# you share on Instagram" — "If you share a photo at a higher
+# resolution, we size it down to a width of 1080 pixels."
+# https://help.instagram.com/1631821640426723
+ONLINE_WIDTH_PX = 1080
 
-
-def size_class(mp: float | None, film_format: str) -> str | None:
-    """Size class from megapixels and film format (plan 6.5 table)."""
-    if mp is None:
-        return None
-    bounds = _SIZE_CLASS_BOUNDS.get(film_format)
-    if bounds is None:
-        return None
-    lower, middle, upper = bounds
-    if mp < lower:
-        return "S"
-    if mp < middle:
-        return "M"
-    if mp < upper:
-        return "L"
-    return "XL"
+# 3. Detail captured. Full-detail reference DPI (R): the scanning
+# resolution that captures most of what a negative holds. Source:
+# R.N. Clark, "Scanner Detail" (https://clarkvision.com/articles/scandetail/):
+# drum scans of fine-grained film show "only a slight increase in detail
+# from 4000 to 6000 DPI", and a 4000 dpi scan "come[s] close but does not
+# get all the detail on the film" — the remaining gain matters mainly for
+# enlargements beyond 11x14. So 4000 DPI captures most of what a negative
+# holds.
+DETAIL_REFERENCE_DPI = 4000.0
 
 
 # Standard print sizes in inches, smallest first (plan 2.3 outputs).
@@ -59,6 +55,20 @@ PRINT_SIZES_IN: tuple[tuple[int, int], ...] = (
     (20, 24),
     (24, 36),
 )
+
+# Ordering of the standard print sizes, for "prints up to" filtering and
+# the "biggest scan" ordering (plan 2.1, 6.5).
+PRINT_ORDER: dict[tuple[int, int], int] = {size: i for i, size in enumerate(PRINT_SIZES_IN)}
+
+PRINT_LABEL: dict[tuple[int, int], str] = {
+    (4, 6): "4×6",
+    (5, 7): "5×7",
+    (8, 10): "8×10",
+    (11, 14): "11×14",
+    (16, 20): "16×20",
+    (20, 24): "20×24",
+    (24, 36): "24×36",
+}
 
 # --- Scan size and depth (plan 6.5.2) -----------------------------------------
 
@@ -81,6 +91,38 @@ FRAME_MM: dict[str, tuple[float, float]] = {
     "6x12": (56.0, 112.0),
     "6x17": (56.0, 168.0),
 }
+
+# Detail levels (plan 6.5.3). "Beyond 35mm" applies to 120 only,
+# "Partial detail" to 35mm only; rank orders them for "biggest scan".
+DETAIL_FULL = "Full detail"
+DETAIL_BEYOND_35MM = "Beyond 35mm"
+DETAIL_LESS_THAN_35MM = "Less detail than a 35mm scan"
+DETAIL_PARTIAL = "Partial detail"
+
+DETAIL_RANK: dict[str, int] = {
+    DETAIL_FULL: 2,
+    DETAIL_BEYOND_35MM: 1,
+    DETAIL_LESS_THAN_35MM: 0,
+    DETAIL_PARTIAL: 0,
+}
+
+# 35mm full-detail pixels (P35, plan 6.5.3): a 35mm frame at R, the
+# minimum megapixels for "Beyond 35mm" on 120.
+P35_MP = (FRAME_MM["35mm"][0] * DETAIL_REFERENCE_DPI / 25.4) * (
+    FRAME_MM["35mm"][1] * DETAIL_REFERENCE_DPI / 25.4
+) / 1_000_000
+
+
+def full_detail_mp(film_format: str, frame_size: str | None = None) -> float | None:
+    """Frame area at the reference DPI: the megapixels a frame needs for
+    "Full detail" (plan 6.5.3). None without frame geometry."""
+    key = _frame_key(film_format, frame_size)
+    if key is None:
+        return None
+    short_mm, long_mm = FRAME_MM[key]
+    return (short_mm * DETAIL_REFERENCE_DPI / 25.4) * (
+        long_mm * DETAIL_REFERENCE_DPI / 25.4
+    ) / 1_000_000
 
 
 def frame_aspect(film_format: str, frame_size: str | None = None) -> float | None:
@@ -124,8 +166,9 @@ UNKNOWN = "unknown"
 @dataclass(frozen=True)
 class Resolution:
     """Derived size and depth for a scan option in one film format
-    (plan 6.5.2). ``mp`` is the lower reading: it decides the class,
-    filters and "best"; ``mp_high`` is set only for a range."""
+    (plan 6.5.2). ``mp`` is the lower reading: it decides the levels,
+    filters and "biggest"; ``mp_high`` is set only for a range. The
+    6.5.3 measures use the lower reading."""
 
     mp: float | None
     mp_high: float | None
@@ -135,8 +178,56 @@ class Resolution:
     depth_level: int | None  # index into DEPTH_LEVELS; None = unknown
     depth_warning: str | None  # D3 bytes-per-pixel outside both bands
     pixels: tuple[int, int] | None  # published, or computed for S2/S3
-    size_class: str | None  # class of the lower reading
-    size_class_high: str | None  # class of the upper reading, ranges only
+    online: bool | None  # short side >= ONLINE_WIDTH_PX; None = no size
+    print_size: tuple[int, int] | None  # largest standard print at 300 DPI
+    print_size_high: tuple[int, int] | None  # upper reading, ranges only
+    effective_dpi: float | None  # lower per-axis DPI from the negative
+    detail: str | None  # a DETAIL_* level; None without a size
+
+
+def _frame_px(
+    mp_low: float | None,
+    pixels: tuple[int, int] | None,
+    frame_key: str | None,
+    exact: bool = True,
+) -> tuple[float, float] | None:
+    """(short, long) px of the frame, from the published dimensions when
+    they are known, else the lower megapixels laid out on the frame's
+    aspect (plan 6.5.3 "Pixel dimensions per frame"). The mp-derived
+    dimensions are unrounded; pass ``exact=False`` for a converted
+    reading so its rounded pixel dims don't shift the effective DPI.
+    None without a size or geometry."""
+    if mp_low is None or frame_key is None:
+        return None
+    if pixels is not None and exact:
+        return (float(min(pixels)), float(max(pixels)))
+    aspect = FRAME_MM[frame_key][1] / FRAME_MM[frame_key][0]
+    short = (mp_low * 1_000_000 / aspect) ** 0.5
+    return short, short * aspect
+
+
+def _effective_dpi(dims: tuple[float, float], frame_key: str) -> float:
+    """Lower per-axis DPI (plan 6.5.3): each axis's pixels over the
+    frame's mm on that axis."""
+    short_mm, long_mm = FRAME_MM[frame_key]
+    short_px, long_px = dims
+    return min(short_px / (short_mm / 25.4), long_px / (long_mm / 25.4))
+
+
+def _detail_level(
+    mp_low: float | None, dpi: float | None, film_format: str
+) -> str | None:
+    """Detail captured from the negative (plan 6.5.3). The 120 levels
+    compare against a full 35mm scan (P35); 35mm below R is "Partial
+    detail". Needs both a size and frame geometry."""
+    if mp_low is None or dpi is None:
+        return None
+    # 1e-9 absorbs float error (a 4000 DPI scan converts to 3999.9999...).
+    if dpi >= DETAIL_REFERENCE_DPI - 1e-9:
+        return DETAIL_FULL
+    if film_format == "120":
+        return DETAIL_BEYOND_35MM if mp_low >= P35_MP else DETAIL_LESS_THAN_35MM
+    return DETAIL_PARTIAL
 
 
 def _frame_key(film_format: str, frame_size: str | None) -> str | None:
@@ -314,12 +405,14 @@ def derive_resolution(
     bit_depth: int | None,
     frame_size: str | None = None,
 ) -> Resolution:
-    """Size (S1-S8) and depth (D1-D5) for one spec, format and frame size."""
+    """Size (S1-S8) and depth (D1-D5) for one spec, format and frame size,
+    plus the 6.5.3 measures from the resulting dimensions."""
     depth_bits = bits_per_channel(bit_depth)
     includes_35mm = "35mm" in scope_formats
+    frame_key = _frame_key(film_format, frame_size)
     mp_low, mp_high, confidence, rule, pixels = _size_from_spec(
         spec or ResolutionSpec(not_published="n/a"),
-        _frame_key(film_format, frame_size),
+        frame_key,
         includes_35mm,
         file_type,
         depth_bits,
@@ -331,6 +424,19 @@ def derive_resolution(
     depth, depth_level, depth_warning = _depth(
         file_type, depth_bits, mp_exact, spec.file_size_mb if spec else None
     )
+    dims = _frame_px(mp_low, pixels, frame_key, exact=confidence == EXACT)
+    online = bool(dims[0] >= ONLINE_WIDTH_PX) if dims else None
+    print_size = (
+        largest_standard_print((round(dims[0]), round(dims[1])), 300) if dims else None
+    )
+    print_size_high = None
+    if mp_high is not None and frame_key is not None:
+        high_dims = _frame_px(mp_high, None, frame_key)
+        if high_dims is not None:
+            print_size_high = largest_standard_print(
+                (round(high_dims[0]), round(high_dims[1])), 300
+            )
+    dpi = _effective_dpi(dims, frame_key) if dims and frame_key else None
     return Resolution(
         mp=mp_low,
         mp_high=mp_high,
@@ -340,8 +446,11 @@ def derive_resolution(
         depth_level=depth_level,
         depth_warning=depth_warning,
         pixels=pixels,
-        size_class=size_class(mp_low, film_format) if mp_low is not None else None,
-        size_class_high=size_class(mp_high, film_format) if mp_high is not None else None,
+        online=online,
+        print_size=print_size,
+        print_size_high=print_size_high,
+        effective_dpi=dpi,
+        detail=_detail_level(mp_low, dpi, film_format),
     )
 
 
@@ -504,7 +613,11 @@ def roll_scans_for(lab: Lab, film_format: str, process: str) -> list[RollScan]:
 # site/src/lib/derive.ts must match this code exactly (its tests check
 # against the output of build_quotes_json).
 
-QUOTE_LEVELS = ("S", "M", "L", "XL", "unknown")
+# Scan uses (plan 2.1, 6.5.1): what the scan is for. "prints-<w>x<h>"
+# (one per PRINT_SIZES_IN) selects scans that fill that print at 300 DPI.
+SCAN_USES = ("online", "cheapest", "full-detail", "biggest")
+PRINT_USES = tuple(f"prints-{w}x{h}" for w, h in PRINT_SIZES_IN)
+ALL_SCAN_USES = (*SCAN_USES, *PRINT_USES)
 
 QuotePath = Literal["dev_only", "bundle", "separate", "unknown"]
 
@@ -629,17 +742,78 @@ def scan_candidates(
     return candidates
 
 
+def _print_size_of_use(use: str) -> tuple[int, int]:
+    """The print size of a "prints-<w>x<h>" use."""
+    w, h = use[len("prints-") :].split("x")
+    return int(w), int(h)
+
+
+def _qualifies(quote: Quote, use: str) -> bool:
+    """Whether a scan quote qualifies for a use (plan 6.5.1): by its
+    6.5.3 measures, lower reading. Every scan qualifies for *cheapest,
+    any size*; options with no size qualify for no other use."""
+    resolution = quote.resolution
+    if use == "cheapest":
+        return True
+    if resolution is None or resolution.mp is None:
+        return False
+    if use == "online":
+        return bool(resolution.online)
+    if use == "full-detail":
+        return resolution.detail == DETAIL_FULL
+    if use == "biggest":
+        return True  # every sized option is in the running; ordering picks
+    if use.startswith("prints-"):
+        wanted = _print_size_of_use(use)
+        return (
+            resolution.print_size is not None
+            and PRINT_ORDER[resolution.print_size] >= PRINT_ORDER[wanted]
+        )
+    raise ValueError(f"unknown scan use {use!r}")
+
+
+def _biggest_key(quote: Quote) -> tuple[object, ...]:
+    """The "biggest scan" ordering (plan 6.5): largest print (lower
+    reading), then the higher detail level, then the larger megapixels,
+    then the higher depth level; lowest total breaks ties."""
+    resolution = quote.resolution
+    if resolution is None or resolution.print_size is None:
+        # Unsized options rank below every sized one.
+        label = quote.option.label if quote.option else ""
+        return (-(10**9), -(10**9), 0.0, -1, quote.total or 0.0, label)
+    return (
+        -PRINT_ORDER[resolution.print_size],
+        -(DETAIL_RANK[resolution.detail] if resolution.detail else -1),
+        -(resolution.mp or 0.0),
+        -(resolution.depth_level if resolution.depth_level is not None else -1),
+        quote.total if quote.total is not None else float("inf"),
+        quote.option.label if quote.option else "",
+    )
+
+
+def _best_quote(pool: list[Quote], biggest: bool = False) -> Quote | None:
+    """The quote a use returns: the cheapest qualifying purchase path,
+    except *biggest*, which takes the 6.5 ordering. When both a bundle
+    and a separate path exist, the cheaper one wins and ``other_total``
+    keeps the other's total (plan 2.2)."""
+    priced = [q for q in pool if q.total is not None]
+    if not priced:
+        return pool[0] if pool else None  # unknown dev, no total
+    if biggest:
+        best = min(priced, key=_biggest_key)
+    else:
+        best = min(priced, key=lambda q: (q.total, q.option.label if q.option else ""))
+    others = [q for q in priced if q.path != best.path]
+    other_totals = [q.total for q in others if q.total is not None]
+    return replace(best, other_total=min(other_totals) if other_totals else None)
+
+
 def standard_quotes(
     lab: Lab, film_format: str, process: str, frame_size: str | None = None
 ) -> dict[str, Quote | None]:
-    """The quote for every scan level of a job (plan 6.5.1).
-
-    Keys: "dev_only" plus the size classes of QUOTE_LEVELS. The quote
-    for a level is the cheapest purchase path among the options at that
-    level; when both a bundle and a separate path exist, the cheaper one
-    wins and ``other_total`` keeps the other's total (plan 2.2).
-    """
-    quotes: dict[str, Quote | None] = {level: None for level in ("dev_only", *QUOTE_LEVELS)}
+    """The quote for every scan use of a job (plan 6.5.1). Keys:
+    "dev_only" plus the uses of ALL_SCAN_USES."""
+    quotes: dict[str, Quote | None] = {"dev_only": None}
     dev = dev_for(lab, film_format, process)
     dev_reading = current_price(dev.price) if dev and dev.price else None
     if dev_reading is not None:
@@ -657,20 +831,10 @@ def standard_quotes(
             date=dev_reading.date,
             turnaround=dev.turnaround if dev else None,
         )
-    by_level: dict[str, list[Quote]] = {level: [] for level in QUOTE_LEVELS}
-    for quote in scan_candidates(lab, film_format, process, frame_size):
-        resolution = quote.resolution
-        level = resolution.size_class if resolution and resolution.size_class else "unknown"
-        by_level[level].append(quote)
-    for level, pool in by_level.items():
-        priced = [q for q in pool if q.total is not None]
-        if not priced:
-            quotes[level] = pool[0] if pool else None  # unknown dev, no total
-            continue
-        best = min(priced, key=lambda q: (q.total, q.option.label if q.option else ""))
-        others = [q for q in priced if q.path != best.path]
-        other_totals = [q.total for q in others if q.total is not None]
-        quotes[level] = replace(best, other_total=min(other_totals) if other_totals else None)
+    candidates = scan_candidates(lab, film_format, process, frame_size)
+    for use in ALL_SCAN_USES:
+        pool = [q for q in candidates if _qualifies(q, use)]
+        quotes[use] = _best_quote(pool, biggest=use == "biggest")
     return quotes
 
 
@@ -693,9 +857,12 @@ def match_job(
     film_format: str,
     process: str,
     frame_size: str | None = None,
-    scan: str = "cheapest",  # none | cheapest | best | >=S | >=M | >=L | >=XL
+    use: str = "online",
 ) -> JobMatch:
-    """The Python reference for the site's ``matchJob`` (plan 2.1, 6.5.1)."""
+    """The Python reference for the site's ``matchJob`` (plan 2.1, 6.5.1).
+
+    ``use`` is "none" (develop only), one of ALL_SCAN_USES, or
+    "prints-<w>x<h>" for a print size (plan 6.5.3)."""
     quotes = standard_quotes(lab, film_format, process, frame_size)
     dev_quote = quotes["dev_only"]
     dev = dev_quote.total if dev_quote else None
@@ -705,61 +872,28 @@ def match_job(
     def no_match() -> JobMatch:
         return JobMatch(False, None, "exact", False, dev, dev_kind, None, turnaround)
 
-    if scan == "none":
+    if use == "none":
         if dev_quote is None:
             return no_match()
         return JobMatch(
             True, dev_quote.total, dev_quote.kind, False, dev, dev_kind, dev_quote, turnaround
         )
-
-    candidates = scan_candidates(lab, film_format, process, frame_size)
-    if scan == "cheapest":
-        pool = candidates
-    elif scan.startswith(">="):
-        min_rank = CLASS_RANK[scan[2:]]
-        pool = [
-            q
-            for q in candidates
-            if q.resolution
-            and q.resolution.size_class
-            and CLASS_RANK[q.resolution.size_class] >= min_rank
-        ]
-    elif scan == "best":
-        # Highest size class the lab offers (lower reading), then the
-        # larger megapixels, then the higher depth level; price only
-        # breaks ties (plan 2.1, 6.5). Options with no size information
-        # are never best if a sized option exists.
-        sized: list[tuple[str, float, int, Quote]] = []
-        for q in candidates:
-            res = q.resolution
-            if res is not None and res.size_class is not None:
-                sized.append((res.size_class, res.mp or 0.0, res.depth_level or -1, q))
-        if sized:
-            top_rank = max(CLASS_RANK[cls] for cls, _, _, _ in sized)
-            top_pool = [(mp, lvl, q) for cls, mp, lvl, q in sized if CLASS_RANK[cls] == top_rank]
-            largest = max(mp for mp, _, _ in top_pool)
-            top_pool = [(mp, lvl, q) for mp, lvl, q in top_pool if mp == largest]
-            deepest = max(lvl for _, lvl, _ in top_pool)
-            pool = [q for _, lvl, q in top_pool if lvl == deepest]
-        else:
-            pool = candidates
-    else:
-        raise ValueError(f"unknown scan choice {scan!r}")
-    if not pool:
+    if use not in quotes:
+        raise ValueError(f"unknown scan use {use!r}")
+    quote = quotes[use]
+    if quote is None:
         return no_match()
-    priced = [q for q in pool if q.total is not None]
-    if not priced:
+    if quote.total is None:
         # Only unknown-dev options with no dev price: can do it, no total.
-        return JobMatch(True, None, "exact", True, dev, dev_kind, pool[0], turnaround)
-    best_quote = min(priced, key=lambda q: (q.total, q.option.label if q.option else ""))
+        return JobMatch(True, None, "exact", True, dev, dev_kind, quote, turnaround)
     return JobMatch(
         True,
-        best_quote.total,
-        best_quote.kind,
-        best_quote.dev_unknown,
+        quote.total,
+        quote.kind,
+        quote.dev_unknown,
         dev,
         dev_kind,
-        best_quote,
+        quote,
         turnaround,
     )
 
@@ -807,8 +941,13 @@ def calculator_report(
         "megapixels_high": resolution.mp_high,
         "confidence": resolution.confidence,
         "rule": resolution.rule,
-        "size_class": resolution.size_class,
-        "size_class_high": resolution.size_class_high,
+        "online": resolution.online,
+        "largest_print": resolution.print_size,
+        "largest_print_high": resolution.print_size_high,
+        "effective_dpi": round(resolution.effective_dpi, 1)
+        if resolution.effective_dpi is not None
+        else None,
+        "detail": resolution.detail,
         "depth": resolution.depth,
         "depth_level": resolution.depth_level,
         "pixels": resolution.pixels,

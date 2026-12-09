@@ -365,23 +365,25 @@ def _check_sample_file(scan: RollScan, ctx: str, report: Report) -> None:
                 )
 
 
-def _check_same_pixels_classes(lab: Lab, ctx: str, report: Report) -> None:
-    """7.2: options at one lab with the same pixel dimensions but
-    different size classes for the same format."""
+def _check_same_pixels_measures(lab: Lab, ctx: str, report: Report) -> None:
+    """7.2: options at one lab with the same pixel dimensions but a
+    different largest print or detail level for the same format."""
     for film_format in ("35mm", "120"):
-        classes: dict[tuple[int, int], set[str]] = {}
+        measures: dict[tuple[int, int], set[tuple[object, object]]] = {}
         for scan in lab.roll_scans:
             if film_format not in scan.formats or scan.billing != "per_roll":
                 continue
             resolution = derive.resolution_for(scan, film_format)
             if resolution.confidence == derive.EXACT and resolution.pixels is not None:
-                classes.setdefault(resolution.pixels, set()).add(resolution.size_class or "?")
-        for pixels, found in sorted(classes.items()):
+                measures.setdefault(resolution.pixels, set()).add(
+                    (resolution.print_size, resolution.detail)
+                )
+        for pixels, found in sorted(measures.items()):
             if len(found) > 1:
                 report.warn(
                     ctx,
                     f"{film_format} scans with the same {pixels[0]}x{pixels[1]} px "
-                    f"have different size classes {sorted(found)}",
+                    f"have different largest prints or detail levels {sorted(found)}",
                 )
 
 
@@ -439,35 +441,56 @@ def _check_roll_scans(lab: Lab, ctx: str, report: Report) -> None:
         )
     _check_split_options(lab, ctx, report)
     _check_bundle_developing(lab, ctx, report)
-    _check_same_pixels_classes(lab, ctx, report)
-    # A higher size class must not cost less than a lower one (7.2).
-    # Compared only within the same process and file type: megapixels
-    # estimated from file size shift with bit depth (a 25 MB 48-bit TIFF
-    # is ~4 MP, a 25 MB JPEG ~8 MP), and process premiums (E-6 costs more
-    # everywhere) are not pricing anomalies.
+    _check_same_pixels_measures(lab, ctx, report)
+    # An option that prints larger must not cost less than one that
+    # prints smaller (7.2). Compared only within the same process and
+    # file type: megapixels estimated from file size shift with bit
+    # depth (a 25 MB 48-bit TIFF is ~4 MP, a 25 MB JPEG ~8 MP), and
+    # process premiums (E-6 costs more everywhere) are not pricing
+    # anomalies. Print size, lower reading (6.5.3), stands in for MP.
     inversions: set[tuple[str, str]] = set()
     for film_format in ("35mm", "120"):
-        priced: list[tuple[str, float, str, str | None, str]] = []
+        priced: list[tuple[int, tuple[int, int], float, str, str | None, str]] = []
         for scan in lab.roll_scans:
             if film_format not in scan.formats or scan.billing != "per_roll":
                 continue
             resolution = derive.resolution_for(scan, film_format)
             price = derive.scan_price_for(scan)
-            if resolution is not None and resolution.size_class and price is not None:
+            if (
+                resolution is not None
+                and resolution.print_size is not None
+                and price is not None
+            ):
                 for process in scan.processes:
                     priced.append(
-                        (resolution.size_class, price, scan.label, scan.file_type, process)
+                        (
+                            derive.PRINT_ORDER[resolution.print_size],
+                            resolution.print_size,
+                            price,
+                            scan.label,
+                            scan.file_type,
+                            process,
+                        )
                     )
         for a, b in [(a, b) for i, a in enumerate(priced) for b in priced[i + 1 :]]:
-            class_a, price_a, label_a, type_a, proc_a = a
-            class_b, price_b, label_b, type_b, proc_b = b
+            order_a, print_a, price_a, label_a, type_a, proc_a = a
+            order_b, print_b, price_b, label_b, type_b, proc_b = b
             if type_a != type_b or proc_a != proc_b:
                 continue
-            rank_a, rank_b = derive.CLASS_RANK[class_a], derive.CLASS_RANK[class_b]
-            if rank_a > rank_b and price_a < price_b:
-                inversions.add((f"{label_a!r} ({class_a})", f"{label_b!r} ({class_b})"))
-            elif rank_b > rank_a and price_b < price_a:
-                inversions.add((f"{label_b!r} ({class_b})", f"{label_a!r} ({class_a})"))
+            if order_a > order_b and price_a < price_b:
+                inversions.add(
+                    (
+                        f"{label_a!r} (prints to {derive.PRINT_LABEL[print_a]})",
+                        f"{label_b!r} (prints to {derive.PRINT_LABEL[print_b]})",
+                    )
+                )
+            elif order_b > order_a and price_b < price_a:
+                inversions.add(
+                    (
+                        f"{label_b!r} (prints to {derive.PRINT_LABEL[print_b]})",
+                        f"{label_a!r} (prints to {derive.PRINT_LABEL[print_a]})",
+                    )
+                )
     for higher, lower in sorted(inversions):
         report.warn(ctx, f"scan {higher} costs less than {lower}")
 

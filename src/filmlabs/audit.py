@@ -1,9 +1,10 @@
-"""The scan-size audit (plan 9, Phase 2c step 2).
+"""The scan-size audit (plan 9, Phase 2c step 2; measures per Phase 2e).
 
-Prints, per lab and option, the size class per format, megapixels,
-confidence, rule used, depth and flags, plus coverage: the share of
-option x format pairs with a class, split by confidence. CI posts the
-summary on every pull request that touches data/.
+Prints, per lab and option, the 6.5.3 measures per format — largest
+print, detail level, effective DPI — with megapixels, confidence, rule
+used and depth, plus coverage: the share of option x format pairs with a
+known size, split by confidence. CI posts the summary on every pull
+request that touches data/.
 """
 
 from __future__ import annotations
@@ -25,6 +26,21 @@ def _range_text(low: float | None, high: float | None) -> str:
     return f"{low:.1f}-{high:.1f} MP"
 
 
+def _print_text(resolution: derive.Resolution) -> str:
+    """Largest print as shown (plan 2.2): "Prints to 8×10–11×14",
+    "Online only", or "Below online size" without a standard print."""
+    if resolution.print_size is None:
+        if resolution.online:
+            return "Online only"
+        if resolution.online is False:
+            return "Below online size"
+        return "no print"  # no size at all
+    low = derive.PRINT_LABEL[resolution.print_size]
+    if resolution.print_size_high is not None:
+        return f"Prints to {low}-{derive.PRINT_LABEL[resolution.print_size_high]}"
+    return f"Prints to {low}"
+
+
 def _option_lines(scan: RollScan) -> list[str]:
     lines: list[str] = []
     for film_format in scan.formats:
@@ -32,10 +48,13 @@ def _option_lines(scan: RollScan) -> list[str]:
         bits: list[str] = []
         if resolution.mp is not None:
             bits.append(_range_text(resolution.mp, resolution.mp_high))
-        class_text = resolution.size_class
-        if class_text is not None and resolution.size_class_high is not None:
-            class_text = f"{class_text}-{resolution.size_class_high}"
-        bits.append(class_text or "no class")
+        bits.append(_print_text(resolution))
+        detail = resolution.detail
+        if detail is not None and resolution.confidence == derive.ESTIMATED:
+            detail = f"≈{detail}"
+        bits.append(detail or "no detail measure")
+        if resolution.effective_dpi is not None:
+            bits.append(f"{round(resolution.effective_dpi):,} DPI")
         if resolution.rule:
             bits.append(resolution.rule)
         if resolution.depth:
@@ -81,7 +100,7 @@ def audit_all(data_dir: Path) -> str:
         for confidence in _CONFIDENCES:
             totals[confidence] += lab_counts[confidence]
         coverage = (
-            f"coverage: {lab_pairs - lab_counts['unknown']}/{lab_pairs} classed "
+            f"coverage: {lab_pairs - lab_counts['unknown']}/{lab_pairs} sized "
             f"(exact {lab_counts['exact']}, converted {lab_counts['converted']}, "
             f"estimated {lab_counts['estimated']}, range {lab_counts['range']}, "
             f"unknown {lab_counts['unknown']})"
@@ -93,7 +112,7 @@ def audit_all(data_dir: Path) -> str:
         lines.append("")
     lines.append(
         f"**Total: {total_pairs - totals['unknown']}/{total_pairs} option x format "
-        "pairs classed (exact {exact}, converted {converted}, estimated {estimated}, "
+        "pairs sized (exact {exact}, converted {converted}, estimated {estimated}, "
         "range {range}, unknown {unknown})**".format(
             exact=totals["exact"],
             converted=totals["converted"],

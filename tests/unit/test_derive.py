@@ -1,18 +1,23 @@
 """Derived-value tests (plan 6.5) and resolution-calculator cases (plan 2.3).
 
-The size-class cases encode the plan 6.5 table, including its typical
-examples (Frontier/Noritsu basic = S, "large" = M, HS-1800 full
-resolution = L, Imacon/drum = XL). The Notion resolution tables become
-additional cases when they are exported in Phase 2.
+The scan-level cases encode plan 6.5.3 (online level, largest print at
+300 DPI, effective DPI and detail level) plus the Phase 2e test cases
+(plan 9, Phase 2e step 1): Full Spectrum's 6x9 24 MP scan, the same
+megapixels from 35mm, Nice Film Club's 120 estimates, West Lab, the 6x7
+full-detail minimum and a scan just below the online width.
 """
 
 from datetime import date
+from pathlib import Path
 from typing import cast
 
 import pytest
 
 from filmlabs import derive
 from filmlabs.schema import Lab, PriceReading, ResolutionSpec, RollScan, Source
+from filmlabs.validate import Report, _load_city, _load_equipment, _load_labs
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def reading(amount: float, day: date) -> PriceReading:
@@ -32,27 +37,70 @@ def scan(**overrides: object) -> RollScan:
     return RollScan.model_validate(base)
 
 
-# --- Size classes (plan 6.5 table) -------------------------------------------
+# --- Scan levels: online, print, detail (plan 6.5.3) --------------------------
 
 
-def test_size_class_35mm_boundaries() -> None:
-    assert derive.size_class(3.9, "35mm") == "S"
-    assert derive.size_class(4, "35mm") == "M"
-    assert derive.size_class(11.9, "35mm") == "M"
-    assert derive.size_class(12, "35mm") == "L"
-    assert derive.size_class(29.9, "35mm") == "L"
-    assert derive.size_class(30, "35mm") == "XL"
+def test_online_level_needs_1080_px_short_side() -> None:
+    # A scan just below 1080 px: below the online level, and it does not
+    # fill a 4x6 at 300 DPI either (Phase 2e test case).
+    at = derive.derive_resolution(
+        ResolutionSpec(pixels=(1620, 1080)), "35mm", ["35mm"], None, None
+    )
+    assert at.online is True
+    below = derive.derive_resolution(
+        ResolutionSpec(pixels=(1600, 1079)), "35mm", ["35mm"], None, None
+    )
+    assert below.online is False
+    assert below.print_size is None
+    assert below.detail == derive.DETAIL_PARTIAL
+    assert derive.derive_resolution(
+        ResolutionSpec(not_published="tier name only"), "35mm", ["35mm"], None, None
+    ).online is None
 
 
-def test_size_class_120_boundaries() -> None:
-    assert derive.size_class(7.9, "120") == "S"
-    assert derive.size_class(8, "120") == "M"
-    assert derive.size_class(25, "120") == "L"
-    assert derive.size_class(60, "120") == "XL"
+def test_largest_print_at_300_dpi() -> None:
+    # 4000x6000 px fills 11x14 at 300 DPI but not 16x20 (4800 px short).
+    res = derive.derive_resolution(
+        ResolutionSpec(pixels=(4000, 6000)), "35mm", ["35mm"], None, None
+    )
+    assert res.print_size == (11, 14)
+    # A scan at the online level that fills no standard print: none.
+    res = derive.derive_resolution(
+        ResolutionSpec(pixels=(1440, 1080)), "35mm", ["35mm"], None, None
+    )
+    assert res.print_size is None and res.online is True
 
 
-def test_size_class_unknown_format() -> None:
-    assert derive.size_class(48, "4x5") is None
+def test_detail_levels() -> None:
+    # Effective DPI >= the 4,000 DPI reference is "Full detail".
+    full = derive.derive_resolution(
+        ResolutionSpec(dpi=4000), "35mm", ["35mm"], None, None
+    )
+    assert full.effective_dpi == pytest.approx(4000)
+    assert full.detail == derive.DETAIL_FULL
+    # Below it, 35mm is "Partial detail"; 120 compares against a full
+    # 35mm scan (P35 = 21.4 MP at 4,000 DPI).
+    partial = derive.derive_resolution(
+        ResolutionSpec(dpi=2000), "35mm", ["35mm"], None, None
+    )
+    assert partial.detail == derive.DETAIL_PARTIAL
+    beyond = derive.derive_resolution(
+        ResolutionSpec(dpi=2000), "120", ["120"], None, None, "6x9"
+    )
+    assert beyond.mp == pytest.approx(2000 * (84 / 25.4) * 2000 * (56 / 25.4) / 1e6)
+    assert beyond.detail == derive.DETAIL_BEYOND_35MM
+    less = derive.derive_resolution(
+        ResolutionSpec(dpi=2000), "120", ["120"], None, None, "6x6"
+    )
+    assert less.detail == derive.DETAIL_LESS_THAN_35MM
+
+
+def test_p35_and_full_detail_minimums() -> None:
+    # P35: a 35mm frame at R = (24/25.4 x 4000) x (36/25.4 x 4000) px.
+    assert pytest.approx(21.4, rel=0.01) == derive.P35_MP
+    # The 6x7 full-detail minimum (Phase 2e test case): ~96.5 MP at
+    # 4,000 DPI.
+    assert derive.full_detail_mp("120", "6x7") == pytest.approx(96.5, rel=0.01)
 
 
 def test_derive_resolution_from_pixels_is_exact() -> None:
@@ -62,7 +110,8 @@ def test_derive_resolution_from_pixels_is_exact() -> None:
     assert resolution.mp == 16.0
     assert resolution.confidence == "exact"
     assert resolution.rule == "S1"
-    assert resolution.size_class == "M"
+    assert resolution.print_size == (8, 10)
+    assert resolution.detail == derive.DETAIL_LESS_THAN_35MM  # 16 MP < P35
 
 
 def test_derive_resolution_depth_from_file_type_and_bit_depth() -> None:
@@ -109,14 +158,6 @@ def test_resolution_uses_variant_pixels_for_frame_size() -> None:
     assert plain.confidence == "estimated"
 
 
-def test_typical_examples_from_the_class_table() -> None:
-    # Frontier/Noritsu basic scan -> S; HS-1800 full resolution -> L;
-    # Imacon/drum -> XL.
-    assert derive.size_class(3.0, "35mm") == "S"
-    assert derive.size_class(20.0, "35mm") == "L"
-    assert derive.size_class(48.0, "35mm") == "XL"
-
-
 # --- Size rules S1-S8, worked examples from plan 6.5.2 ------------------------
 
 
@@ -126,12 +167,14 @@ def spec(**measures: object) -> ResolutionSpec:
 
 def test_s1_pixels_and_bare_megapixels_are_exact() -> None:
     # 2400 DPI published pixels for 35mm; a bare MP value reads as 3:2.
-    assert derive.derive_resolution(spec(pixels=(3024, 2005)), "35mm", ["35mm"], None, None).mp == (
-        pytest.approx(6.06312)
-    )
+    exact = derive.derive_resolution(spec(pixels=(3024, 2005)), "35mm", ["35mm"], None, None)
+    assert exact.mp == pytest.approx(6.06312)
+    assert exact.print_size == (5, 7)  # short side 2005 px < 8x300
+    assert exact.online is True
     bare = derive.derive_resolution(spec(megapixels=6.1), "35mm", ["35mm"], None, None)
     assert bare.confidence == "exact"
-    assert bare.size_class == "M"
+    assert bare.print_size == (5, 7)  # 2017 x 3025 px, laid out 3:2
+    assert bare.effective_dpi == pytest.approx(2016.6 * 25.4 / 24, rel=0.001)
 
 
 def test_s2_short_side_converts_for_every_frame_size() -> None:
@@ -139,7 +182,8 @@ def test_s2_short_side_converts_for_every_frame_size() -> None:
     assert resolution.rule == "S2"
     assert resolution.confidence == "converted"
     assert resolution.mp == pytest.approx(1.5)  # 1000 x 1500
-    assert resolution.size_class == "S"
+    assert resolution.online is False  # 1000 px < 1080
+    assert resolution.print_size is None
     # The short side is the side all 120 frames share.
     six6 = derive.derive_resolution(spec(short_side_px=1000), "120", ["120"], None, None)
     assert six6.mp == pytest.approx(1.0)  # 1000 x 1000
@@ -151,7 +195,8 @@ def test_s3_dpi_converts_through_frame_mm() -> None:
     assert resolution.confidence == "converted"
     assert resolution.pixels == (3402, 2268)  # 2400 DPI x 36/24 mm
     assert resolution.mp == pytest.approx(7.7, rel=0.01)
-    assert resolution.size_class == "M"
+    assert resolution.print_size == (5, 7)  # short side 2268 px < 8x300
+    assert resolution.effective_dpi == pytest.approx(2400)
 
 
 def test_s4_estimates_other_frame_shapes_from_the_short_side() -> None:
@@ -162,7 +207,8 @@ def test_s4_estimates_other_frame_shapes_from_the_short_side() -> None:
     assert six6.rule == "S4"
     assert six6.confidence == "estimated"
     assert six6.mp == pytest.approx(4492 * 4492 / 1_000_000)  # 20.2 MP
-    assert six6.size_class == "M"  # approx M
+    assert six6.print_size == (11, 14)  # 4492 px fills 14 x 300
+    assert six6.detail == derive.DETAIL_LESS_THAN_35MM  # 20.2 MP < P35
     # Same-shape frames fall under S1 instead: 6x9 is 3:2 like 35mm.
     six9 = derive.derive_resolution(
         spec(pixels=(4492, 6774)), "120", ["35mm", "120"], None, None, "6x9"
@@ -170,7 +216,7 @@ def test_s4_estimates_other_frame_shapes_from_the_short_side() -> None:
     assert six9.rule == "S1"
     assert six9.confidence == "exact"
     assert six9.mp == pytest.approx(30.43, rel=0.001)
-    assert six9.size_class == "L"
+    assert six9.detail == derive.DETAIL_BEYOND_35MM
 
 
 def test_s5_long_side_only() -> None:
@@ -178,6 +224,9 @@ def test_s5_long_side_only() -> None:
     assert converted.rule == "S5"
     assert converted.confidence == "converted"
     assert converted.mp == pytest.approx(6774 * 4516 / 1_000_000)
+    assert converted.print_size == (11, 14)  # 4516 px short side
+    assert converted.effective_dpi == pytest.approx(4516 * 25.4 / 24, rel=0.001)
+    assert converted.detail == derive.DETAIL_FULL
     # On an option that also covers 120, the long side describes the
     # 35mm shape; 6x6 is estimated from its short side.
     estimated = derive.derive_resolution(
@@ -194,7 +243,8 @@ def test_s6_tiff_file_size() -> None:
     assert ranged.rule == "S6"
     assert ranged.confidence == "range"
     assert ranged.mp == 8.0 and ranged.mp_high == 16.0
-    assert (ranged.size_class, ranged.size_class_high) == ("M", "L")
+    assert ranged.print_size == (5, 7)
+    assert ranged.print_size_high == (8, 10)
     assert (ranged.depth, ranged.depth_level) == ("TIFF, depth unknown", 1)
     # Depth known: one estimated reading.
     eight_bit = derive.derive_resolution(spec(file_size_mb=48), "35mm", ["35mm"], "tiff", 8)
@@ -205,7 +255,7 @@ def test_s6_tiff_file_size() -> None:
 
 def test_s7_jpeg_and_raw_file_sizes_never_set_size() -> None:
     jpeg = derive.derive_resolution(spec(file_size_mb=20), "35mm", ["35mm"], "jpeg", None)
-    assert jpeg.mp is None and jpeg.size_class is None
+    assert jpeg.mp is None and jpeg.print_size is None and jpeg.online is None
     assert jpeg.rule == "S7"
     raw = derive.derive_resolution(spec(file_size_mb=20), "35mm", ["35mm"], "raw", None)
     assert raw.mp is None and raw.depth == "raw"
@@ -251,9 +301,10 @@ def test_d4_and_d5_raw_and_tiff_without_depth() -> None:
 # --- Lab cases from the Phase 2c plan -----------------------------------------
 
 
-def test_west_lab_three_3024x2005_options_are_class_m() -> None:
+def test_west_lab_same_pixels_all_tiers() -> None:
     # West Lab's standard/medium/large tiers all publish 3024x2005 px
-    # (6.1 MP); the file size never decides the class (plan 2c preamble).
+    # (6.1 MP); the file size never decides the measures (plan 2c
+    # preamble; Phase 2e test case).
     def west(file_type: str, file_size_mb: float) -> RollScan:
         return scan(
             file_type=file_type,
@@ -262,16 +313,18 @@ def test_west_lab_three_3024x2005_options_are_class_m() -> None:
 
     for option in (west("jpeg", 1), west("jpeg", 4), west("tiff", 18)):
         resolution = derive.resolution_for(option, "35mm")
-        assert resolution.size_class == "M"
+        assert resolution.print_size == (5, 7)  # short side 2005 px < 8x300
+        assert resolution.online is True
+        assert resolution.detail == derive.DETAIL_PARTIAL  # ~2,124 DPI
         assert resolution.confidence == "exact"
     # The TIFF tier's depth comes from D3 (18 MB / 6.06 MP = 2.97 bytes/px).
     assert derive.resolution_for(west("tiff", 18), "35mm").depth == "8-bit TIFF"
-    # The XL tier: 6048x4011 px is 24.3 MP -> class L on our scale, and
-    # 145 MB / 24.3 MP = 5.98 bytes/px -> 16-bit.
+    # The bigger tier: 6048x4011 px is 24.3 MP and 145 MB / 24.3 MP =
+    # 5.98 bytes/px -> 16-bit.
     xl = derive.resolution_for(
         scan(resolution={"pixels": [6048, 4011], "file_size_mb": 145}, file_type="tiff"), "35mm"
     )
-    assert xl.size_class == "L"
+    assert xl.print_size == (11, 14)
     assert xl.depth == "16-bit TIFF"
 
 
@@ -285,7 +338,9 @@ def test_pink_folder_tiff_depth_from_file_size() -> None:
         "35mm",
     )
     assert eight.depth == "8-bit TIFF"
-    assert eight.size_class == "XL"  # 30.4 MP
+    assert eight.print_size == (11, 14)  # 30.4 MP, short side 4492 px
+    assert eight.effective_dpi == pytest.approx(4492 * 25.4 / 24, rel=0.001)
+    assert eight.detail == derive.DETAIL_FULL
     sixteen = derive.resolution_for(
         scan(
             file_type="tiff",
@@ -298,7 +353,8 @@ def test_pink_folder_tiff_depth_from_file_size() -> None:
 
 def test_nice_film_club_120_6x6_estimated_from_the_short_side() -> None:
     # The 4K scan publishes 4492x6774 px (a 35mm-shaped size); for 6x6
-    # the short side gives 4492x4492 = 20.2 MP, approx M (plan 2c step 1).
+    # the short side gives 4492x4492 = 20.2 MP, estimated (Phase 2e test
+    # case; plan 2c step 1).
     option = scan(
         formats=["35mm", "120"],
         file_type="tiff",
@@ -307,8 +363,51 @@ def test_nice_film_club_120_6x6_estimated_from_the_short_side() -> None:
     resolution = derive.resolution_for(option, "120", "6x6")
     assert resolution.rule == "S4"
     assert resolution.confidence == "estimated"
-    assert resolution.size_class == "M"
     assert resolution.mp == pytest.approx(20.18, rel=0.001)
+    assert resolution.print_size == (11, 14)
+    # Estimated from a 35mm size, so the detail measure carries ≈:
+    # 20.2 MP is below P35 (21.4 MP) -> less detail than a 35mm scan.
+    assert resolution.detail == derive.DETAIL_LESS_THAN_35MM
+
+
+# --- Phase 2e test cases, against the real lab files (plan 9, Phase 2e) -------
+
+
+def data_labs() -> list[tuple[str, Lab]]:
+    validation = Report()
+    city = _load_city(ROOT / "data", validation)
+    assert city is not None
+    equipment = _load_equipment(ROOT / "data", validation)
+    return _load_labs(ROOT / "data" / "labs", city, equipment, validation)
+
+
+def lab_named(name: str) -> Lab:
+    return next(lab for _, lab in data_labs() if lab.name == name)
+
+
+def test_full_spectrum_6x9_24mp() -> None:
+    # Full Spectrum's 4000x6000 px scan on 6x9: prints to 11x14, about
+    # 1,800 DPI, "Beyond 35mm" (Phase 2e test case).
+    lab = lab_named("Full Spectrum Photo Lab")
+    high = next(s for s in lab.roll_scans if s.label.startswith("Dev & Scan, high"))
+    resolution = derive.resolution_for(high, "120", "6x9")
+    assert resolution.mp == pytest.approx(24.0)
+    assert resolution.print_size == (11, 14)
+    assert resolution.effective_dpi == pytest.approx(4000 * 25.4 / 56, rel=0.001)
+    assert resolution.detail == derive.DETAIL_BEYOND_35MM
+    assert resolution.online is True
+
+
+def test_same_24mp_35mm_vs_6x9() -> None:
+    # The same 24 MP scan from 35mm is "Full detail"; from 6x9 it is
+    # only "Beyond 35mm" — detail depends on the frame, size doesn't.
+    lab = lab_named("Full Spectrum Photo Lab")
+    high = next(s for s in lab.roll_scans if s.label.startswith("Dev & Scan, high"))
+    mm = derive.resolution_for(high, "35mm")
+    assert mm.mp == pytest.approx(24.0)
+    assert mm.print_size == (11, 14)  # the same largest print
+    assert mm.effective_dpi == pytest.approx(4000 * 25.4 / 24, rel=0.001)
+    assert mm.detail == derive.DETAIL_FULL
 
 
 # --- Prices ------------------------------------------------------------------
@@ -429,7 +528,10 @@ def test_calculator_report_full_form() -> None:
     report = derive.calculator_report(ResolutionSpec(pixels=(4000, 4000)), None, None, "120")
     assert report["megapixels"] == 16.0
     assert report["confidence"] == "exact"
-    assert report["size_class"] == "M"
+    assert report["online"] is True
+    assert report["largest_print"] == (8, 10)
+    assert report["effective_dpi"] == pytest.approx(1814.3, rel=0.001)
+    assert report["detail"] == derive.DETAIL_LESS_THAN_35MM
     print_300 = cast(dict[str, object], report["print_300dpi"])
     assert print_300["standard"] == (8, 10)
 
@@ -438,7 +540,7 @@ def test_calculator_report_estimated_from_tiff_file_size() -> None:
     report = derive.calculator_report(ResolutionSpec(file_size_mb=18), 8, "tiff", "35mm")
     assert report["megapixels"] == 6.0  # 3 bytes per pixel
     assert report["confidence"] == "estimated"
-    assert report["size_class"] == "M"
+    assert report["largest_print"] == (5, 7)
     assert report["depth"] == "8-bit TIFF"
 
 
@@ -447,7 +549,7 @@ def test_calculator_report_tiff_range_without_depth() -> None:
     assert report["megapixels"] == 8.0
     assert report["megapixels_high"] == 16.0
     assert report["confidence"] == "range"
-    assert (report["size_class"], report["size_class_high"]) == ("M", "L")
+    assert (report["largest_print"], report["largest_print_high"]) == ((5, 7), (8, 10))
 
 
 def test_calculator_report_without_size_info() -> None:
@@ -455,7 +557,9 @@ def test_calculator_report_without_size_info() -> None:
         ResolutionSpec(not_published="tier name only: High"), None, None, "35mm"
     )
     assert report["megapixels"] is None
-    assert report["size_class"] is None
+    assert report["largest_print"] is None
+    assert report["detail"] is None
+    assert report["online"] is None
 
 
 # --- Standard quotes (plan 6.5.1) ---------------------------------------------
@@ -499,9 +603,9 @@ def crc_lab() -> Lab:
 
 def test_standard_quotes_crc_worked_example() -> None:
     quotes = derive.standard_quotes(crc_lab(), "35mm", "c41")
-    # 4.5 MB JPEG sets no size (S7), so the quote sits at "unknown"
-    # until the data sweep records the lab's pixel dimensions.
-    quote = quotes["unknown"]
+    # 4.5 MB JPEG sets no size (S7), so only *cheapest scan, any size*
+    # can quote it; uses that need a size have none.
+    quote = quotes["cheapest"]
     assert quote is not None
     assert quote.total == 18.5
     assert quote.path == "separate"
@@ -511,6 +615,8 @@ def test_standard_quotes_crc_worked_example() -> None:
     assert quote.other_total == 18.9  # the bundle, kept for the "cheaper" note
     assert quote.option is not None and quote.option.label == "Scan only, low-res (4.5 MB)"
     assert quote.turnaround is None
+    assert quotes["online"] is None
+    assert quotes["biggest"] is None
 
 
 def test_bundle_quote_marks_implied_scan_part() -> None:
@@ -555,12 +661,12 @@ def test_match_job_cheapest_uses_totals_not_scan_prices() -> None:
             ],
         }
     )
-    match = derive.match_job(lab, "35mm", "c41")
+    match = derive.match_job(lab, "35mm", "c41", use="cheapest")
     assert match.total == 12  # bundle beats dev 8.50 + scan 10
     assert match.quote is not None and match.quote.path == "bundle"
 
 
-def test_match_job_best_prefers_size_class_over_price() -> None:
+def test_match_job_biggest_prefers_print_size_over_price() -> None:
     lab = Lab.model_validate(
         {
             "name": "L",
@@ -573,7 +679,7 @@ def test_match_job_best_prefers_size_class_over_price() -> None:
                     "includes_dev": True,
                     "file_type": "tiff",
                     "bit_depth": 8,
-                    "resolution": {"file_size_mb": 9},  # 3 MP -> S
+                    "resolution": {"file_size_mb": 9},  # 3 MP, prints to 4x6
                     "price": [reading(10, date(2026, 12, 8))],
                 },
                 {
@@ -583,21 +689,21 @@ def test_match_job_best_prefers_size_class_over_price() -> None:
                     "includes_dev": True,
                     "file_type": "tiff",
                     "bit_depth": 8,
-                    "resolution": {"file_size_mb": 48},  # 16 MP -> M
+                    "resolution": {"file_size_mb": 48},  # 16 MP, prints to 8x10
                     "price": [reading(20, date(2026, 12, 8))],
                 },
             ],
         }
     )
-    cheapest = derive.match_job(lab, "35mm", "c41", scan="cheapest")
-    best = derive.match_job(lab, "35mm", "c41", scan="best")
+    cheapest = derive.match_job(lab, "35mm", "c41", use="cheapest")
+    biggest = derive.match_job(lab, "35mm", "c41", use="biggest")
     assert cheapest.total == 10
-    assert best.quote is not None and best.quote.option is not None
-    assert best.quote.option.label == "Pricier large"
-    assert best.total == 20
+    assert biggest.quote is not None and biggest.quote.option is not None
+    assert biggest.quote.option.label == "Pricier large"
+    assert biggest.total == 20
 
 
-def test_match_job_best_larger_pixels_breaks_class_ties() -> None:
+def test_match_job_biggest_larger_mp_breaks_print_ties() -> None:
     lab = Lab.model_validate(
         {
             "name": "L",
@@ -610,7 +716,7 @@ def test_match_job_best_larger_pixels_breaks_class_ties() -> None:
                     "includes_dev": True,
                     "file_type": "tiff",
                     "bit_depth": 8,
-                    "resolution": {"file_size_mb": 25},  # 8.33 MP -> M
+                    "resolution": {"file_size_mb": 25},  # 8.33 MP
                     "price": [reading(20, date(2026, 12, 8))],
                 },
                 {
@@ -620,49 +726,51 @@ def test_match_job_best_larger_pixels_breaks_class_ties() -> None:
                     "includes_dev": True,
                     "file_type": "tiff",
                     "bit_depth": 8,
-                    "resolution": {"file_size_mb": 30},  # 10 MP -> M
+                    "resolution": {"file_size_mb": 30},  # 10 MP
                     "price": [reading(22, date(2026, 12, 8))],
                 },
             ],
         }
     )
-    best = derive.match_job(lab, "120", "c41", scan="best")
-    assert best.quote is not None and best.quote.option is not None
-    assert best.quote.option.label == "Medium B"
-    assert best.total == 22
+    biggest = derive.match_job(lab, "120", "c41", use="biggest")
+    assert biggest.quote is not None and biggest.quote.option is not None
+    assert biggest.quote.option.label == "Medium B"  # same print, more MP
+    assert biggest.total == 22
 
 
-def test_match_job_at_least_class_takes_lowest_total() -> None:
+def test_match_job_prints_use_takes_lowest_total() -> None:
     lab = Lab.model_validate(
         {
             "name": "L",
             "locations": [{"address": "1 Test St", "area": "north"}],
             "roll_scans": [
                 {
-                    "label": "M",
+                    "label": "To 5x7",
                     "formats": ["35mm"],
                     "processes": ["c41"],
                     "includes_dev": True,
                     "file_type": "tiff",
                     "bit_depth": 8,
-                    "resolution": {"file_size_mb": 33},  # 11 MP -> M
+                    "resolution": {"file_size_mb": 33},  # 11 MP, prints to 8x10
                     "price": [reading(20, date(2026, 12, 8))],
                 },
                 {
-                    "label": "L",
+                    "label": "To 11x14",
                     "formats": ["35mm"],
                     "processes": ["c41"],
                     "includes_dev": True,
                     "file_type": "tiff",
                     "bit_depth": 8,
-                    "resolution": {"file_size_mb": 96},  # 32 MP -> L
+                    "resolution": {"file_size_mb": 96},  # 32 MP, prints to 11x14
                     "price": [reading(18, date(2026, 12, 8))],
                 },
             ],
         }
     )
-    match = derive.match_job(lab, "35mm", "c41", scan=">=M")
-    assert match.total == 18  # the L option is cheaper than the M one
+    match = derive.match_job(lab, "35mm", "c41", use="prints-8x10")
+    assert match.total == 18  # the 11x14 option also fills 8x10 and is cheaper
+    assert derive.match_job(lab, "35mm", "c41", use="prints-11x14").total == 18
+    assert derive.match_job(lab, "35mm", "c41", use="prints-16x20").can_do is False
 
 
 def test_match_job_develop_only_needs_a_dev_price() -> None:
@@ -683,10 +791,10 @@ def test_match_job_develop_only_needs_a_dev_price() -> None:
             ],
         }
     )
-    match = derive.match_job(lab, "35mm", "c41", scan="none")
+    match = derive.match_job(lab, "35mm", "c41", use="none")
     assert not match.can_do
     # A separate scan without a developing price cannot be quoted either.
-    assert not derive.match_job(lab, "35mm", "c41").can_do
+    assert not derive.match_job(lab, "35mm", "c41", use="cheapest").can_do
 
 
 def test_match_job_unknown_includes_dev_without_dev_price() -> None:
@@ -707,13 +815,13 @@ def test_match_job_unknown_includes_dev_without_dev_price() -> None:
             ],
         }
     )
-    match = derive.match_job(lab, "35mm", "c41")
+    match = derive.match_job(lab, "35mm", "c41", use="cheapest")
     assert match.can_do
     assert match.total is None
     assert match.dev_unknown
 
 
-def test_standard_quotes_unknown_size_level() -> None:
+def test_standard_quotes_unknown_size_use() -> None:
     lab = Lab.model_validate(
         {
             "name": "L",
@@ -730,13 +838,13 @@ def test_standard_quotes_unknown_size_level() -> None:
         }
     )
     quotes = derive.standard_quotes(lab, "35mm", "c41")
-    assert quotes["S"] is None
-    unknown = quotes["unknown"]
+    assert quotes["online"] is None
+    unknown = quotes["cheapest"]
     assert unknown is not None and unknown.total == 15
-    # best falls back to unknown-size options when no sized one exists
-    best = derive.match_job(lab, "35mm", "c41", scan="best")
-    assert best.quote is not None and best.quote.option is not None
-    assert best.quote.option.label == "Mystery scan"
+    # Options with no size qualify for no use except *cheapest, any
+    # size* (plan 6.5.1): biggest cannot pick them.
+    assert quotes["biggest"] is None
+    assert not derive.match_job(lab, "35mm", "c41", use="biggest").can_do
 
 
 def test_match_job_from_price_propagates() -> None:
@@ -771,7 +879,7 @@ def test_match_job_from_price_propagates() -> None:
             ],
         }
     )
-    match = derive.match_job(lab, "35mm", "c41")
+    match = derive.match_job(lab, "35mm", "c41", use="cheapest")
     assert match.total == 18
     assert match.kind == "from"
 

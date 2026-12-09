@@ -26,7 +26,7 @@ const { guide, city } = siteData;
       at another.
     </p>
     <nav class="page-links" aria-label="Guide pages">
-      <a href="/guides/scans/size-classes">Size classes and prints</a>
+      <a href="/guides/scans/size-classes">What scan do you need?</a>
       <a href="/guides/scans/how-labs-list-sizes">How labs list sizes</a>
       <a href="/guides/scans/bit-depth">Bit depth</a>
       <a href="/guides/scans/file-size">Why file size misleads</a>
@@ -40,36 +40,26 @@ const { guide, city } = siteData;
     </p>
     <Calculator client:visible />
 
-    <h2>Size classes</h2>
+    <h2>The three measures</h2>
     <p>
-      The site groups scan resolutions into classes so a "Large" scan at one
-      lab can be compared with one at another:
+      Every scan on this site is measured three ways, kept separate and never
+      merged into one score:
     </p>
-    <div class="frame">
-      <div class="frame-inner table-box">
-        <table class="data">
-          <thead>
-            <tr>
-              <th scope="col">Class</th>
-              <th scope="col">35mm (megapixels)</th>
-              <th scope="col">120 (megapixels)</th>
-              <th scope="col">Typical example</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td class="mono">S</td><td class="num">&lt; 4</td><td class="num">&lt; 8</td><td>Frontier/Noritsu basic scan</td></tr>
-            <tr><td class="mono">M</td><td class="num">4–12</td><td class="num">8–25</td><td>Frontier/Noritsu "large" scan</td></tr>
-            <tr><td class="mono">L</td><td class="num">12–30</td><td class="num">25–60</td><td>Noritsu HS-1800 full resolution</td></tr>
-            <tr><td class="mono">XL</td><td class="num">≥ 30</td><td class="num">≥ 60</td><td>Imacon or drum scan</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <ul>
+      <li><strong>Online level</strong> — the short side reaches the {guide.levels.online_width_px} px
+        width Instagram displays. Any scan at this level is enough for social
+        media and screens.</li>
+      <li><strong>Largest print</strong> — the biggest standard print the scan
+        fills at 300 DPI, from 4×6 to 24×36.</li>
+      <li><strong>Detail captured</strong> — whether the scan holds what your
+        negative holds ({guide.levels.reference_dpi.toLocaleString()} DPI reference), less than a 35mm scan
+        would, or somewhere between.</li>
+    </ul>
     <p class="meta">
       Confidence is always shown: exact (pixels published), converted (short
       side or DPI), ≈ estimated from another frame size, or a range (TIFF file
-      size with unknown depth). See <a href="/guides/scans/size-classes">size
-      classes and prints</a>.
+      size with unknown depth). See <a href="/guides/scans/size-classes">what
+      scan do you need?</a>.
     </p>
   </article>
 </Base>

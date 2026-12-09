@@ -12,20 +12,29 @@ import type {
   RollFormat,
   RollScan,
   ScanVariant,
-  SizeClass,
 } from "./types";
 
 type FrameSizeValue = ScanVariant["frame_sizes"][number];
 
-// Upper bounds of S, M, L per format (plan 6.5).
-const CLASS_BOUNDS: Record<RollFormat, [number, number, number]> = {
-  "35mm": [4, 12, 30],
-  "120": [8, 25, 60],
-};
+// Scan levels (plan 6.5.3): three measures, all from the frame's pixel
+// dimensions, kept separate and never merged (they replace the retired
+// S/M/L/XL classes).
 
-export const CLASS_RANK: Record<SizeClass, number> = { S: 0, M: 1, L: 2, XL: 3 };
+// 1. Online level: the short side must reach the width Instagram
+// displays. Source: Instagram Help Center, "Image resolution of photos
+// you share on Instagram" — "If you share a photo at a higher
+// resolution, we size it down to a width of 1080 pixels."
+// https://help.instagram.com/1631821640426723
+export const ONLINE_WIDTH_PX = 1080;
 
-export const SIZE_CLASSES: SizeClass[] = ["S", "M", "L", "XL"];
+// 3. Detail captured. Full-detail reference DPI (R): the scanning
+// resolution that captures most of what a negative holds. Source:
+// R.N. Clark, "Scanner Detail" (https://clarkvision.com/articles/scandetail/):
+// drum scans of fine-grained film show "only a slight increase in detail
+// from 4000 to 6000 DPI", and a 4000 dpi scan "come[s] close but does not
+// get all the detail on the film". So 4000 DPI captures most of what a
+// negative holds.
+export const DETAIL_REFERENCE_DPI = 4000;
 
 export function currentPrice(readings: PriceReading[]): PriceReading {
   return readings[0];
@@ -82,13 +91,36 @@ export const DEPTH_LEVELS = ["8-bit JPEG", "8-bit TIFF", "16-bit TIFF / raw"] as
 export const CONFIDENCES = ["exact", "converted", "estimated", "range", "unknown"] as const;
 export type Confidence = (typeof CONFIDENCES)[number];
 
-export function sizeClass(mp: number, format: string): SizeClass | null {
-  const bounds = CLASS_BOUNDS[format as RollFormat];
-  if (!bounds) return null;
-  if (mp < bounds[0]) return "S";
-  if (mp < bounds[1]) return "M";
-  if (mp < bounds[2]) return "L";
-  return "XL";
+// Detail levels (plan 6.5.3). "Beyond 35mm" applies to 120 only,
+// "Partial detail" to 35mm only; rank orders them for "biggest scan".
+export const DETAIL_FULL = "Full detail";
+export const DETAIL_BEYOND_35MM = "Beyond 35mm";
+export const DETAIL_LESS_THAN_35MM = "Less detail than a 35mm scan";
+export const DETAIL_PARTIAL = "Partial detail";
+
+export const DETAIL_RANK: Record<string, number> = {
+  [DETAIL_FULL]: 2,
+  [DETAIL_BEYOND_35MM]: 1,
+  [DETAIL_LESS_THAN_35MM]: 0,
+  [DETAIL_PARTIAL]: 0,
+};
+
+// 35mm full-detail pixels (P35, plan 6.5.3): a 35mm frame at R, the
+// minimum megapixels for "Beyond 35mm" on 120.
+export const P35_MP =
+  ((FRAME_MM["35mm"][0] * DETAIL_REFERENCE_DPI) / 25.4) *
+  ((FRAME_MM["35mm"][1] * DETAIL_REFERENCE_DPI) / 25.4) /
+  1_000_000;
+
+/** Frame area at the reference DPI: the megapixels a frame needs for
+ * "Full detail" (plan 6.5.3). Null without frame geometry. */
+export function fullDetailMp(format: string, frameSize: string | null = null): number | null {
+  const key = frameKey(format, frameSize);
+  if (key == null) return null;
+  const [shortMm, longMm] = FRAME_MM[key];
+  return (
+    ((shortMm * DETAIL_REFERENCE_DPI) / 25.4) * ((longMm * DETAIL_REFERENCE_DPI) / 25.4) / 1e6
+  );
 }
 
 export interface ScanResolution {
@@ -100,8 +132,11 @@ export interface ScanResolution {
   depth_level: number | null; // index into DEPTH_LEVELS; null = unknown
   depth_warning: string | null; // D3 bytes-per-pixel outside both bands
   pixels: [number, number] | null;
-  size_class: SizeClass | null; // class of the lower reading
-  size_class_high: SizeClass | null; // class of the upper reading, ranges only
+  online: boolean | null; // short side >= ONLINE_WIDTH_PX; null = no size
+  print_size: [number, number] | null; // largest standard print at 300 DPI
+  print_size_high: [number, number] | null; // upper reading, ranges only
+  effective_dpi: number | null; // lower per-axis DPI from the negative
+  detail: string | null; // a DETAIL_* level; null without a size
 }
 
 type SizeParts = [number | null, number | null, Confidence, string | null, [number, number] | null];
@@ -213,6 +248,44 @@ function depthOf(
   return [null, null, null]; // no file_type: depth unknown
 }
 
+/** (short, long) px of the frame, from the published dimensions when
+ * they are known, else the lower megapixels laid out on the frame's
+ * aspect (plan 6.5.3). The mp-derived dimensions are unrounded; pass
+ * exact=false for a converted reading so its rounded pixel dims don't
+ * shift the effective DPI. Null without a size or geometry. */
+function framePx(
+  mpLow: number | null,
+  pixels: [number, number] | null,
+  key: string | null,
+  exact = true,
+): [number, number] | null {
+  if (mpLow == null || key == null) return null;
+  if (pixels != null && exact) {
+    return [Math.min(pixels[0], pixels[1]), Math.max(pixels[0], pixels[1])];
+  }
+  const aspect = frameAspect(key);
+  const short = Math.sqrt((mpLow * 1e6) / aspect);
+  return [short, short * aspect];
+}
+
+/** Lower per-axis DPI (plan 6.5.3): each axis's pixels over the frame's
+ * mm on that axis. */
+function effectiveDpiOf(dims: [number, number], key: string): number {
+  const [shortMm, longMm] = FRAME_MM[key];
+  return Math.min(dims[0] / (shortMm / 25.4), dims[1] / (longMm / 25.4));
+}
+
+/** Detail captured from the negative (plan 6.5.3). The 120 levels
+ * compare against a full 35mm scan (P35); 35mm below R is "Partial
+ * detail". Needs both a size and frame geometry. */
+function detailLevel(mpLow: number | null, dpi: number | null, format: string): string | null {
+  if (mpLow == null || dpi == null) return null;
+  // 1e-9 absorbs float error (a 4000 DPI scan converts to 3999.9999...).
+  if (dpi >= DETAIL_REFERENCE_DPI - 1e-9) return DETAIL_FULL;
+  if (format === "120") return mpLow >= P35_MP ? DETAIL_BEYOND_35MM : DETAIL_LESS_THAN_35MM;
+  return DETAIL_PARTIAL;
+}
+
 export function deriveResolution(
   spec: ResolutionSpec | null,
   format: string,
@@ -223,9 +296,10 @@ export function deriveResolution(
 ): ScanResolution {
   const depthBits = bitsPerChannel(bitDepth);
   const includes35mm = scopeFormats.includes("35mm");
+  const key = frameKey(format, frameSize);
   const [mpLow, mpHigh, confidence, rule, pixels] = sizeFromSpec(
     spec ?? { not_published: "n/a" },
-    frameKey(format, frameSize),
+    key,
     includes35mm,
     fileType,
     depthBits,
@@ -239,6 +313,17 @@ export function deriveResolution(
     mpExact,
     spec?.file_size_mb ?? null,
   );
+  const dims = framePx(mpLow, pixels, key, effConfidence === "exact");
+  const online = dims ? dims[0] >= ONLINE_WIDTH_PX : null;
+  const printSize = dims ? largestStandardPrint([Math.round(dims[0]), Math.round(dims[1])], 300) : null;
+  let printSizeHigh: [number, number] | null = null;
+  if (mpHigh != null && key != null) {
+    const highDims = framePx(mpHigh, null, key);
+    if (highDims) {
+      printSizeHigh = largestStandardPrint([Math.round(highDims[0]), Math.round(highDims[1])], 300);
+    }
+  }
+  const dpi = dims && key != null ? effectiveDpiOf(dims, key) : null;
   return {
     mp: mpLow,
     mp_high: mpHigh,
@@ -248,8 +333,11 @@ export function deriveResolution(
     depth_level: depthLevel,
     depth_warning: depthWarning,
     pixels,
-    size_class: mpLow != null ? sizeClass(mpLow, format) : null,
-    size_class_high: mpHigh != null ? sizeClass(mpHigh, format) : null,
+    online,
+    print_size: printSize,
+    print_size_high: printSizeHigh,
+    effective_dpi: dpi,
+    detail: detailLevel(mpLow, dpi, format),
   };
 }
 
@@ -365,16 +453,27 @@ export function pricePerMp(price: number, resolution: ScanResolution | null): nu
   return price / resolution.mp;
 }
 
-/** Size marker per confidence (plan 2.2): "M · 6.1 MP", "≈M", "M–L",
- * or null when the size is unknown. */
+/** The measures as the site shows them (plan 2.2): "Prints to 11×14 ·
+ * 13.9 MP", "≈ Prints to 11×14", a range "Prints to 8×10–11×14",
+ * "Online only", "Below online size", or null when the size is
+ * unknown. */
 export function resolutionLabel(res: ScanResolution): string | null {
-  if (res.size_class == null) return null;
-  if (res.confidence === "range") {
-    return res.size_class_high ? `${res.size_class}–${res.size_class_high}` : res.size_class;
+  if (res.print_size == null && res.online == null) return null;
+  let print: string;
+  if (res.print_size != null) {
+    const low = `Prints to ${printLabel(res.print_size)}`;
+    print =
+      res.confidence === "estimated"
+        ? `≈ ${low}`
+        : res.print_size_high != null
+          ? `${low}–${printLabel(res.print_size_high)}`
+          : low;
+  } else {
+    print = res.online ? "Online only" : "Below online size";
   }
-  if (res.confidence === "estimated") return `≈${res.size_class}`;
+  if (res.confidence === "estimated" || res.confidence === "range") return print;
   const mp = res.mp != null ? res.mp.toFixed(1).replace(/\.0$/, "") : null;
-  return mp ? `${res.size_class} · ${mp} MP` : res.size_class;
+  return mp ? `${print} · ${mp} MP` : print;
 }
 
 /** The resolution spec for a job: a matching variant's spec replaces the
@@ -388,9 +487,9 @@ export function resolutionSpecFor(
   return specFor(scan, format, frameSize)[0];
 }
 
-/** The size class marker as the site shows it (plan 2.2): the marker
- * text, the ⓘ conversion ("Lab lists: … → M"), and the matching guide
- * page. Every size class marker on the site links to the guide. */
+/** The measures marker as the site shows it (plan 2.2): the marker
+ * text, the ⓘ conversion ("Lab lists: … → MP"), and the matching guide
+ * page. Every measure marker on the site links to the guide. */
 export function classMarker(
   scan: RollScan,
   format: string,
@@ -402,7 +501,7 @@ export function classMarker(
   const title =
     conversion ??
     res.depth_warning ??
-    (res.size_class == null ? "Size not published: the lab gives no measurable size" : null);
+    (res.online == null ? "Size not published: the lab gives no measurable size" : null);
   return { text: resolutionLabel(res), title, href: guideHref(res.rule) };
 }
 
@@ -418,19 +517,16 @@ export function publishedText(spec: ResolutionSpec | null | undefined): string |
   return spec.not_published ?? null;
 }
 
-/** The ⓘ conversion shown with every size class marker (plan 2.2):
- * "Lab lists: 2400 DPI → 7.7 MP → M". */
-export function conversionText(spec: ResolutionSpec | null | undefined, res: ScanResolution): string | null {
+/** The ⓘ conversion shown with every measure marker (plan 2.2):
+ * "Lab lists: 2400 DPI → 7.7 MP". */
+export function conversionText(
+  spec: ResolutionSpec | null | undefined,
+  res: ScanResolution,
+): string | null {
   const listed = publishedText(spec);
-  if (!listed || res.size_class == null) return null;
+  if (!listed || res.online == null) return null;
   const mp = res.mp != null ? res.mp.toFixed(1).replace(/\.0$/, "") : null;
-  const cls =
-    res.confidence === "estimated"
-      ? `≈${res.size_class}`
-      : res.size_class_high
-        ? `${res.size_class}–${res.size_class_high}`
-        : res.size_class;
-  return `Lab lists: ${listed} → ${mp ?? "?"} MP → ${cls}`;
+  return `Lab lists: ${listed} → ${mp ?? "?"} MP`;
 }
 
 /** The scan guide page matching the rule used (plan 2.2: every size
@@ -453,6 +549,17 @@ export const PRINT_SIZES_IN: [number, number][] = [
   [20, 24],
   [24, 36],
 ];
+
+/** Print size label ("4×6"). */
+export function printLabel(size: [number, number]): string {
+  return `${size[0]}×${size[1]}`;
+}
+
+/** Ordering of the standard print sizes, for "prints up to" filtering
+ * and the "biggest scan" ordering (plan 2.1, 6.5). */
+export const PRINT_ORDER: Map<string, number> = new Map(
+  PRINT_SIZES_IN.map((size, i) => [printLabel(size), i]),
+);
 
 export function printAtDpi(pixels: [number, number], dpi: number): [number, number] {
   return [pixels[0] / dpi, pixels[1] / dpi];
@@ -492,8 +599,14 @@ export function calculatorReport(
     megapixels_high: resolution.mp_high,
     confidence: resolution.confidence,
     rule: resolution.rule,
-    size_class: resolution.size_class,
-    size_class_high: resolution.size_class_high,
+    online: resolution.online,
+    largest_print: resolution.print_size,
+    largest_print_high: resolution.print_size_high,
+    effective_dpi:
+      resolution.effective_dpi != null
+        ? Math.round(resolution.effective_dpi * 10) / 10
+        : null,
+    detail: resolution.detail,
     depth: resolution.depth,
     depth_level: resolution.depth_level,
     depth_warning: resolution.depth_warning,
@@ -678,15 +791,80 @@ export function scanCandidates(
   return candidates;
 }
 
-export const QUOTE_LEVELS = ["S", "M", "L", "XL", "unknown"] as const;
+// Scan uses (plan 2.1, 6.5.1): what the scan is for. "prints-<w>x<h>"
+// (one per PRINT_SIZES_IN) selects scans that fill that print at 300 DPI.
+export const SCAN_USES = ["online", "cheapest", "full-detail", "biggest"] as const;
+export const PRINT_USES = PRINT_SIZES_IN.map(([w, h]) => `prints-${w}x${h}`) as string[];
+export const ALL_SCAN_USES = [...SCAN_USES, ...PRINT_USES];
 
 /** Concrete 120 frame sizes; "all" in a variant expands to these (plan 6.2). */
 export const CONCRETE_FRAME_SIZES = ["645", "6x6", "6x7", "6x8", "6x9", "6x12", "6x17"] as const;
 
-/** The quote for every scan level of a job (plan 6.5.1). The quote for a
- * level is the cheapest purchase path among the options at that level;
- * when both a bundle and a separate path exist, the cheaper one wins and
- * `otherTotal` keeps the other's total (plan 2.2). */
+/** Whether a scan quote qualifies for a use (plan 6.5.1): by its 6.5.3
+ * measures, lower reading. Every scan qualifies for *cheapest, any
+ * size*; options with no size qualify for no other use. */
+function qualifies(quote: Quote, use: string): boolean {
+  const res = quote.resolution;
+  if (use === "cheapest") return true;
+  if (res == null || res.mp == null) return false;
+  if (use === "online") return res.online === true;
+  if (use === "full-detail") return res.detail === DETAIL_FULL;
+  if (use === "biggest") return true; // every sized option is in the running
+  if (use.startsWith("prints-")) {
+    const [w, h] = use.slice("prints-".length).split("x").map(Number);
+    return (
+      res.print_size != null &&
+      PRINT_ORDER.get(printLabel(res.print_size))! >= PRINT_ORDER.get(`${w}×${h}`)!
+    );
+  }
+  throw new Error(`unknown scan use ${use}`);
+}
+
+/** The "biggest scan" ordering (plan 6.5): largest print (lower
+ * reading), then the higher detail level, then the larger megapixels,
+ * then the higher depth level; lowest total breaks ties. */
+function biggestKey(q: Quote): (number | string)[] {
+  const res = q.resolution;
+  if (res == null || res.print_size == null) {
+    // Unsized options rank below every sized one.
+    return [-1e9, -1e9, 0, -1, q.total ?? 0, q.option?.label ?? ""];
+  }
+  return [
+    -PRINT_ORDER.get(printLabel(res.print_size))!,
+    -(res.detail ? DETAIL_RANK[res.detail] : -1),
+    -(res.mp ?? 0),
+    -(res.depth_level ?? -1),
+    q.total ?? Number.POSITIVE_INFINITY,
+    q.option?.label ?? "",
+  ];
+}
+
+/** The quote a use returns: the cheapest qualifying purchase path,
+ * except *biggest*, which takes the 6.5 ordering. When both a bundle
+ * and a separate path exist, the cheaper one wins and `otherTotal`
+ * keeps the other's total (plan 2.2). */
+function bestQuote(pool: Quote[], biggest = false): Quote | null {
+  const priced = pool.filter((q) => q.total != null);
+  if (!priced.length) return pool[0] ?? null; // unknown dev, no total
+  const best = biggest
+    ? priced.reduce((a, b) => (cmpArrays(biggestKey(b), biggestKey(a)) < 0 ? b : a))
+    : priced.reduce((a, b) => (cmpQuote(b, a) < 0 ? b : a));
+  const others = priced.filter((q) => q.path !== best.path);
+  return {
+    ...best,
+    otherTotal: others.length ? Math.min(...others.map((q) => q.total!)) : null,
+  };
+}
+
+function cmpArrays(a: (number | string)[], b: (number | string)[]): number {
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return a[i]! < b[i]! ? -1 : 1;
+  }
+  return 0;
+}
+
+/** The quote for every scan use of a job (plan 6.5.1). Keys: "dev_only"
+ * plus the uses of ALL_SCAN_USES. */
 export function standardQuotes(
   lab: Lab,
   format: string,
@@ -694,7 +872,7 @@ export function standardQuotes(
   frameSize: string | null = null,
 ): Record<string, Quote | null> {
   const quotes: Record<string, Quote | null> = { dev_only: null };
-  for (const level of QUOTE_LEVELS) quotes[level] = null;
+  for (const use of ALL_SCAN_USES) quotes[use] = null;
   const dev = devPriceFor(lab, format, process);
   const devReading = dev?.price.length ? currentPrice(dev.price) : null;
   if (devReading) {
@@ -713,24 +891,9 @@ export function standardQuotes(
       turnaround: dev?.turnaround ?? null,
     };
   }
-  const byLevel: Record<string, Quote[]> = {};
-  for (const level of QUOTE_LEVELS) byLevel[level] = [];
-  for (const quote of scanCandidates(lab, format, process, frameSize)) {
-    const level = quote.resolution?.size_class ?? "unknown";
-    byLevel[level].push(quote);
-  }
-  for (const level of QUOTE_LEVELS) {
-    const priced = byLevel[level].filter((q) => q.total != null);
-    if (!priced.length) {
-      quotes[level] = byLevel[level][0] ?? null; // unknown dev, no total
-      continue;
-    }
-    const best = priced.reduce((a, b) => (cmpQuote(b, a) < 0 ? b : a));
-    const others = priced.filter((q) => q.path !== best.path);
-    quotes[level] = {
-      ...best,
-      otherTotal: others.length ? Math.min(...others.map((q) => q.total!)) : null,
-    };
+  const candidates = scanCandidates(lab, format, process, frameSize);
+  for (const use of ALL_SCAN_USES) {
+    quotes[use] = bestQuote(candidates.filter((q) => qualifies(q, use)), use === "biggest");
   }
   return quotes;
 }
@@ -742,7 +905,13 @@ function cmpQuote(a: Quote, b: Quote): number {
 
 // --- Job matching (plan 2.1) -------------------------------------------------
 
-export type ScanChoice = "none" | "cheapest" | "best" | `>=${SizeClass}`;
+export type ScanChoice =
+  | "none"
+  | "online"
+  | "cheapest"
+  | "full-detail"
+  | "biggest"
+  | `prints-${string}`;
 
 export interface Job {
   format: RollFormat;
@@ -809,36 +978,10 @@ export function matchJob(lab: Lab, job: Job): JobMatch {
     };
   }
 
-  const candidates = scanCandidates(lab, job.format, job.process, job.frameSize);
-  let pool: Quote[];
-  if (job.scan === "cheapest") {
-    pool = candidates;
-  } else if (job.scan.startsWith(">=")) {
-    const minRank = CLASS_RANK[job.scan.slice(2) as SizeClass];
-    pool = candidates.filter(
-      (q) =>
-        q.resolution?.size_class != null && CLASS_RANK[q.resolution.size_class] >= minRank,
-    );
-  } else {
-    // best: the highest size class the lab offers (lower reading), then
-    // the larger megapixels, then the higher depth level; price only
-    // breaks ties (plan 2.1, 6.5). Options with no size information are
-    // never best if a sized option exists.
-    const sized = candidates.filter((q) => q.resolution?.size_class != null);
-    if (sized.length) {
-      const top = Math.max(...sized.map((q) => CLASS_RANK[q.resolution!.size_class!]));
-      const topPool = sized.filter((q) => CLASS_RANK[q.resolution!.size_class!] === top);
-      const largest = Math.max(...topPool.map((q) => q.resolution!.mp ?? 0));
-      const withMp = topPool.filter((q) => (q.resolution!.mp ?? 0) === largest);
-      const deepest = Math.max(...withMp.map((q) => q.resolution!.depth_level ?? -1));
-      pool = withMp.filter((q) => (q.resolution!.depth_level ?? -1) === deepest);
-    } else {
-      pool = candidates;
-    }
-  }
-  if (!pool.length) return noMatch();
-  const priced = pool.filter((q) => q.total != null);
-  if (!priced.length) {
+  // The use's quote; biggest has already taken the 6.5 ordering.
+  const quote = quotes[job.scan];
+  if (!quote) return noMatch();
+  if (quote.total == null) {
     // Only unknown-dev options with no dev price: can do it, no total.
     return {
       lab,
@@ -848,20 +991,19 @@ export function matchJob(lab: Lab, job: Job): JobMatch {
       devUnknown: true,
       dev,
       devKind,
-      scan: toScanMatch(pool[0]),
+      scan: toScanMatch(quote),
       turnaround,
     };
   }
-  const best = priced.reduce((a, b) => (cmpQuote(b, a) < 0 ? b : a));
   return {
     lab,
     canDo: true,
-    total: best.total,
-    kind: best.kind,
-    devUnknown: best.devUnknown,
+    total: quote.total,
+    kind: quote.kind,
+    devUnknown: quote.devUnknown,
     dev,
     devKind,
-    scan: toScanMatch(best),
+    scan: toScanMatch(quote),
     turnaround,
   };
 }

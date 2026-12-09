@@ -36,6 +36,9 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+# The site's typography (print sizes "8×10", the ≈ marker) appears in
+# Python strings too (display text, tests).
+allowed-confusables = ["×", "≈", "–", "—", "·"]
 
 [tool.mypy]
 strict = true

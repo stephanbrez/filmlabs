@@ -7,13 +7,16 @@ import { siteData } from "../../../data";
 
 const { guide, city } = siteData;
 
-const marker = (row: (typeof guide.translation)[number]): string => {
-  if (row.size_class == null) return "—";
-  if (row.confidence === "range")
-    return row.size_class_high ? `${row.size_class}–${row.size_class_high}` : row.size_class;
-  if (row.confidence === "estimated") return `≈${row.size_class}`;
-  const mp = row.mp != null ? row.mp.toFixed(1).replace(/\.0$/, "") : null;
-  return mp ? `${row.size_class} · ${mp} MP` : row.size_class;
+const measure = (row: (typeof guide.translation)[number]): string => {
+  if (row.online == null && row.print_size == null) return "—";
+  const print =
+    row.print_size != null
+      ? `Prints to ${row.print_size[0]}×${row.print_size[1]}${row.print_size_high ? `–${row.print_size_high[0]}×${row.print_size_high[1]}` : ""}`
+      : row.online
+        ? "Online only"
+        : "Below online size";
+  const marked = row.confidence === "estimated" ? `≈ ${print}` : print;
+  return row.detail ? `${marked} · ${row.detail}` : marked;
 };
 ---
 <Base title="Lab translation table · filmlabs">
@@ -45,7 +48,7 @@ const marker = (row: (typeof guide.translation)[number]): string => {
                 <td>{row.lab_calls_it}</td>
                 <td class="mono">{row.format}</td>
                 <td class="mono">{row.lab_lists}</td>
-                <td class="mono">{marker(row)}</td>
+                <td class="mono">{measure(row)}</td>
                 <td class="mono">{row.depth ?? "—"}</td>
               </tr>
             ))}
@@ -55,10 +58,10 @@ const marker = (row: (typeof guide.translation)[number]): string => {
     </div>
     <p class="source">
       ≈ marks an estimate from a size the lab published for another frame
-      shape; a range (e.g. "M–L") is a TIFF file size with unknown bit depth;
-      "—" with a reason means the lab publishes no measurable size. How each
-      unit converts: <a href="/guides/scans/how-labs-list-sizes">how labs list
-      sizes</a>.
+      shape; a range (e.g. "Prints to 8×10–11×14") is a TIFF file size with
+      unknown bit depth; "—" with a reason means the lab publishes no
+      measurable size. How each unit converts:
+      <a href="/guides/scans/how-labs-list-sizes">how labs list sizes</a>.
     </p>
   </article>
 </Base>

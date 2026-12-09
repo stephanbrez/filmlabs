@@ -82,17 +82,18 @@
   kind: scanner
   category: minilab
   description: >-
-    Common minilab scanner family; basic scans are small JPEGs (size
-    class S or M). Photodom runs a Frontier SP-3000 with full-border
-    scans; other labs' exact models may differ.
+    Common minilab scanner family; basic scans are small JPEGs that
+    reach the online level but rarely print past 5x7. Photodom runs a
+    Frontier SP-3000 with full-border scans; other labs' exact models
+    may differ.
 
 - id: imacon-949
   name: Imacon 949 (Flextight)
   kind: scanner
   category: virtual-drum
   description: >-
-    Virtual-drum scanner producing very large files; scans land in size
-    class XL.
+    Virtual-drum scanner producing very large files; scans can reach
+    full detail.
 
 - id: kodak-hr-500
   name: Kodak HR 500
@@ -117,8 +118,8 @@
   kind: scanner
   category: minilab
   description: >-
-    High-end minilab scanner; full-resolution 35mm scans land in size
-    class L (plan 6.5).
+    High-end minilab scanner; full-resolution 35mm scans print past
+    11x14 (plan 6.5.2).
 
 - id: noritsu-ls-1100
   name: Noritsu LS-1100
@@ -130,7 +131,7 @@
   name: Noritsu LS-600
   kind: scanner
   category: minilab
-  description: Compact Noritsu roll scanner; basic scans (size class S/M).
+  description: Compact Noritsu roll scanner; basic scans reach the online level.
 
 - id: noritsu-v30
   name: Noritsu V30
