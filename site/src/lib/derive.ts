@@ -377,6 +377,70 @@ export function resolutionLabel(res: ScanResolution): string | null {
   return mp ? `${res.size_class} · ${mp} MP` : res.size_class;
 }
 
+/** The resolution spec for a job: a matching variant's spec replaces the
+ * option's (plan 6.2). Without a frame size, the option's spec wins,
+ * else the variant reading with the smallest MP (never overstates). */
+export function resolutionSpecFor(
+  scan: RollScan,
+  format: string,
+  frameSize: string | null = null,
+): ResolutionSpec | null {
+  return specFor(scan, format, frameSize)[0];
+}
+
+/** The size class marker as the site shows it (plan 2.2): the marker
+ * text, the ⓘ conversion ("Lab lists: … → M"), and the matching guide
+ * page. Every size class marker on the site links to the guide. */
+export function classMarker(
+  scan: RollScan,
+  format: string,
+  frameSize: string | null = null,
+): { text: string | null; title: string | null; href: string } {
+  const res = resolutionFor(scan, format, frameSize);
+  const spec = resolutionSpecFor(scan, format, frameSize);
+  const conversion = conversionText(spec, res);
+  const title =
+    conversion ??
+    res.depth_warning ??
+    (res.size_class == null ? "Size not published: the lab gives no measurable size" : null);
+  return { text: resolutionLabel(res), title, href: guideHref(res.rule) };
+}
+
+/** What the lab publishes, in its own units (plan 6.2). */
+export function publishedText(spec: ResolutionSpec | null | undefined): string | null {
+  if (!spec) return null;
+  if (spec.pixels) return `${spec.pixels[0]}×${spec.pixels[1]} px`;
+  if (spec.megapixels != null) return `${spec.megapixels} MP`;
+  if (spec.short_side_px != null) return `${spec.short_side_px} px short side`;
+  if (spec.long_side_px != null) return `${spec.long_side_px} px long side`;
+  if (spec.dpi != null) return `${spec.dpi} DPI`;
+  if (spec.file_size_mb != null) return `${spec.file_size_mb} MB`;
+  return spec.not_published ?? null;
+}
+
+/** The ⓘ conversion shown with every size class marker (plan 2.2):
+ * "Lab lists: 2400 DPI → 7.7 MP → M". */
+export function conversionText(spec: ResolutionSpec | null | undefined, res: ScanResolution): string | null {
+  const listed = publishedText(spec);
+  if (!listed || res.size_class == null) return null;
+  const mp = res.mp != null ? res.mp.toFixed(1).replace(/\.0$/, "") : null;
+  const cls =
+    res.confidence === "estimated"
+      ? `≈${res.size_class}`
+      : res.size_class_high
+        ? `${res.size_class}–${res.size_class_high}`
+        : res.size_class;
+  return `Lab lists: ${listed} → ${mp ?? "?"} MP → ${cls}`;
+}
+
+/** The scan guide page matching the rule used (plan 2.2: every size
+ * class marker links to the matching page). */
+export function guideHref(rule: string | null): string {
+  if (rule === "S6" || rule === "S7") return "/guides/scans/file-size";
+  if (rule?.startsWith("D")) return "/guides/scans/bit-depth";
+  return "/guides/scans/how-labs-list-sizes";
+}
+
 // --- Resolution calculator (plan 2.3) ----------------------------------------
 
 // Standard print sizes in inches, smallest first (plan 2.3 outputs).
@@ -409,24 +473,8 @@ export function largestStandardPrint(pixels: [number, number], dpi: number): [nu
   return best;
 }
 
-export interface PrintAtDpi {
-  inches: [number, number];
-  standard: [number, number] | null;
-}
-
-export interface CalculatorReport {
-  megapixels: number | null;
-  megapixels_high: number | null;
-  confidence: Confidence;
-  rule: string | null;
-  size_class: SizeClass | null;
-  size_class_high: SizeClass | null;
-  depth: string | null;
-  depth_level: number | null;
-  pixels: [number, number] | null;
-  print_300dpi?: PrintAtDpi;
-  print_200dpi?: PrintAtDpi;
-}
+export type { CalculatorReport, PrintAtDpi } from "./types";
+import type { CalculatorReport, PrintAtDpi } from "./types";
 
 /** Everything the scan guide's calculator shows for one input set
  * (plan 2.3); the same S/D rules that classify lab scans, so the guide
@@ -436,8 +484,9 @@ export function calculatorReport(
   bitDepth: number | null,
   fileType: string | null,
   format: string,
+  frameSize: string | null = null,
 ): CalculatorReport {
-  const resolution = deriveResolution(spec, format, [format], fileType, bitDepth);
+  const resolution = deriveResolution(spec, format, [format], fileType, bitDepth, frameSize);
   const report: CalculatorReport = {
     megapixels: resolution.mp,
     megapixels_high: resolution.mp_high,
@@ -447,6 +496,7 @@ export function calculatorReport(
     size_class_high: resolution.size_class_high,
     depth: resolution.depth,
     depth_level: resolution.depth_level,
+    depth_warning: resolution.depth_warning,
     pixels: resolution.pixels,
   };
   if (resolution.pixels != null) {

@@ -794,11 +794,14 @@ def calculator_report(
     bit_depth: int | None,
     file_type: str | None,
     film_format: str,
+    frame_size: str | None = None,
 ) -> dict[str, object]:
     """Everything the scan guide's calculator shows for one input set
     (plan 2.3). Built on the same S/D rules that classify lab scans, so
     the guide and the site cannot disagree."""
-    resolution = derive_resolution(spec, film_format, [film_format], file_type, bit_depth)
+    resolution = derive_resolution(
+        spec, film_format, [film_format], file_type, bit_depth, frame_size
+    )
     report: dict[str, object] = {
         "megapixels": resolution.mp,
         "megapixels_high": resolution.mp_high,

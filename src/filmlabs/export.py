@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import cast
 
 from . import derive
-from .schema import City, EquipmentEntry, Lab
+from .schema import City, EquipmentEntry, Lab, ResolutionSpec, RollScan
 from .validate import Report, _load_city, _load_equipment, _load_labs
 
 # The job space the parity check covers: the finder's pickers (plan 2.1).
@@ -87,6 +87,7 @@ def build_site_json(data_dir: Path) -> dict[str, object]:
         "city": city.model_dump(mode="json"),
         "equipment": [e.model_dump(mode="json") for e in equipment.values()],
         "labs": [{"slug": slug, **lab.model_dump(mode="json")} for slug, lab in labs],
+        "guide": build_guide_json(data_dir),
     }
 
 
@@ -105,6 +106,152 @@ def build_quotes_json(data_dir: Path) -> dict[str, object]:
             rows[job_key(*job)] = _match_row(lab, *job)
         lab_rows[slug] = rows
     return out
+
+
+def _published_size_text(spec: ResolutionSpec) -> str:
+    """What the lab publishes, in its own units (plan 2.2 "Lab lists")."""
+    if spec.pixels is not None:
+        return f"{spec.pixels[0]}x{spec.pixels[1]} px"
+    if spec.megapixels is not None:
+        return f"{spec.megapixels:g} MP"
+    if spec.short_side_px is not None:
+        return f"{spec.short_side_px} px short side"
+    if spec.long_side_px is not None:
+        return f"{spec.long_side_px} px long side"
+    if spec.dpi is not None:
+        return f"{spec.dpi:g} DPI"
+    if spec.file_size_mb is not None:
+        return f"{spec.file_size_mb:g} MB"
+    return spec.not_published or "nothing measurable"
+
+
+def _translation_rows(labs: list[tuple[str, Lab]]) -> list[dict[str, object]]:
+    """The lab translation table (plan 2.3 page 5): every lab's own scan
+    names against our scale, generated from the lab files."""
+    rows: list[dict[str, object]] = []
+    for slug, lab in labs:
+        for scan in lab.roll_scans:
+            for film_format in scan.formats:
+                resolution = derive.resolution_for(scan, film_format)
+                rows.append(
+                    {
+                        "lab": lab.name,
+                        "slug": slug,
+                        "lab_calls_it": scan.label,
+                        "format": film_format,
+                        "lab_lists": _published_size_text(
+                            scan.resolution or ResolutionSpec(not_published="n/a")
+                        ),
+                        "mp": resolution.mp,
+                        "mp_high": resolution.mp_high,
+                        "confidence": resolution.confidence,
+                        "rule": resolution.rule,
+                        "size_class": resolution.size_class,
+                        "size_class_high": resolution.size_class_high,
+                        "depth": resolution.depth,
+                    }
+                )
+    return rows
+
+
+def _finder_line(labs: list[tuple[str, Lab]]) -> str | None:
+    """The line under the finder title (plan 2.3): two labs whose own
+    scan names differ but land on the same class, generated from the
+    data. None when fewer than two classed options exist."""
+    by_class: dict[str, list[tuple[str, str]]] = {}
+    for _, lab in labs:
+        for scan in lab.roll_scans:
+            resolution = derive.resolution_for(scan, "35mm")
+            if resolution.size_class is not None and resolution.confidence != derive.UNKNOWN:
+                by_class.setdefault(resolution.size_class, []).append((lab.name, scan.label))
+    for size_class in ("M", "L", "S", "XL"):
+        entries = by_class.get(size_class, [])
+        if len(entries) >= 2:
+            (name1, label1), (name2, label2) = entries[0], entries[1]
+            labels = [label for _, label in entries[:3]]
+            listed = ", ".join(f"\u201c{label}\u201d" for label in labels[:-1])
+            listed += f" or \u201c{labels[-1]}\u201d"
+            return (
+                f"Labs call their scans {listed}. We convert every one to the "
+                f"same scale, so {name1}\u2019s \u201c{label1}\u201d and "
+                f"{name2}\u2019s \u201c{label2}\u201d are both class {size_class}."
+            )
+    return None
+
+
+def build_guide_json(data_dir: Path) -> dict[str, object]:
+    """Everything the scan guide pages show that comes from the data
+    (plan 2.3). Every number is derive's output; tests/unit/test_guide.py
+    recomputes each one and asserts equality."""
+    _, _, labs = _load_everything(data_dir)
+
+    def lab_named(name: str) -> Lab | None:
+        return next((lab for _, lab in labs if lab.name == name), None)
+
+    def scan_by_label(lab: Lab, label: str) -> RollScan:
+        return next(s for s in lab.roll_scans if s.label == label)
+
+    def option_row(lab: Lab, scan: RollScan, film_format: str) -> dict[str, object]:
+        resolution = derive.resolution_for(scan, film_format)
+        spec = scan.resolution or ResolutionSpec(not_published="n/a")
+        return {
+            "lab": lab.name,
+            "label": scan.label,
+            "lab_lists": _published_size_text(spec),
+            "file_size_mb": spec.file_size_mb,
+            "mp": resolution.mp,
+            "mp_high": resolution.mp_high,
+            "confidence": resolution.confidence,
+            "rule": resolution.rule,
+            "size_class": resolution.size_class,
+            "size_class_high": resolution.size_class_high,
+            "depth": resolution.depth,
+        }
+
+    guide: dict[str, object] = {
+        # Page 1: what you can print from each class (worked calculation).
+        "print_example": derive.calculator_report(
+            ResolutionSpec(pixels=(3024, 2005)), None, "jpeg", "35mm"
+        ),
+        # Page 2: how each unit converts (worked calculations).
+        "dpi_example": derive.calculator_report(ResolutionSpec(dpi=2400), None, None, "35mm"),
+        # Page 5: the translation table.
+        "translation": _translation_rows(labs),
+        # Finder line under the title (plan 2.3).
+        "finder_line": _finder_line(labs),
+    }
+
+    # Lab examples (pages 2-4), only when this city's data has the labs:
+    # a fresh fork starts from examples/example-city without them.
+    west = lab_named("West Lab")
+    pink = lab_named("Pink Folder Film House")
+    nice = lab_named("Nice Film Club")
+    if nice is not None:
+        nice4k = scan_by_label(nice, "Develop + Standard 4K scan (4492x6774 px, JPEG + TIFF)")
+        # "4K" on two frame sizes (page 2): same published pixels.
+        guide["aspect_example"] = {
+            "6x6": option_row(nice, nice4k, "120"),
+            "6x9": derive.calculator_report(
+                ResolutionSpec(pixels=(4492, 6774)), None, None, "120", "6x9"
+            ),
+        }
+    if pink is not None:
+        pink8 = scan_by_label(pink, "Developing + 8-bit TIFF (6774x4492 px, ~90 MB)")
+        pink16 = scan_by_label(pink, "Developing + 16-bit TIFF (6774x4492 px, ~180 MB)")
+        # Bit depth (page 3): TIFFs differing only in file size (D3).
+        guide["depth_example"] = {
+            "8_bit": option_row(pink, pink8, "35mm"),
+            "16_bit": option_row(pink, pink16, "35mm"),
+        }
+    if west is not None:
+        west_std = scan_by_label(west, "Develop + Standard scan (3024x2005 px, 1-2 MB JPEG)")
+        west_med = scan_by_label(west, "Develop + Medium scan (3024x2005 px, 4-6 MB JPEG)")
+        # Why file size misleads (page 4): same pixels, different files (S7).
+        guide["jpeg_example"] = {
+            "small": option_row(west, west_std, "35mm"),
+            "large": option_row(west, west_med, "35mm"),
+        }
+    return guide
 
 
 def export_site(data_dir: Path, out: Path) -> None:

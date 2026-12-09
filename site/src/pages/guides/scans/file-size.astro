@@ -1,0 +1,57 @@
+---
+// Guide page 4: why file size misleads (plan 2.3). The lab example is
+// generated from the data (tests/unit/test_guide.py checks it).
+import Base from "../../../layouts/Base.astro";
+import "../../../styles/guide.css";
+import { siteData } from "../../../data";
+
+const { guide } = siteData;
+const small = guide.jpeg_example.small;
+const large = guide.jpeg_example.large;
+---
+<Base title="Why file size misleads · filmlabs">
+  <article class="page guide">
+    <p class="back"><a href="/guides/scans/">← Understanding scans</a></p>
+    <h1>Why file size misleads</h1>
+    <p>
+      A JPEG's file size depends on what's <em>in</em> the picture, not just how
+      big it is: compression varies roughly 5–15× between a flat shot of a wall
+      and a dense forest. Two labs can deliver the same pixels with very
+      different file sizes, and the same lab's files vary frame to frame. That's
+      why this site's price-per-megapixel sort replaces the old price-per-MB
+      sort, and why a JPEG file size never decides a scan's size class.
+    </p>
+
+    <h2>Same pixels, different file sizes</h2>
+    <div class="worked">
+      <p class="mono">
+        {small.lab} "{small.label}": {small.lab_lists} → {small.mp?.toFixed(1)} MP → class {small.size_class}
+      </p>
+      <p class="mono">
+        {large.lab} "{large.label}": {large.lab_lists} → {large.mp?.toFixed(1)} MP → class {large.size_class}
+      </p>
+      <p class="source">
+        Both West Lab tiers publish the same 3024×2005 px; the file size (1–2 MB
+        vs 4–6 MB JPEG) differs with the content and the quality setting, the
+        pixels don't. Both are class {small.size_class} on our scale.
+      </p>
+    </div>
+
+    <h2>When file size does convert</h2>
+    <p>
+      An uncompressed TIFF has no compression to vary: 8-bit TIFFs are 3 bytes
+      per pixel, 16-bit are 6. So a TIFF file size gives the megapixels — but
+      only as a <strong>range</strong> when the depth isn't stated (8 MB at
+      8-bit is 2.7 MP; at 16-bit it's 1.3 MP). See
+      <a href="/guides/scans/bit-depth">bit depth</a>.
+    </p>
+
+    <h2>Per-roll vs per-frame</h2>
+    <p>
+      Some labs quote file sizes for the <em>whole roll</em> — 36 frames share
+      it. A "45 MB roll" is about 1.25 MB per frame, not 45 MP. When a lab's
+      size is per roll, this site records it as "not published" rather than
+      guessing a per-frame size, and keeps the lab's wording visible.
+    </p>
+  </article>
+</Base>

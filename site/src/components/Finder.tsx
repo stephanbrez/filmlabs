@@ -290,6 +290,12 @@ export default function Finder({ data }: { data: SiteData }) {
     <div class="finder">
       <div class="page">
         <h1 class="finder-title">What does your roll cost?</h1>
+        {data.guide.finder_line ? (
+          <p class="meta finder-line">
+            {data.guide.finder_line}{" "}
+            <a href="/guides/scans/">How we compare scans →</a>
+          </p>
+        ) : null}
 
         <button
           class="job-summary btn"
@@ -464,6 +470,7 @@ export default function Finder({ data }: { data: SiteData }) {
                   <div id={`lab-${m.lab.slug}`} key={m.lab.slug} class="list-item">
                     <LabCard
                       match={m}
+                      job={state.job}
                       city={city}
                       now={now}
                       position={i + 1}
@@ -477,6 +484,7 @@ export default function Finder({ data }: { data: SiteData }) {
                     <div id={`lab-${m.lab.slug}`} key={m.lab.slug} class="list-item off">
                       <LabCard
                         match={m}
+                        job={state.job}
                         city={city}
                         now={now}
                         position={0}

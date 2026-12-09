@@ -1,0 +1,81 @@
+---
+// Guide page 3: bit depth, separate from size (plan 2.3, 6.5.2).
+// The worked example is generated from derive (tests/unit/test_guide.py).
+import Base from "../../../layouts/Base.astro";
+import "../../../styles/guide.css";
+import { siteData } from "../../../data";
+
+const { guide } = siteData;
+const eight = guide.depth_example["8_bit"];
+const sixteen = guide.depth_example["16_bit"];
+const bpp = (row: typeof eight): string =>
+  row.file_size_mb != null && row.mp != null ? (row.file_size_mb / row.mp).toFixed(2) : "—";
+---
+<Base title="Bit depth: 8-bit vs 16-bit scans · filmlabs">
+  <article class="page guide">
+    <p class="back"><a href="/guides/scans/">← Understanding scans</a></p>
+    <h1>Bit depth: why it's separate from size</h1>
+    <p>
+      Size decides how big you can print. Depth decides how far you can edit.
+      A bigger 8-bit scan prints larger and looks as good on screen; a 16-bit
+      scan holds up better to heavy editing — lifting shadows, big colour
+      grades, retouching. That's why this site never merges them into one
+      score, and the lab finder has a separate depth filter.
+    </p>
+    <div class="frame">
+      <div class="frame-inner table-box">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">Depth</th>
+              <th scope="col">Bytes per pixel</th>
+              <th scope="col">Good for</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">8-bit JPEG</td><td class="num">~1 (compressed)</td><td>Screens, small prints, no editing</td></tr>
+            <tr><td class="mono">8-bit TIFF</td><td class="num">3</td><td>Prints, moderate editing</td></tr>
+            <tr><td class="mono">16-bit TIFF / raw</td><td class="num">6</td><td>Heavy editing, archival</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="source">
+      The baseline JPEG files labs deliver are 8 bits per channel — "24-bit"
+      in labs' shorthand counts all three channels. 16 bits per channel is
+      "48-bit" the same way.
+    </p>
+
+    <h2>What depth is this TIFF?</h2>
+    <p>
+      Labs often publish a TIFF's file size but not its depth. With the pixel
+      dimensions, the depth falls out: bytes per pixel = file size ÷
+      megapixels.
+    </p>
+    <div class="worked">
+      <p class="mono">
+        {eight.lab_lists}, {eight.mp?.toFixed(1)} MP → {eight.file_size_mb} ÷ {eight.mp?.toFixed(1)} = {bpp(eight)} bytes/px → {eight.depth}
+      </p>
+      <p class="mono">
+        {sixteen.lab_lists}, {sixteen.mp?.toFixed(1)} MP → {sixteen.file_size_mb} ÷ {sixteen.mp?.toFixed(1)} = {bpp(sixteen)} bytes/px → {sixteen.depth}
+      </p>
+      <p class="source">
+        {eight.lab}'s 8-bit and 16-bit TIFF tiers — same {eight.lab_lists}
+        pixels, twice the file size. ±15% covers MB vs MiB and file headers.
+      </p>
+    </div>
+    <p>
+      The calculator on the <a href="/guides/scans/">hub</a> does this for any
+      TIFF ("What depth is this TIFF?" mode).
+    </p>
+
+    <h2>Depth and file size</h2>
+    <p>
+      A TIFF's file size depends on <em>both</em> size and depth: 8-bit files
+      hold twice the megapixels of 16-bit ones at the same size. When a lab
+      publishes a TIFF size without its depth, this site shows a
+      <strong>range</strong> of both readings and the lower one decides the
+      class — the size is never overstated.
+    </p>
+  </article>
+</Base>

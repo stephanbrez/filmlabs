@@ -167,8 +167,56 @@ export interface City {
   form?: { tally_id: string } | null;
 }
 
+export interface PrintAtDpi {
+  inches: [number, number];
+  standard: [number, number] | null;
+}
+
+export interface CalculatorReport {
+  megapixels: number | null;
+  megapixels_high: number | null;
+  confidence: string;
+  rule: string | null;
+  size_class: SizeClass | null;
+  size_class_high: SizeClass | null;
+  depth: string | null;
+  depth_level: number | null;
+  depth_warning?: string | null;
+  pixels: [number, number] | null;
+  print_300dpi?: PrintAtDpi;
+  print_200dpi?: PrintAtDpi;
+}
+
+export interface GuideRow {
+  lab: string;
+  slug?: string;
+  lab_calls_it?: string;
+  label?: string;
+  format: string;
+  lab_lists: string;
+  file_size_mb?: number | null;
+  mp: number | null;
+  mp_high: number | null;
+  confidence: string;
+  rule: string | null;
+  size_class: SizeClass | null;
+  size_class_high: SizeClass | null;
+  depth: string | null;
+}
+
+export interface GuideData {
+  print_example: CalculatorReport;
+  dpi_example: CalculatorReport;
+  aspect_example: { "6x6": GuideRow; "6x9": CalculatorReport };
+  depth_example: { "8_bit": GuideRow; "16_bit": GuideRow };
+  jpeg_example: { small: GuideRow; large: GuideRow };
+  translation: GuideRow[];
+  finder_line: string | null;
+}
+
 export interface SiteData {
   city: City;
   equipment: EquipmentEntry[];
   labs: Lab[];
+  guide: GuideData;
 }

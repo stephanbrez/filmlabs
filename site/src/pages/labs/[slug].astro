@@ -9,13 +9,13 @@ import { siteData } from "../../data";
 import {
   CONCRETE_FRAME_SIZES,
   QUOTE_LEVELS,
+  classMarker,
   lastVerified,
   priceChangeInfo,
   resolutionFor,
   resolutionLabel,
   standardQuotes,
   type Quote,
-  type ScanResolution,
 } from "../../lib/derive";
 import type { PriceReading, Process, RollFormat, ResolutionSpec, ScanVariant } from "../../lib/types";
 import {
@@ -92,6 +92,7 @@ function sourceTitle(readings: PriceReading[]): string | undefined {
 
 interface GridRow {
   label: string;
+  format: RollFormat;
   frameSize: string | null;
   cells: Record<string, Quote | null>;
 }
@@ -112,7 +113,7 @@ for (const format of ["35mm", "120"] as const) {
     if (!develops(format, process)) continue;
     const rowLabel = `${format} ${PROCESS_LABEL[process]}`;
     if (format === "35mm") {
-      gridRows.push({ label: rowLabel, frameSize: null, cells: standardQuotes(lab, format, process) });
+      gridRows.push({ label: rowLabel, format, frameSize: null, cells: standardQuotes(lab, format, process) });
       continue;
     }
     // 120: one row per frame size if prices differ, else one row (2.4).
@@ -134,6 +135,7 @@ for (const format of ["35mm", "120"] as const) {
       for (const size of ordered) {
         gridRows.push({
           label: `${rowLabel} · ${size}`,
+          format,
           frameSize: size,
           cells: standardQuotes(lab, "120", process, size),
         });
@@ -141,6 +143,7 @@ for (const format of ["35mm", "120"] as const) {
     } else {
       gridRows.push({
         label: ordered.length ? `${rowLabel} · all frame sizes` : rowLabel,
+        format,
         frameSize: null,
         cells: standardQuotes(lab, "120", process, null),
       });
@@ -161,9 +164,24 @@ function cellBreakdown(q: Quote, locale: string, currency: string): string {
   return [dev, scan].filter(Boolean).join(" + ");
 }
 
-function cellTitle(q: Quote, locale: string, currency: string): string | undefined {
+function cellTitle(
+  q: Quote,
+  locale: string,
+  currency: string,
+  format: RollFormat,
+  frameSize: string | null,
+): string | undefined {
   const bits: string[] = [];
-  if (q.option) bits.push(q.option.label);
+  if (q.option) {
+    bits.push(`The lab calls it: ${q.option.label}`);
+    // "We measure it" (plan 2.4): the conversion, from the same rules
+    // that classify every lab.
+    const res = q.resolution;
+    if (res?.size_class != null) {
+      const mp = res.mp != null ? res.mp.toFixed(1).replace(/\.0$/, "") : null;
+      bits.push(`We measure it: ${resolutionLabel(res)}${mp ? ` (${mp} MP)` : ""}`);
+    }
+  }
   if (q.implied) bits.push("scan price implied: bundle minus the lab's developing price");
   if (q.devUnknown)
     bits.push("may exclude developing: the lab doesn't say whether the scan price includes it");
@@ -175,13 +193,17 @@ function cellTitle(q: Quote, locale: string, currency: string): string | undefin
 // The size line under each grid cell (plan 2.4): the file depth, with
 // the ≈/range markers of 2.2 when the class is not a confident single
 // class. A range sits in its lower class's column, marked with the range.
-function cellSize(q: Quote): string {
+function cellSize(q: Quote, format: RollFormat, frameSize: string | null): string {
   const res = q.resolution;
   if (!res) return "—";
   const marker = resolutionLabel(res);
   if (res.confidence === "range") return `${marker} · 8- or 16-bit`;
   if (res.confidence === "estimated") return `${marker} · ${res.depth ?? "depth unknown"}`;
   return res.depth ?? "size not published";
+}
+
+function cellSizeHref(q: Quote, format: RollFormat, frameSize: string | null): string {
+  return classMarker(q.option!, format, frameSize).href;
 }
 
 const hasImplied = gridRows.some((row) =>
@@ -197,6 +219,8 @@ interface ScanRow {
   frame: string | null;
   size: string;
   cls: string | null;
+  href: string | null;
+  title: string | null;
   depth: string | null;
   price: PriceReading[];
   change: string;
@@ -247,12 +271,14 @@ const scanGroups: ScanGroup[] = lab.roll_scans.map((scan) => {
   if (scan.price?.length) {
     // One price for every frame size: show the format the class table
     // covers first; the standard grid has the per-job view.
-    const res = resolutionFor(scan, scan.formats[0]);
+    const marker = classMarker(scan, scan.formats[0]);
     rows.push({
       frame: null,
       size: publishedSizeText(rowSpec(scan)),
-      cls: resolutionLabel(res),
-      depth: res.depth,
+      cls: marker.text,
+      href: marker.href,
+      title: marker.title,
+      depth: resolutionFor(scan, scan.formats[0]).depth,
       price: scan.price,
       change: changeCell(scan.price),
     });
@@ -260,12 +286,14 @@ const scanGroups: ScanGroup[] = lab.roll_scans.map((scan) => {
     for (const variant of scan.variants ?? []) {
       const frameSize =
         variant.frame_sizes.find((f) => f !== "all" && f !== "unknown") ?? null;
-      const res = resolutionFor(scan, scan.formats[0], frameSize);
+      const marker = classMarker(scan, scan.formats[0], frameSize);
       rows.push({
         frame: variant.frame_sizes.map((f) => (f === "all" ? "all frame sizes" : f)).join(", "),
         size: publishedSizeText(rowSpec(scan, variant)),
-        cls: resolutionLabel(res),
-        depth: res.depth,
+        cls: marker.text,
+        href: marker.href,
+        title: marker.title,
+        depth: resolutionFor(scan, scan.formats[0], frameSize).depth,
         price: variant.price,
         change: changeCell(variant.price),
       });
@@ -402,20 +430,20 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
                       const q = row.cells[level] ?? null;
                       if (!q || q.total == null) {
                         return (
-                          <td class="num" title={q ? cellTitle(q, city.locale, city.currency) : undefined}>
+                          <td class="num" title={q ? cellTitle(q, city.locale, city.currency, row.format, row.frameSize) : undefined}>
                             <span class="meta">—</span>
                             {q?.devUnknown ? <span aria-hidden="true"> ⓘ</span> : null}
                           </td>
                         );
                       }
                       return (
-                        <td class="num" title={cellTitle(q, city.locale, city.currency)}>
+                        <td class="num" title={cellTitle(q, city.locale, city.currency, row.format, row.frameSize)}>
                           <span class="price mono">
                             {priceText(q.total, q.kind, city.locale, city.currency)}
                             {q.devUnknown ? <span aria-hidden="true"> ⓘ</span> : null}
                           </span>
                           <span class="cell-breakdown mono">{cellBreakdown(q, city.locale, city.currency)}</span>
-                          <span class="cell-breakdown mono">{cellSize(q)}</span>
+                          <span class="cell-breakdown mono"><a href={q.option ? cellSizeHref(q, row.format, row.frameSize) : "/guides/scans/"}>{cellSize(q, row.format, row.frameSize)}</a></span>
                         </td>
                       );
                     })}
@@ -509,7 +537,11 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
                     <td class="mono">{row.frame ?? "—"}</td>
                     <td class="mono">{row.size}</td>
                     <td class="mono">
-                      {row.cls ?? "—"}
+                      {row.cls ? (
+                        <a class="size-marker" href={row.href} title={row.title}>{row.cls}<span aria-hidden="true"> ⓘ</span></a>
+                      ) : (
+                        "—"
+                      )}
                       {row.depth ? <div class="meta">{row.depth}</div> : null}
                     </td>
                     <td class="num" title={sourceTitle(row.price)}>

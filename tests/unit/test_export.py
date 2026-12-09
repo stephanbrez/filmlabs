@@ -13,7 +13,7 @@ FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "city"
 
 def test_export_shape() -> None:
     data = build_site_json(FIXTURES)
-    assert set(data) == {"city", "equipment", "labs"}
+    assert set(data) == {"city", "equipment", "labs", "guide"}
     city = cast(dict[str, object], data["city"])
     assert city["areas"]
     labs = cast(list[dict[str, object]], data["labs"])

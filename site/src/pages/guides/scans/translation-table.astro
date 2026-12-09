@@ -1,0 +1,64 @@
+---
+// Guide page 5: the lab translation table (plan 2.3), generated from the
+// lab files; tests/unit/test_guide.py checks every number against derive.
+import Base from "../../../layouts/Base.astro";
+import "../../../styles/guide.css";
+import { siteData } from "../../../data";
+
+const { guide, city } = siteData;
+
+const marker = (row: (typeof guide.translation)[number]): string => {
+  if (row.size_class == null) return "—";
+  if (row.confidence === "range")
+    return row.size_class_high ? `${row.size_class}–${row.size_class_high}` : row.size_class;
+  if (row.confidence === "estimated") return `≈${row.size_class}`;
+  const mp = row.mp != null ? row.mp.toFixed(1).replace(/\.0$/, "") : null;
+  return mp ? `${row.size_class} · ${mp} MP` : row.size_class;
+};
+---
+<Base title="Lab translation table · filmlabs">
+  <article class="page guide">
+    <p class="back"><a href="/guides/scans/">← Understanding scans</a></p>
+    <h1>What labs call their scans, and what we measure</h1>
+    <p>
+      Every roll-scan option in the data, in the lab's own words, against this
+      site's scale. Generated from the lab files — the same numbers the lab
+      pages and the finder show.
+    </p>
+    <div class="frame">
+      <div class="frame-inner table-box">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">Lab</th>
+              <th scope="col">The lab calls it</th>
+              <th scope="col">Format</th>
+              <th scope="col">The lab lists</th>
+              <th scope="col">We measure it</th>
+              <th scope="col">Depth</th>
+            </tr>
+          </thead>
+          <tbody>
+            {guide.translation.map((row) => (
+              <tr>
+                <td><a href={`/labs/${row.slug}/`}>{row.lab}</a></td>
+                <td>{row.lab_calls_it}</td>
+                <td class="mono">{row.format}</td>
+                <td class="mono">{row.lab_lists}</td>
+                <td class="mono">{marker(row)}</td>
+                <td class="mono">{row.depth ?? "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="source">
+      ≈ marks an estimate from a size the lab published for another frame
+      shape; a range (e.g. "M–L") is a TIFF file size with unknown bit depth;
+      "—" with a reason means the lab publishes no measurable size. How each
+      unit converts: <a href="/guides/scans/how-labs-list-sizes">how labs list
+      sizes</a>.
+    </p>
+  </article>
+</Base>

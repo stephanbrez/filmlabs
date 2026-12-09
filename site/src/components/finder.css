@@ -365,3 +365,13 @@
 .checked.stale {
   color: var(--stale);
 }
+
+/* Size class marker with its conversion ⓘ (plan 2.2). */
+.size-marker {
+  color: inherit;
+  text-decoration: underline dotted var(--rule-2);
+  text-underline-offset: 3px;
+}
+.finder-line {
+  margin-top: var(--sp-2);
+}

@@ -1,11 +1,13 @@
 // Lab frame card in the finder list (plan 4.3): one link to the lab page.
 import type { JobMatch } from "../lib/derive";
-import { lastVerified, resolutionLabel } from "../lib/derive";
+import { classMarker, lastVerified } from "../lib/derive";
 import { ageText, distanceKm, distanceText, freshness, money, priceText } from "../lib/format";
 import type { City } from "../lib/types";
+import type { Job } from "../lib/derive";
 
 interface Props {
   match: JobMatch;
+  job: Job;
   city: City;
   now: Date;
   position: number; // 1-based list position for the edge print; 0 = can't do the job
@@ -19,7 +21,7 @@ export function turnaroundText(turnaround: string | null): string {
   return turnaround === "same-day" ? "same-day" : `${turnaround.slice(0, -1)}-day`;
 }
 
-export default function LabCard({ match, city, now, position, selected, userPos, off }: Props) {
+export default function LabCard({ match, job, city, now, position, selected, userPos, off }: Props) {
   const { lab } = match;
   const scan = match.scan?.scan ?? null;
   const pos = position > 0 ? String(position).padStart(2, "0") : "··";
@@ -49,19 +51,15 @@ export default function LabCard({ match, city, now, position, selected, userPos,
   }
 
   // Size class marker with its confidence and megapixels, and the file
-  // depth, per plan 2.1/2.2. The raw file size is not shown: compressed
-  // files make it misleading (plan 6.5.2).
+  // depth, per plan 2.1/2.2. The marker carries its conversion ("Lab
+  // lists: ... -> M") and links to the matching scan guide page; the
+  // raw file size is not shown: compressed files make it misleading
+  // (plan 6.5.2).
   const resolution = match.scan?.resolution ?? null;
-  const sizeMarker = resolution ? resolutionLabel(resolution) : null;
+  const marker = match.scan
+    ? classMarker(match.scan.scan, job.format, job.frameSize)
+    : null;
   const depth = resolution?.depth ?? null;
-  const sizeTitle =
-    resolution?.confidence === "unknown"
-      ? "Size not published"
-      : resolution?.confidence === "estimated"
-        ? "Estimated from a size the lab published for another frame size"
-        : resolution?.confidence === "range"
-          ? "TIFF file size with unknown bit depth: a range of both readings"
-          : undefined;
 
   return (
     <article class={`frame lab-frame${selected ? " selected" : ""}${off ? " off" : ""}`} aria-current={selected ? "true" : undefined}>
@@ -108,13 +106,13 @@ export default function LabCard({ match, city, now, position, selected, userPos,
           <div class="lab-card-bottom">
             {match.scan ? <span>{match.scan.scan.label}</span> : <span>develop only</span>}
             {match.scan ? <span class="meta-sep">·</span> : null}
-            {sizeMarker ? (
-              <span class="mono" title={sizeTitle}>
-                {sizeMarker}
-                {resolution?.confidence === "unknown" ? <span aria-hidden="true"> ⓘ</span> : null}
-              </span>
+            {marker?.text ? (
+              <a class="mono size-marker" href={marker.href} title={marker.title ?? undefined}>
+                {marker.text}
+                <span aria-hidden="true"> ⓘ</span>
+              </a>
             ) : match.scan ? (
-              <span class="mono" title="Size not published">
+              <span class="mono" title={marker?.title ?? "Size not published"}>
                 —<span aria-hidden="true"> ⓘ</span>
               </span>
             ) : null}
