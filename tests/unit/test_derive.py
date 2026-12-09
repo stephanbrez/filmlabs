@@ -9,6 +9,8 @@ additional cases when they are exported in Phase 2.
 from datetime import date
 from typing import cast
 
+import pytest
+
 from filmlabs import derive
 from filmlabs.schema import Lab, PriceReading, RollScan, Source
 
@@ -262,3 +264,345 @@ def test_calculator_report_without_size_info() -> None:
     )
     assert report["megapixels"] is None
     assert report["size_class"] is None
+
+
+# --- Standard quotes (plan 6.5.1) ---------------------------------------------
+#
+# CRC (data/labs/crc.yaml) is the plan's worked example: with developing
+# at $8.50, the 35mm C-41 low-res quote is the separate path, $18.50,
+# with a note that the bundle ($18.90) is $0.40 more (plan 6.6).
+
+
+def crc_lab() -> Lab:
+    return Lab.model_validate(
+        {
+            "name": "CRC",
+            "locations": [{"address": "73 Ludlow St", "area": "manhattan"}],
+            "developing": [
+                {"format": "35mm", "process": "c41", "price": [reading(8.5, date(2026, 12, 8))]}
+            ],
+            "roll_scans": [
+                {
+                    "label": "Process + low-res scan (4.5 MB)",
+                    "formats": ["35mm"],
+                    "processes": ["c41"],
+                    "includes_dev": True,
+                    "file_type": "jpeg",
+                    "file_size_mb": 4.5,
+                    "price": [reading(18.9, date(2026, 12, 8))],
+                },
+                {
+                    "label": "Scan only, low-res (4.5 MB)",
+                    "formats": ["35mm"],
+                    "processes": ["c41"],
+                    "includes_dev": False,
+                    "file_type": "jpeg",
+                    "file_size_mb": 4.5,
+                    "price": [reading(10, date(2026, 12, 8))],
+                },
+            ],
+        }
+    )
+
+
+def test_standard_quotes_crc_worked_example() -> None:
+    quotes = derive.standard_quotes(crc_lab(), "35mm", "c41")
+    quote = quotes["S"]  # 4.5 MB JPEG ≈ 1.5 MP → S for 35mm
+    assert quote is not None
+    assert quote.total == 18.5
+    assert quote.path == "separate"
+    assert quote.dev_part == 8.5
+    assert quote.scan_part == 10
+    assert not quote.implied
+    assert quote.other_total == 18.9  # the bundle, kept for the "cheaper" note
+    assert quote.option is not None and quote.option.label == "Scan only, low-res (4.5 MB)"
+    assert quote.turnaround is None
+
+
+def test_bundle_quote_marks_implied_scan_part() -> None:
+    candidates = derive.scan_candidates(crc_lab(), "35mm", "c41")
+    bundle = next(q for q in candidates if q.path == "bundle")
+    assert bundle.total == 18.9
+    assert bundle.dev_part == 8.5
+    assert bundle.scan_part == pytest.approx(10.4)
+    assert bundle.implied
+
+
+def test_match_job_cheapest_uses_totals_not_scan_prices() -> None:
+    # The bundle's scan price alone ($18.90) is higher than the scan-only
+    # option's ($10), but the ranking must use totals either way; and a
+    # bundle whose price is lower than dev + separate scan must win.
+    lab = Lab.model_validate(
+        {
+            "name": "L",
+            "locations": [{"address": "1 Test St", "area": "north"}],
+            "developing": [
+                {"format": "35mm", "process": "c41", "price": [reading(8.5, date(2026, 12, 8))]}
+            ],
+            "roll_scans": [
+                {
+                    "label": "Bundle",
+                    "formats": ["35mm"],
+                    "processes": ["c41"],
+                    "includes_dev": True,
+                    "file_type": "jpeg",
+                    "file_size_mb": 4.5,
+                    "price": [reading(12, date(2026, 12, 8))],
+                },
+                {
+                    "label": "Scan only",
+                    "formats": ["35mm"],
+                    "processes": ["c41"],
+                    "includes_dev": False,
+                    "file_type": "jpeg",
+                    "file_size_mb": 4.5,
+                    "price": [reading(10, date(2026, 12, 8))],
+                },
+            ],
+        }
+    )
+    match = derive.match_job(lab, "35mm", "c41")
+    assert match.total == 12  # bundle beats dev 8.50 + scan 10
+    assert match.quote is not None and match.quote.path == "bundle"
+
+
+def test_match_job_best_prefers_size_class_over_price() -> None:
+    lab = Lab.model_validate(
+        {
+            "name": "L",
+            "locations": [{"address": "1 Test St", "area": "north"}],
+            "roll_scans": [
+                {
+                    "label": "Cheap small",
+                    "formats": ["35mm"],
+                    "processes": ["c41"],
+                    "includes_dev": True,
+                    "file_type": "jpeg",
+                    "file_size_mb": 12,  # 4 MP → S
+                    "price": [reading(10, date(2026, 12, 8))],
+                },
+                {
+                    "label": "Pricier large",
+                    "formats": ["35mm"],
+                    "processes": ["c41"],
+                    "includes_dev": True,
+                    "file_type": "jpeg",
+                    "file_size_mb": 48,  # 16 MP → M
+                    "price": [reading(20, date(2026, 12, 8))],
+                },
+            ],
+        }
+    )
+    cheapest = derive.match_job(lab, "35mm", "c41", scan="cheapest")
+    best = derive.match_job(lab, "35mm", "c41", scan="best")
+    assert cheapest.total == 10
+    assert best.quote is not None and best.quote.option is not None
+    assert best.quote.option.label == "Pricier large"
+    assert best.total == 20
+
+
+def test_match_job_best_larger_pixels_breaks_class_ties() -> None:
+    lab = Lab.model_validate(
+        {
+            "name": "L",
+            "locations": [{"address": "1 Test St", "area": "north"}],
+            "roll_scans": [
+                {
+                    "label": "Medium A",
+                    "formats": ["120"],
+                    "processes": ["c41"],
+                    "includes_dev": True,
+                    "file_type": "jpeg",
+                    "file_size_mb": 25,  # 8.33 MP → M
+                    "price": [reading(20, date(2026, 12, 8))],
+                },
+                {
+                    "label": "Medium B",
+                    "formats": ["120"],
+                    "processes": ["c41"],
+                    "includes_dev": True,
+                    "file_type": "jpeg",
+                    "file_size_mb": 30,  # 10 MP → M
+                    "price": [reading(22, date(2026, 12, 8))],
+                },
+            ],
+        }
+    )
+    best = derive.match_job(lab, "120", "c41", scan="best")
+    assert best.quote is not None and best.quote.option is not None
+    assert best.quote.option.label == "Medium B"
+    assert best.total == 22
+
+
+def test_match_job_at_least_class_takes_lowest_total() -> None:
+    lab = Lab.model_validate(
+        {
+            "name": "L",
+            "locations": [{"address": "1 Test St", "area": "north"}],
+            "roll_scans": [
+                {
+                    "label": "M",
+                    "formats": ["35mm"],
+                    "processes": ["c41"],
+                    "includes_dev": True,
+                    "file_type": "jpeg",
+                    "file_size_mb": 36,  # 12 MP → M
+                    "price": [reading(20, date(2026, 12, 8))],
+                },
+                {
+                    "label": "L",
+                    "formats": ["35mm"],
+                    "processes": ["c41"],
+                    "includes_dev": True,
+                    "file_type": "jpeg",
+                    "file_size_mb": 96,  # 32 MP → L
+                    "price": [reading(18, date(2026, 12, 8))],
+                },
+            ],
+        }
+    )
+    match = derive.match_job(lab, "35mm", "c41", scan=">=M")
+    assert match.total == 18  # the L option is cheaper than the M one
+
+
+def test_match_job_develop_only_needs_a_dev_price() -> None:
+    lab = Lab.model_validate(
+        {
+            "name": "L",
+            "locations": [{"address": "1 Test St", "area": "north"}],
+            "roll_scans": [
+                {
+                    "label": "Scan",
+                    "formats": ["35mm"],
+                    "processes": ["c41"],
+                    "includes_dev": False,
+                    "file_type": "jpeg",
+                    "file_size_mb": 12,
+                    "price": [reading(10, date(2026, 12, 8))],
+                }
+            ],
+        }
+    )
+    match = derive.match_job(lab, "35mm", "c41", scan="none")
+    assert not match.can_do
+    # A separate scan without a developing price cannot be quoted either.
+    assert not derive.match_job(lab, "35mm", "c41").can_do
+
+
+def test_match_job_unknown_includes_dev_without_dev_price() -> None:
+    lab = Lab.model_validate(
+        {
+            "name": "L",
+            "locations": [{"address": "1 Test St", "area": "north"}],
+            "roll_scans": [
+                {
+                    "label": "Scan",
+                    "formats": ["35mm"],
+                    "processes": ["c41"],
+                    "includes_dev": "unknown",
+                    "file_type": "jpeg",
+                    "file_size_mb": 12,
+                    "price": [reading(10, date(2026, 12, 8))],
+                }
+            ],
+        }
+    )
+    match = derive.match_job(lab, "35mm", "c41")
+    assert match.can_do
+    assert match.total is None
+    assert match.dev_unknown
+
+
+def test_standard_quotes_unknown_size_level() -> None:
+    lab = Lab.model_validate(
+        {
+            "name": "L",
+            "locations": [{"address": "1 Test St", "area": "north"}],
+            "roll_scans": [
+                {
+                    "label": "Mystery scan",
+                    "formats": ["35mm"],
+                    "processes": ["c41"],
+                    "includes_dev": True,
+                    "price": [reading(15, date(2026, 12, 8))],
+                }
+            ],
+        }
+    )
+    quotes = derive.standard_quotes(lab, "35mm", "c41")
+    assert quotes["S"] is None
+    unknown = quotes["unknown"]
+    assert unknown is not None and unknown.total == 15
+    # best falls back to unknown-size options when no sized one exists
+    best = derive.match_job(lab, "35mm", "c41", scan="best")
+    assert best.quote is not None and best.quote.option is not None
+    assert best.quote.option.label == "Mystery scan"
+
+
+def test_match_job_from_price_propagates() -> None:
+    lab = Lab.model_validate(
+        {
+            "name": "L",
+            "locations": [{"address": "1 Test St", "area": "north"}],
+            "developing": [
+                {
+                    "format": "35mm",
+                    "process": "c41",
+                    "price": [
+                        PriceReading(
+                            amount=8,
+                            kind="from",
+                            date=date(2026, 12, 8),
+                            source=Source(type="snapshot", ref="notion-labs-2024"),
+                        )
+                    ],
+                }
+            ],
+            "roll_scans": [
+                {
+                    "label": "Scan",
+                    "formats": ["35mm"],
+                    "processes": ["c41"],
+                    "includes_dev": False,
+                    "file_type": "jpeg",
+                    "file_size_mb": 12,
+                    "price": [reading(10, date(2026, 12, 8))],
+                }
+            ],
+        }
+    )
+    match = derive.match_job(lab, "35mm", "c41")
+    assert match.total == 18
+    assert match.kind == "from"
+
+
+def test_match_job_frame_size_selects_variant() -> None:
+    lab = Lab.model_validate(
+        {
+            "name": "L",
+            "locations": [{"address": "1 Test St", "area": "north"}],
+            "developing": [
+                {"format": "120", "process": "c41", "price": [reading(10, date(2026, 12, 8))]}
+            ],
+            "roll_scans": [
+                {
+                    "label": "Large",
+                    "formats": ["120"],
+                    "processes": ["c41"],
+                    "includes_dev": False,
+                    "file_type": "tiff",
+                    "bit_depth": 48,
+                    "file_size_mb": 50,
+                    "price": None,
+                    "variants": [
+                        {"frame_sizes": ["645", "6x6"], "price": [reading(30, date(2026, 12, 8))]},
+                        {"frame_sizes": ["6x7", "6x9"], "price": [reading(34, date(2026, 12, 8))]},
+                    ],
+                }
+            ],
+        }
+    )
+    match = derive.match_job(lab, "120", "c41", frame_size="6x7")
+    assert match.total == 44
+    # A frame size no variant covers cannot be quoted.
+    assert not derive.match_job(lab, "120", "c41", frame_size="6x12").can_do

@@ -8,10 +8,11 @@ before the site ports them to TypeScript.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
+from typing import Literal
 
-from .schema import Lab, PriceReading, RollScan
+from .schema import Developing, Lab, PriceKind, PriceReading, RollScan
 
 # Megapixel thresholds per size class (plan 6.5): upper bounds of S, M, L.
 # 35mm: S < 4, M 4-12, L 12-30, XL >= 30. 120: S < 8, M 8-25, L 25-60, XL >= 60.
@@ -199,19 +200,27 @@ def job_total(
     return None, True
 
 
-def scan_price_for(scan: RollScan, frame_size: str | None = None) -> float | None:
-    """Current price for one frame size, or the cheapest across variants.
+def scan_reading_for(scan: RollScan, frame_size: str | None = None) -> PriceReading | None:
+    """Current price reading for one frame size, or the cheapest across variants.
 
     ``frame_size=None`` means "any": the minimum current price across
-    variants. Option-level prices apply to all frame sizes.
+    variants. Option-level prices apply to all frame sizes. None when no
+    variant covers the frame size.
     """
     if scan.price:
-        return current_price(scan.price).amount
-    matches: list[float] = []
-    for variant in scan.variants or []:
-        if frame_size is None or frame_size in variant.frame_sizes or "all" in variant.frame_sizes:
-            matches.append(current_price(variant.price).amount)
-    return min(matches) if matches else None
+        return current_price(scan.price)
+    matches = [
+        current_price(variant.price)
+        for variant in scan.variants or []
+        if frame_size is None or frame_size in variant.frame_sizes or "all" in variant.frame_sizes
+    ]
+    return min(matches, key=lambda r: r.amount) if matches else None
+
+
+def scan_price_for(scan: RollScan, frame_size: str | None = None) -> float | None:
+    """Current price for one frame size, or the cheapest across variants."""
+    reading = scan_reading_for(scan, frame_size)
+    return reading.amount if reading else None
 
 
 def scan_price_range(scan: RollScan) -> tuple[float, float] | None:
@@ -221,6 +230,13 @@ def scan_price_range(scan: RollScan) -> tuple[float, float] | None:
         return value, value
     values = [current_price(v.price).amount for v in (scan.variants or [])]
     return (min(values), max(values)) if values else None
+
+
+def dev_for(lab: Lab, film_format: str, process: str) -> Developing | None:
+    """The developing entry for a format and process, if the lab has one."""
+    return next(
+        (d for d in lab.developing if d.format == film_format and d.process == process), None
+    )
 
 
 def roll_scans_for(lab: Lab, film_format: str, process: str) -> list[RollScan]:
@@ -253,6 +269,267 @@ def _extreme_roll_scan(
     if not candidates:
         return None
     return max(candidates, key=lambda c: c[1]) if maxima else min(candidates, key=lambda c: c[1])
+
+
+# --- Standard quotes (plan 6.5.1) ---------------------------------------------
+#
+# A standard quote prices one job at one lab the same way for every lab,
+# whatever shape the lab's menu is. It is the only input to the finder,
+# the price grid and the compare page; the TypeScript port in
+# site/src/lib/derive.ts must match this code exactly (its tests check
+# against the output of build_quotes_json).
+
+QUOTE_LEVELS = ("S", "M", "L", "XL", "unknown")
+
+QuotePath = Literal["dev_only", "bundle", "separate", "unknown"]
+
+
+@dataclass(frozen=True)
+class Quote:
+    """One purchase path for one job at one scan option."""
+
+    path: QuotePath
+    total: float | None  # None only for unknown includes_dev without a dev price
+    dev_part: float | None  # published dev price, or the bundle's implied one
+    scan_part: float | None  # published scan price, or implied (bundle minus dev)
+    implied: bool  # scan_part is calculated, not published
+    kind: PriceKind  # "from" when any contributing reading is a minimum
+    dev_unknown: bool  # includes_dev: unknown; total "may exclude developing"
+    other_total: float | None  # the pricier path at the same level, when both exist
+    option: RollScan | None  # None for dev_only
+    resolution: Resolution | None
+    date: date | None  # newest contributing reading date
+    turnaround: str | None  # the developing entry's turnaround for the job
+
+
+def _option_quote(
+    scan: RollScan,
+    frame_size: str | None,
+    resolution: Resolution | None,
+    dev_reading: PriceReading | None,
+    turnaround: str | None,
+) -> Quote | None:
+    """Quote for one scan option under one purchase path (plan 6.5.1)."""
+    reading = scan_reading_for(scan, frame_size)
+    if reading is None:
+        return None
+    dev_amount = dev_reading.amount if dev_reading else None
+    dev_from = dev_reading is not None and dev_reading.kind == "from"
+    kind: PriceKind = "from" if dev_from or reading.kind == "from" else "exact"
+    date_ = reading.date
+    if dev_reading and dev_reading.date > date_:
+        date_ = dev_reading.date
+    if scan.includes_dev is True:
+        if dev_amount is not None:
+            return Quote(
+                path="bundle",
+                total=reading.amount,
+                dev_part=dev_amount,
+                scan_part=reading.amount - dev_amount,
+                implied=True,
+                kind=kind,
+                dev_unknown=False,
+                other_total=None,
+                option=scan,
+                resolution=resolution,
+                date=date_,
+                turnaround=turnaround,
+            )
+        # bundle $18.90 · dev not sold separately
+        return Quote(
+            path="bundle",
+            total=reading.amount,
+            dev_part=None,
+            scan_part=None,
+            implied=False,
+            kind=reading.kind,
+            dev_unknown=False,
+            other_total=None,
+            option=scan,
+            resolution=resolution,
+            date=date_,
+            turnaround=turnaround,
+        )
+    if scan.includes_dev is False:
+        if dev_amount is None:
+            return None  # scan is sold on its own but the lab has no dev price
+        return Quote(
+            path="separate",
+            total=dev_amount + reading.amount,
+            dev_part=dev_amount,
+            scan_part=reading.amount,
+            implied=False,
+            kind=kind,
+            dev_unknown=False,
+            other_total=None,
+            option=scan,
+            resolution=resolution,
+            date=date_,
+            turnaround=turnaround,
+        )
+    # includes_dev unknown: developing + option price, marked (plan 2.2).
+    return Quote(
+        path="unknown",
+        total=dev_amount + reading.amount if dev_amount is not None else None,
+        dev_part=dev_amount,
+        scan_part=reading.amount,
+        implied=False,
+        kind=kind,
+        dev_unknown=True,
+        other_total=None,
+        option=scan,
+        resolution=resolution,
+        date=date_,
+        turnaround=turnaround,
+    )
+
+
+def scan_candidates(
+    lab: Lab, film_format: str, process: str, frame_size: str | None = None
+) -> list[Quote]:
+    """One quote per per-roll scan option that can do the job."""
+    dev = dev_for(lab, film_format, process)
+    dev_reading = current_price(dev.price) if dev and dev.price else None
+    turnaround = dev.turnaround if dev else None
+    candidates: list[Quote] = []
+    for scan in roll_scans_for(lab, film_format, process):
+        resolution = resolution_for(scan, film_format, frame_size)
+        quote = _option_quote(scan, frame_size, resolution, dev_reading, turnaround)
+        if quote is not None:
+            candidates.append(quote)
+    return candidates
+
+
+def standard_quotes(
+    lab: Lab, film_format: str, process: str, frame_size: str | None = None
+) -> dict[str, Quote | None]:
+    """The quote for every scan level of a job (plan 6.5.1).
+
+    Keys: "dev_only" plus the size classes of QUOTE_LEVELS. The quote
+    for a level is the cheapest purchase path among the options at that
+    level; when both a bundle and a separate path exist, the cheaper one
+    wins and ``other_total`` keeps the other's total (plan 2.2).
+    """
+    quotes: dict[str, Quote | None] = {level: None for level in ("dev_only", *QUOTE_LEVELS)}
+    dev = dev_for(lab, film_format, process)
+    dev_reading = current_price(dev.price) if dev and dev.price else None
+    if dev_reading is not None:
+        quotes["dev_only"] = Quote(
+            path="dev_only",
+            total=dev_reading.amount,
+            dev_part=dev_reading.amount,
+            scan_part=None,
+            implied=False,
+            kind=dev_reading.kind,
+            dev_unknown=False,
+            other_total=None,
+            option=None,
+            resolution=None,
+            date=dev_reading.date,
+            turnaround=dev.turnaround if dev else None,
+        )
+    by_level: dict[str, list[Quote]] = {level: [] for level in QUOTE_LEVELS}
+    for quote in scan_candidates(lab, film_format, process, frame_size):
+        resolution = quote.resolution
+        level = resolution.size_class if resolution and resolution.size_class else "unknown"
+        by_level[level].append(quote)
+    for level, pool in by_level.items():
+        priced = [q for q in pool if q.total is not None]
+        if not priced:
+            quotes[level] = pool[0] if pool else None  # unknown dev, no total
+            continue
+        best = min(priced, key=lambda q: (q.total, q.option.label if q.option else ""))
+        others = [q for q in priced if q.path != best.path]
+        other_totals = [q.total for q in others if q.total is not None]
+        quotes[level] = replace(best, other_total=min(other_totals) if other_totals else None)
+    return quotes
+
+
+@dataclass(frozen=True)
+class JobMatch:
+    """The finder's answer for one job at one lab (plan 2.1)."""
+
+    can_do: bool
+    total: float | None
+    kind: PriceKind
+    dev_unknown: bool
+    dev: float | None  # the lab's published developing price, if any
+    dev_kind: PriceKind
+    quote: Quote | None  # the winning quote; scan info hangs off it
+    turnaround: str | None
+
+
+def match_job(
+    lab: Lab,
+    film_format: str,
+    process: str,
+    frame_size: str | None = None,
+    scan: str = "cheapest",  # none | cheapest | best | >=S | >=M | >=L | >=XL
+) -> JobMatch:
+    """The Python reference for the site's ``matchJob`` (plan 2.1, 6.5.1)."""
+    quotes = standard_quotes(lab, film_format, process, frame_size)
+    dev_quote = quotes["dev_only"]
+    dev = dev_quote.total if dev_quote else None
+    dev_kind = dev_quote.kind if dev_quote else "exact"
+    turnaround = dev_quote.turnaround if dev_quote else None
+
+    def no_match() -> JobMatch:
+        return JobMatch(False, None, "exact", False, dev, dev_kind, None, turnaround)
+
+    if scan == "none":
+        if dev_quote is None:
+            return no_match()
+        return JobMatch(
+            True, dev_quote.total, dev_quote.kind, False, dev, dev_kind, dev_quote, turnaround
+        )
+
+    candidates = scan_candidates(lab, film_format, process, frame_size)
+    if scan == "cheapest":
+        pool = candidates
+    elif scan.startswith(">="):
+        min_rank = CLASS_RANK[scan[2:]]
+        pool = [
+            q
+            for q in candidates
+            if q.resolution
+            and q.resolution.size_class
+            and CLASS_RANK[q.resolution.size_class] >= min_rank
+        ]
+    elif scan == "best":
+        # Highest size class the lab offers (then the larger pixel count
+        # or file size); price only breaks ties (plan 2.1). Options with
+        # no size information are never best if a sized option exists.
+        sized: list[tuple[str, float, Quote]] = []
+        for q in candidates:
+            res = q.resolution
+            if res is not None and res.size_class is not None:
+                sized.append((res.size_class, res.megapixels, q))
+        if sized:
+            top_rank = max(CLASS_RANK[cls] for cls, _, _ in sized)
+            top_pool = [(mp, q) for cls, mp, q in sized if CLASS_RANK[cls] == top_rank]
+            largest = max(mp for mp, _ in top_pool)
+            pool = [q for mp, q in top_pool if mp == largest]
+        else:
+            pool = candidates
+    else:
+        raise ValueError(f"unknown scan choice {scan!r}")
+    if not pool:
+        return no_match()
+    priced = [q for q in pool if q.total is not None]
+    if not priced:
+        # Only unknown-dev options with no dev price: can do it, no total.
+        return JobMatch(True, None, "exact", True, dev, dev_kind, pool[0], turnaround)
+    best_quote = min(priced, key=lambda q: (q.total, q.option.label if q.option else ""))
+    return JobMatch(
+        True,
+        best_quote.total,
+        best_quote.kind,
+        best_quote.dev_unknown,
+        dev,
+        dev_kind,
+        best_quote,
+        turnaround,
+    )
 
 
 # --- Resolution calculator (plan 2.3) ----------------------------------------

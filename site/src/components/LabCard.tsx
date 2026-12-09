@@ -33,16 +33,18 @@ export default function LabCard({ match, city, now, position, selected, userPos,
     total = priceText(match.total, match.kind, city.locale, city.currency);
   }
 
-  // Breakdown (plan 4.3): "dev $7.99 + scan $10.99".
+  // Breakdown (plan 4.3): "dev $7.99 + scan $10.99"; a bundle's scan
+  // part is implied (plan 2.2) and marked with *.
   const breakdownParts: string[] = [];
   if (match.scan) {
-    if (match.dev != null && match.scan.scan.includes_dev !== true) {
-      breakdownParts.push(`dev ${money(match.dev, city.locale, city.currency)}`);
-    } else if (match.dev == null && match.scan.scan.includes_dev !== true) {
+    const s = match.scan;
+    if (s.devPart != null) {
+      breakdownParts.push(`dev ${money(s.devPart, city.locale, city.currency)}`);
+    } else if (s.path !== "bundle") {
       breakdownParts.push("dev ?");
     }
-    if (match.scan.scan.includes_dev !== true) {
-      breakdownParts.push(`scan ${money(match.scan.price, city.locale, city.currency)}`);
+    if (s.scanPart != null) {
+      breakdownParts.push(`scan ${money(s.scanPart, city.locale, city.currency)}${s.implied ? "*" : ""}`);
     }
   }
 
