@@ -417,27 +417,12 @@
           "default": null,
           "title": "File Type"
         },
-        "file_size_mb": {
-          "anyOf": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "File Size Mb"
-        },
         "bit_depth": {
           "anyOf": [
             {
               "enum": [
                 8,
-                16,
-                24,
-                32,
-                48
+                16
               ],
               "type": "integer"
             },
@@ -587,40 +572,6 @@
           },
           "title": "Frame Sizes",
           "type": "array"
-        },
-        "pixels": {
-          "anyOf": [
-            {
-              "maxItems": 2,
-              "minItems": 2,
-              "prefixItems": [
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "integer"
-                }
-              ],
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Pixels"
-        },
-        "file_size_mb": {
-          "anyOf": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "File Size Mb"
         },
         "resolution": {
           "anyOf": [

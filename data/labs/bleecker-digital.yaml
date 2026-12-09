@@ -115,7 +115,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
-    file_size_mb: 25
+    resolution:
+      file_size_mb: 25
     variants:
       - formats:
           - 35mm
@@ -141,7 +142,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
-    file_size_mb: 45
+    resolution:
+      file_size_mb: 45
     variants:
       - formats:
           - 35mm
@@ -171,7 +173,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
-    file_size_mb: 55
+    resolution:
+      file_size_mb: 55
     price: 41.99
   - label: Process + Extreme Resolution 80 MB TIFF
     formats:
@@ -184,7 +187,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
-    file_size_mb: 80
+    resolution:
+      file_size_mb: 80
     variants:
       - formats:
           - 35mm
@@ -226,7 +230,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
-    file_size_mb: 27
+    resolution:
+      file_size_mb: 27
     variants:
       - formats:
           - '120'
@@ -251,7 +256,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
-    file_size_mb: 60
+    resolution:
+      file_size_mb: 60
     variants:
       - formats:
           - '120'

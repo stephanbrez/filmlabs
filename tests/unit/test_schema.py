@@ -260,11 +260,11 @@ def test_variant_may_narrow_formats_processes_and_sizes() -> None:
                 "formats": ["35mm", "120"],
                 "processes": ["c41", "bw"],
                 "includes_dev": True,
-                "file_size_mb": 18,
+                "resolution": {"file_size_mb": 18},
                 "price": None,
                 "variants": [
                     {"formats": ["35mm"], "processes": ["bw"], "price": 19},
-                    {"formats": ["120"], "file_size_mb": 12, "price": 16},
+                    {"formats": ["120"], "resolution": {"file_size_mb": 12}, "price": 16},
                 ],
             }
         ],
@@ -275,4 +275,5 @@ def test_variant_may_narrow_formats_processes_and_sizes() -> None:
     assert variants[0].formats == ["35mm"]
     assert variants[0].processes == ["bw"]
     assert variants[0].frame_sizes == ["all"]  # frame_sizes defaults to all
-    assert variants[1].file_size_mb == 12.0
+    assert variants[1].resolution is not None
+    assert variants[1].resolution.file_size_mb == 12.0

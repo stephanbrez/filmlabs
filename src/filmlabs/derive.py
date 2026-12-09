@@ -306,25 +306,6 @@ def _spec_for(
     return None, list(scan.formats)
 
 
-def _legacy_spec(scan: RollScan, film_format: str, frame_size: str | None) -> ResolutionSpec | None:
-    """The pre-2c `pixels` / `file_size_mb` fields as a spec. Temporary:
-    the Phase 2c data migration (step 3) moves them into `resolution`."""
-    if frame_size is not None:
-        for variant in scan.variants or []:
-            if not _variant_matches(variant, film_format, frame_size):
-                continue
-            if variant.pixels is not None:
-                return ResolutionSpec(pixels=variant.pixels)
-            if variant.file_size_mb is not None:
-                return ResolutionSpec(file_size_mb=variant.file_size_mb)
-    if scan.file_size_mb is not None:
-        return ResolutionSpec(file_size_mb=scan.file_size_mb)
-    candidates = [v.pixels for v in scan.variants or [] if v.pixels is not None]
-    if candidates:
-        return ResolutionSpec(pixels=min(candidates, key=lambda p: p[0] * p[1]))
-    return None
-
-
 def derive_resolution(
     spec: ResolutionSpec | None,
     film_format: str,
@@ -371,10 +352,6 @@ def resolution_for(scan: RollScan, film_format: str, frame_size: str | None = No
     confidence ``unknown`` (and whatever depth the file type gives).
     """
     spec, scope = _spec_for(scan, film_format, frame_size)
-    if spec is None:
-        spec = _legacy_spec(scan, film_format, frame_size)
-        if spec is not None:
-            scope = list(scan.formats)
     return derive_resolution(spec, film_format, scope, scan.file_type, scan.bit_depth, frame_size)
 
 

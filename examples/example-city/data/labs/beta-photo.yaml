@@ -36,13 +36,15 @@ roll_scans:
     includes_dev: false
     billing: per_roll
     file_type: tiff
-    bit_depth: 48
+    bit_depth: 16
     variants:
       - frame_sizes: ["645", 6x6]
-        pixels: [4000, 4000]
+        resolution:
+          pixels: [4000, 4000]
         price: 30
       - frame_sizes: [6x7, 6x9]
-        pixels: [5000, 4000]
+        resolution:
+          pixels: [5000, 4000]
         price: 34
 
 specialty_scans:

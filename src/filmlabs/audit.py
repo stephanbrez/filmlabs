@@ -11,6 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from . import derive
+from .schema import Lab, RollScan
 from .validate import Report, _load_city, _load_equipment, _load_labs
 
 _CONFIDENCES = ("exact", "converted", "estimated", "range", "unknown")
@@ -24,7 +25,7 @@ def _range_text(low: float | None, high: float | None) -> str:
     return f"{low:.1f}-{high:.1f} MP"
 
 
-def _option_lines(scan: derive.RollScan) -> list[str]:
+def _option_lines(scan: RollScan) -> list[str]:
     lines: list[str] = []
     for film_format in scan.formats:
         resolution = derive.resolution_for(scan, film_format)
@@ -58,7 +59,7 @@ def audit_all(data_dir: Path) -> str:
     validation = Report()
     city = _load_city(data_dir, validation)
     equipment = _load_equipment(data_dir, validation)
-    labs: list[tuple[str, derive.Lab]] = []
+    labs: list[tuple[str, Lab]] = []
     if city is not None:
         labs = _load_labs(data_dir / "labs", city, equipment, validation)
 

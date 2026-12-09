@@ -115,8 +115,9 @@ roll_scans:
       - bw
     includes_dev: true
     billing: per_roll
-    file_size_mb: 10
     file_type: jpeg
+    resolution:
+      file_size_mb: 10
     variants:
       - processes:
           - c41
@@ -153,8 +154,9 @@ roll_scans:
       - bw
     includes_dev: true
     billing: per_roll
-    file_size_mb: 20
     file_type: tiff
+    resolution:
+      file_size_mb: 20
     variants:
       - processes:
           - c41
@@ -171,8 +173,9 @@ roll_scans:
       - bw
     includes_dev: true
     billing: per_roll
-    file_size_mb: 30
     file_type: tiff
+    resolution:
+      file_size_mb: 30
     variants:
       - processes:
           - c41
@@ -189,8 +192,9 @@ roll_scans:
       - bw
     includes_dev: true
     billing: per_roll
-    file_size_mb: 40
     file_type: tiff
+    resolution:
+      file_size_mb: 40
     variants:
       - processes:
           - c41
@@ -207,8 +211,9 @@ roll_scans:
       - bw
     includes_dev: true
     billing: per_roll
-    file_size_mb: 50
     file_type: tiff
+    resolution:
+      file_size_mb: 50
     variants:
       - processes:
           - c41

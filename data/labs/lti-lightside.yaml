@@ -109,7 +109,8 @@ roll_scans:
       - bw
     includes_dev: true
     billing: per_roll
-    file_size_mb: 18
+    resolution:
+      file_size_mb: 18
     variants:
       - formats:
           - 35mm
@@ -126,7 +127,8 @@ roll_scans:
       - bw
     includes_dev: true
     billing: per_roll
-    file_size_mb: 24
+    resolution:
+      file_size_mb: 24
     variants:
       - formats:
           - 35mm
@@ -143,7 +145,8 @@ roll_scans:
       - bw
     includes_dev: true
     billing: per_roll
-    file_size_mb: 48
+    resolution:
+      file_size_mb: 48
     variants:
       - formats:
           - 35mm
@@ -160,7 +163,8 @@ roll_scans:
       - bw
     includes_dev: true
     billing: per_roll
-    file_size_mb: 80
+    resolution:
+      file_size_mb: 80
     variants:
       - formats:
           - 35mm

@@ -86,8 +86,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: jpeg
-    file_size_mb: 24
-    bit_depth: 24
+    resolution:
+      file_size_mb: 24
     variants:
       - formats:
           - 35mm
@@ -123,8 +123,9 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
-    file_size_mb: 18
-    bit_depth: 48
+    bit_depth: 16
+    resolution:
+      file_size_mb: 18
     variants:
       - processes:
           - c41
@@ -146,8 +147,9 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
-    file_size_mb: 24
-    bit_depth: 48
+    bit_depth: 16
+    resolution:
+      file_size_mb: 24
     variants:
       - processes:
           - c41

@@ -228,16 +228,12 @@ def _check_variants(scan: RollScan, ctx: str, report: Report) -> None:
 
 
 def _size_signature(scan: RollScan) -> tuple[object, ...]:
-    """The published size of an option, legacy fields included until the
-    Phase 2c migration removes them."""
+    """The published size of an option, for the split-option check."""
     pixels: list[tuple[int, int] | None] = []
     for spec in [scan.resolution, *(v.resolution for v in scan.variants or [])]:
         if spec is not None:
             pixels.append(spec.pixels)
-    pixels += [v.pixels for v in scan.variants or []]
-    file_size = scan.file_size_mb
-    if file_size is None and scan.resolution is not None:
-        file_size = scan.resolution.file_size_mb
+    file_size = scan.resolution.file_size_mb if scan.resolution else None
     return (scan.file_type, scan.bit_depth, file_size, tuple(sorted(pixels, key=str)))
 
 
@@ -282,9 +278,7 @@ def _check_bundle_developing(lab: Lab, ctx: str, report: Report) -> None:
 
 
 def _resolution_measures(scan: RollScan) -> bool:
-    """Does the option (or any variant) record a measurable size? The
-    legacy `pixels` / `file_size_mb` fields count until the Phase 2c
-    migration moves them into `resolution` (step 3)."""
+    """Does the option (or any variant) record a measurable size?"""
     specs = [scan.resolution] + [v.resolution for v in scan.variants or []]
     for spec in specs:
         if spec is not None and (
@@ -296,9 +290,7 @@ def _resolution_measures(scan: RollScan) -> bool:
             or spec.file_size_mb is not None
         ):
             return True
-    return scan.file_size_mb is not None or any(
-        v.pixels is not None or v.file_size_mb is not None for v in scan.variants or []
-    )
+    return False
 
 
 _SIZE_TOKEN = re.compile(

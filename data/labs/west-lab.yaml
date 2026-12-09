@@ -43,7 +43,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: jpeg
-    file_size_mb: 1
+    resolution:
+      file_size_mb: 1
     price: 18
   - label: Develop + Medium scan (3024x2005 px, 4-6 MB JPEG)
     formats: [35mm]
@@ -51,7 +52,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: jpeg
-    file_size_mb: 4
+    resolution:
+      file_size_mb: 4
     price: 20
   - label: Develop + Large scan (3024x2005 px, 18-20 MB TIFF)
     formats: [35mm]
@@ -59,7 +61,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
-    file_size_mb: 18
+    resolution:
+      file_size_mb: 18
     price: 22
   - label: Develop + XL scan (6048x4011 px, 145 MB TIFF)
     formats: [35mm]
@@ -67,5 +70,6 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
-    file_size_mb: 145
+    resolution:
+      file_size_mb: 145
     price: 5

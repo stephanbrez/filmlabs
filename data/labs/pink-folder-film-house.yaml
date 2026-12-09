@@ -59,7 +59,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: jpeg
-    file_size_mb: 1
+    resolution:
+      file_size_mb: 1
     scanner: noritsu-hs-1800
     price: 9
   - label: Developing + medium JPEG (3130x2075 px, ~6 MB)
@@ -68,7 +69,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: jpeg
-    file_size_mb: 6
+    resolution:
+      file_size_mb: 6
     scanner: noritsu-hs-1800
     price: 16
   - label: Developing + high JPEG (6774x4492 px, ~20 MB)
@@ -77,7 +79,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: jpeg
-    file_size_mb: 20
+    resolution:
+      file_size_mb: 20
     scanner: noritsu-hs-1800
     price: 23
   - label: Developing + 8-bit TIFF (6774x4492 px, ~90 MB)
@@ -86,8 +89,9 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
-    file_size_mb: 90
-    bit_depth: 24
+    bit_depth: 8
+    resolution:
+      file_size_mb: 90
     scanner: noritsu-hs-1800
     price: 30
   - label: Developing + 16-bit TIFF (6774x4492 px, ~180 MB)
@@ -96,8 +100,9 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
-    file_size_mb: 180
-    bit_depth: 48
+    bit_depth: 16
+    resolution:
+      file_size_mb: 180
     scanner: noritsu-hs-1800
     price: 40
   - label: Developing + low-res JPEG (1565x1037 px)
@@ -106,7 +111,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: jpeg
-    file_size_mb: 1
+    resolution:
+      file_size_mb: 1
     scanner: noritsu-hs-1800
     price: 19
   - label: Developing + medium JPEG (3130x2075 px)
@@ -115,7 +121,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: jpeg
-    file_size_mb: 6
+    resolution:
+      file_size_mb: 6
     scanner: noritsu-hs-1800
     price: 26
   - label: Developing + high JPEG (6774x4492 px)
@@ -124,7 +131,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: jpeg
-    file_size_mb: 20
+    resolution:
+      file_size_mb: 20
     scanner: noritsu-hs-1800
     price: 33
   - label: Developing + 8-bit TIFF (6774x4492 px)
@@ -133,8 +141,9 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
-    file_size_mb: 90
-    bit_depth: 24
+    bit_depth: 8
+    resolution:
+      file_size_mb: 90
     scanner: noritsu-hs-1800
     price: 40
   - label: Developing + 16-bit TIFF (6774x4492 px)
@@ -143,8 +152,9 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
-    file_size_mb: 180
-    bit_depth: 48
+    bit_depth: 16
+    resolution:
+      file_size_mb: 180
     scanner: noritsu-hs-1800
     price: 50
   - label: Scan only, low-res JPEG (1565x1037 px, ~1 MB)
@@ -153,7 +163,8 @@ roll_scans:
     includes_dev: false
     billing: per_roll
     file_type: jpeg
-    file_size_mb: 1
+    resolution:
+      file_size_mb: 1
     scanner: noritsu-hs-1800
     price: 6
   - label: Scan only, medium JPEG (3130x2075 px, ~6 MB)
@@ -162,7 +173,8 @@ roll_scans:
     includes_dev: false
     billing: per_roll
     file_type: jpeg
-    file_size_mb: 6
+    resolution:
+      file_size_mb: 6
     scanner: noritsu-hs-1800
     price: 10
   - label: Scan only, high JPEG (6774x5592 px, ~30 MB)
@@ -171,7 +183,8 @@ roll_scans:
     includes_dev: false
     billing: per_roll
     file_type: jpeg
-    file_size_mb: 30
+    resolution:
+      file_size_mb: 30
     scanner: noritsu-hs-1800
     price: 16
   - label: Scan only, 8-bit TIFF (6774x5592 px, ~90 MB)
@@ -180,8 +193,9 @@ roll_scans:
     includes_dev: false
     billing: per_roll
     file_type: tiff
-    file_size_mb: 90
-    bit_depth: 24
+    bit_depth: 8
+    resolution:
+      file_size_mb: 90
     scanner: noritsu-hs-1800
     price: 18
   - label: Scan only, 16-bit TIFF (6774x5592 px, ~180 MB)
@@ -190,8 +204,9 @@ roll_scans:
     includes_dev: false
     billing: per_roll
     file_type: tiff
-    file_size_mb: 180
-    bit_depth: 48
+    bit_depth: 16
+    resolution:
+      file_size_mb: 180
     scanner: noritsu-hs-1800
     price: 30
 

@@ -88,11 +88,11 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: jpeg
-    bit_depth: 24
     scanner: noritsu-hs-1800
     variants:
       - frame_sizes: [all]
-        pixels: [3130, 2075]
+        resolution:
+          pixels: [3130, 2075]
         price:
           - amount: 14.99
             date: 2026-12-08
@@ -103,11 +103,11 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: jpeg
-    bit_depth: 24
     scanner: noritsu-hs-1800
     variants:
       - frame_sizes: [all]
-        pixels: [6774, 4492]
+        resolution:
+          pixels: [6774, 4492]
         price:
           - amount: 24.99
             date: 2026-12-08
@@ -118,11 +118,12 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
-    bit_depth: 24
+    bit_depth: 8
     scanner: noritsu-hs-1800
     variants:
       - frame_sizes: [all]
-        pixels: [3130, 2075]
+        resolution:
+          pixels: [3130, 2075]
         price:
           - amount: 19.99
             date: 2026-12-08
@@ -133,11 +134,12 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
-    bit_depth: 24
+    bit_depth: 8
     scanner: noritsu-hs-1800
     variants:
       - frame_sizes: [all]
-        pixels: [6774, 4492]
+        resolution:
+          pixels: [6774, 4492]
         price:
           - amount: 29.99
             date: 2026-12-08
@@ -148,11 +150,12 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
-    bit_depth: 48
+    bit_depth: 16
     scanner: noritsu-hs-1800
     variants:
       - frame_sizes: [all]
-        pixels: [6774, 4492]
+        resolution:
+          pixels: [6774, 4492]
         price:
           - amount: 34.99
             date: 2026-12-08

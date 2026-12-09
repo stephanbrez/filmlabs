@@ -288,30 +288,6 @@ function specFor(
   return [null, scan.formats];
 }
 
-/** The pre-2c `pixels` / `file_size_mb` fields as a spec. Temporary:
- * the Phase 2c data migration (step 3) moves them into `resolution`. */
-function legacySpec(
-  scan: RollScan,
-  format: string,
-  frameSize: string | null,
-): ResolutionSpec | null {
-  if (frameSize != null) {
-    for (const v of scan.variants ?? []) {
-      if (!variantMatches(v, format, frameSize)) continue;
-      if (v.pixels != null) return { pixels: v.pixels };
-      if (v.file_size_mb != null) return { file_size_mb: v.file_size_mb };
-    }
-  }
-  if (scan.file_size_mb != null) return { file_size_mb: scan.file_size_mb };
-  const candidates = (scan.variants ?? [])
-    .map((v) => v.pixels)
-    .filter((p): p is [number, number] => p != null);
-  if (candidates.length) {
-    return { pixels: candidates.reduce((a, b) => (a[0] * a[1] <= b[0] * b[1] ? a : b)) };
-  }
-  return null;
-}
-
 export function resolutionFor(
   scan: RollScan,
   format: string,
@@ -319,11 +295,7 @@ export function resolutionFor(
 ): ScanResolution {
   // Never null: an option with no size information comes back with
   // confidence "unknown" (and whatever depth the file type gives).
-  let [spec, scope] = specFor(scan, format, frameSize);
-  if (spec == null) {
-    spec = legacySpec(scan, format, frameSize);
-    if (spec != null) scope = scan.formats;
-  }
+  const [spec, scope] = specFor(scan, format, frameSize);
   return deriveResolution(spec, format, scope, scan.file_type ?? null, scan.bit_depth, frameSize);
 }
 
