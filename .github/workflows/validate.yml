@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the audit diff needs the base branch
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
@@ -25,3 +27,18 @@ jobs:
         run: uv run pytest
       - name: Validate data
         run: uv run filmlabs validate
+      # Scan-size audit (plan 2c step 2): posted on every pull request
+      # that touches data/, so a class change is visible before merge.
+      - name: Audit scan sizes
+        if: github.event_name == 'pull_request'
+        run: |
+          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -q '^data/'; then
+            {
+              echo "## Scan size audit"
+              echo '```'
+              uv run filmlabs audit
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No data/ changes; audit skipped."
+          fi
