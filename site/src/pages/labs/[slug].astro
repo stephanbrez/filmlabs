@@ -6,8 +6,17 @@ import Base from "../../layouts/Base.astro";
 import SectionFrame from "../../components/SectionFrame.astro";
 import MiniMap from "../../components/MiniMap";
 import { siteData } from "../../data";
-import { lastVerified, priceChangeInfo, resolutionFor, sizeClass } from "../../lib/derive";
-import type { PriceReading } from "../../lib/types";
+import {
+  CONCRETE_FRAME_SIZES,
+  QUOTE_LEVELS,
+  lastVerified,
+  priceChangeInfo,
+  resolutionFor,
+  sizeClass,
+  standardQuotes,
+  type Quote,
+} from "../../lib/derive";
+import type { PriceReading, Process, RollFormat, ScanVariant } from "../../lib/types";
 import {
   ageText,
   dateText,
@@ -71,63 +80,164 @@ const devRows = lab.developing.map((d) => ({
   turnaround: turn(d.turnaround),
 }));
 
-interface ScanRow {
+function sourceTitle(readings: PriceReading[]): string | undefined {
+  const r = readings[0];
+  const label = SOURCE_LABEL[r.source.type] ?? r.source.type;
+  return `${label}, checked ${dateText(r.date, city.locale)}`;
+}
+
+// --- Standard price grid (plan 2.4) -------------------------------------------
+
+interface GridRow {
   label: string;
-  meta: string;
+  frameSize: string | null;
+  cells: Record<string, Quote | null>;
+}
+
+function quoteSig(quotes: Record<string, Quote | null>): string {
+  return QUOTE_LEVELS.map((level) => quotes[level]?.total ?? null).join(",");
+}
+
+const develops = (format: RollFormat, process: Process): boolean =>
+  lab.developing.some((d) => d.format === format && d.process === process) ||
+  lab.roll_scans.some(
+    (s) => s.billing === "per_roll" && s.formats.includes(format) && s.processes.includes(process),
+  );
+
+const gridRows: GridRow[] = [];
+for (const format of ["35mm", "120"] as const) {
+  for (const process of ["c41", "bw", "e6"] as const) {
+    if (!develops(format, process)) continue;
+    const rowLabel = `${format} ${PROCESS_LABEL[process]}`;
+    if (format === "35mm") {
+      gridRows.push({ label: rowLabel, frameSize: null, cells: standardQuotes(lab, format, process) });
+      continue;
+    }
+    // 120: one row per frame size if prices differ, else one row (2.4).
+    const sizes = new Set<string>();
+    for (const scan of lab.roll_scans) {
+      if (!scan.formats.includes("120") || !scan.processes.includes(process)) continue;
+      for (const variant of scan.variants ?? []) {
+        for (const fs of variant.frame_sizes) {
+          if (fs === "all") CONCRETE_FRAME_SIZES.forEach((s) => sizes.add(s));
+          else if (fs !== "unknown") sizes.add(fs);
+        }
+      }
+    }
+    const ordered = CONCRETE_FRAME_SIZES.filter((s) => sizes.has(s));
+    const sigs = new Set(
+      ordered.map((size) => quoteSig(standardQuotes(lab, "120", process, size))),
+    );
+    if (ordered.length > 1 && sigs.size > 1) {
+      for (const size of ordered) {
+        gridRows.push({
+          label: `${rowLabel} · ${size}`,
+          frameSize: size,
+          cells: standardQuotes(lab, "120", process, size),
+        });
+      }
+    } else {
+      gridRows.push({
+        label: ordered.length ? `${rowLabel} · all frame sizes` : rowLabel,
+        frameSize: null,
+        cells: standardQuotes(lab, "120", process, null),
+      });
+    }
+  }
+}
+
+const gridLevels = ["dev_only", ...QUOTE_LEVELS] as const;
+
+function cellBreakdown(q: Quote, locale: string, currency: string): string {
+  if (q.path === "dev_only") return "dev only";
+  if (q.path === "bundle" && q.devPart == null) return "bundle · dev not sold separately";
+  const dev = q.devPart != null ? `dev ${money(q.devPart, locale, currency)}` : null;
+  const scan =
+    q.scanPart != null
+      ? `scan ${money(q.scanPart, locale, currency)}${q.implied ? "*" : ""}`
+      : null;
+  return [dev, scan].filter(Boolean).join(" + ");
+}
+
+function cellTitle(q: Quote, locale: string, currency: string): string | undefined {
+  const bits: string[] = [];
+  if (q.option) bits.push(q.option.label);
+  if (q.implied) bits.push("scan price implied: bundle minus the lab's developing price");
+  if (q.devUnknown)
+    bits.push("may exclude developing: the lab doesn't say whether the scan price includes it");
+  if (q.otherTotal != null)
+    bits.push(`the other way of buying this: ${money(q.otherTotal, locale, currency)}`);
+  return bits.length ? bits.join(" · ") : undefined;
+}
+
+const hasImplied = gridRows.some((row) =>
+  gridLevels.some((level) => row.cells[level]?.implied),
+);
+const hasDevUnknown = gridRows.some((row) =>
+  gridLevels.some((level) => row.cells[level]?.devUnknown),
+);
+
+// --- "As listed by the lab" tables (plan 2.4, 4.4) -----------------------------
+
+interface ScanRow {
   frame: string | null;
   size: string;
   cls: string | null;
   price: PriceReading[];
   change: string;
-  addons: string | null;
 }
 
-function fileSizeText(scan: (typeof lab.roll_scans)[number]): string {
+interface ScanGroup {
+  label: string;
+  film: string;
+  bundle: string;
+  rowspan: number;
+  addons: string | null;
+  rows: ScanRow[];
+}
+
+function fileSizeText(scan: (typeof lab.roll_scans)[number], variant?: ScanVariant): string {
+  if (variant?.pixels) return `${variant.pixels[0]}×${variant.pixels[1]} px`;
+  if (variant?.file_size_mb != null) return `${variant.file_size_mb} MB`;
   if (scan.file_size_mb != null) return `${scan.file_size_mb} MB`;
   const px = (scan.variants ?? []).find((v) => v.pixels)?.pixels;
   return px ? `${px[0]}×${px[1]} px` : "—";
 }
 
-const scanRows: ScanRow[] = [];
-for (const scan of lab.roll_scans) {
-  const meta = scan.processes.map((p) => PROCESS_LABEL[p]).join(", ");
+const scanGroups: ScanGroup[] = lab.roll_scans.map((scan) => {
+  const film = `${scan.formats.join(", ")} · ${scan.processes.map((p) => PROCESS_LABEL[p]).join(", ")}`;
+  const bundle =
+    scan.includes_dev === true ? "yes" : scan.includes_dev === false ? "no" : "not said";
   const addons = scan.add_ons?.length
     ? scan.add_ons
         .map((a) => `${a.label} +${money(a.price[0].amount, city.locale, city.currency)}`)
         .join(" · ")
     : null;
+  const rows: ScanRow[] = [];
   if (scan.price?.length) {
     const res = scan.formats.map((f) => resolutionFor(scan, f)).find((r) => r != null);
-    scanRows.push({
-      label: scan.label,
-      meta,
+    rows.push({
       frame: null,
       size: fileSizeText(scan),
       cls: res?.size_class ?? null,
       price: scan.price,
       change: changeCell(scan.price),
-      addons,
     });
   } else {
-    let first = true;
-    for (const v of scan.variants ?? []) {
-      const mp = v.pixels ? (v.pixels[0] * v.pixels[1]) / 1e6 : null;
+    for (const variant of scan.variants ?? []) {
+      const mp = variant.pixels ? (variant.pixels[0] * variant.pixels[1]) / 1e6 : null;
       const cls = mp != null ? sizeClass(mp, scan.formats[0]) : null;
-      const size = v.pixels ? `${v.pixels[0]}×${v.pixels[1]} px` : fileSizeText(scan);
-      scanRows.push({
-        label: scan.label,
-        meta,
-        frame: v.frame_sizes.join(", "),
-        size,
+      rows.push({
+        frame: variant.frame_sizes.map((f) => (f === "all" ? "all frame sizes" : f)).join(", "),
+        size: fileSizeText(scan, variant),
         cls,
-        price: v.price,
-        change: changeCell(v.price),
-        addons: first ? addons : null,
+        price: variant.price,
+        change: changeCell(variant.price),
       });
-      first = false;
     }
   }
-}
+  return { label: scan.label, film, bundle, rowspan: rows.length, addons, rows };
+});
 
 const verified = lastVerified(lab);
 // Source label of the newest reading anywhere in the lab file.
@@ -233,8 +343,69 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
       </aside>
     </div>
 
+    <SectionFrame index={1} name="Prices">
+      {gridRows.length ? (
+        <>
+          <div class="table-box">
+            <table class="data price-grid">
+              <thead>
+                <tr>
+                  <th scope="col">Film · Process</th>
+                  <th scope="col" class="num">Dev only</th>
+                  <th scope="col" class="num">S</th>
+                  <th scope="col" class="num">M</th>
+                  <th scope="col" class="num">L</th>
+                  <th scope="col" class="num">XL</th>
+                  <th scope="col" class="num">Unknown size</th>
+                </tr>
+              </thead>
+              <tbody>
+                {gridRows.map((row) => (
+                  <tr>
+                    <th scope="row">{row.label}</th>
+                    {gridLevels.map((level) => {
+                      const q = row.cells[level] ?? null;
+                      if (!q || q.total == null) {
+                        return (
+                          <td class="num" title={q ? cellTitle(q, city.locale, city.currency) : undefined}>
+                            <span class="meta">—</span>
+                            {q?.devUnknown ? <span aria-hidden="true"> ⓘ</span> : null}
+                          </td>
+                        );
+                      }
+                      return (
+                        <td class="num" title={cellTitle(q, city.locale, city.currency)}>
+                          <span class="price mono">
+                            {priceText(q.total, q.kind, city.locale, city.currency)}
+                            {q.devUnknown ? <span aria-hidden="true"> ⓘ</span> : null}
+                          </span>
+                          <span class="cell-breakdown mono">{cellBreakdown(q, city.locale, city.currency)}</span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {hasImplied || hasDevUnknown ? (
+            <p class="meta grid-note">
+              {hasImplied ? "* scan price implied: bundle minus the lab's developing price. " : ""}
+              {hasDevUnknown ? "ⓘ may exclude developing: the lab doesn't say whether the scan price includes it." : ""}
+            </p>
+          ) : null}
+        </>
+      ) : (
+        <div class="info-card">
+          <p class="meta">No prices listed yet. {formHref ? <a href={formHref}>Tell us.</a> : null}</p>
+        </div>
+      )}
+    </SectionFrame>
+
+    <h2 class="as-listed">As listed by the lab</h2>
+
     {lab.developing.length ? (
-      <SectionFrame index={1} name="Developing">
+      <SectionFrame index={2} name="Developing">
         <div class="table-box">
           <table class="data">
             <thead>
@@ -251,7 +422,7 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
                 <tr>
                   <td>{row.format}</td>
                   <td>{row.process}</td>
-                  <td class="num">
+                  <td class="num" title={sourceTitle([row.price])}>
                     {priceText(row.price.amount, row.price.kind, city.locale, city.currency)}
                   </td>
                   <td>{row.change ? <span class="change">{row.change}</span> : <span class="meta">—</span>}</td>
@@ -263,7 +434,7 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
         </div>
       </SectionFrame>
     ) : (
-      <SectionFrame index={1} name="Developing">
+      <SectionFrame index={2} name="Developing">
         <div class="info-card">
           <p class="meta">
             No developing prices listed. {formHref ? <a href={formHref}>Tell us.</a> : null}
@@ -272,13 +443,15 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
       </SectionFrame>
     )}
 
-    <SectionFrame index={2} name="Roll scans">
-      {scanRows.length ? (
+    <SectionFrame index={3} name="Roll scans">
+      {scanGroups.length ? (
         <div class="table-box">
           <table class="data">
             <thead>
               <tr>
                 <th scope="col">Option</th>
+                <th scope="col">Bundle?</th>
+                <th scope="col">Film</th>
                 <th scope="col">File size</th>
                 <th scope="col">Size class</th>
                 <th scope="col" class="num">Price</th>
@@ -286,22 +459,27 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
               </tr>
             </thead>
             <tbody>
-              {scanRows.map((row) => (
-                <tr>
-                  <td>
-                    {row.label}
-                    {row.frame ? <span class="meta"> · {row.frame}</span> : null}
-                    <span class="meta"> · {row.meta}</span>
-                    {row.addons ? <div class="meta">Add-ons: {row.addons}</div> : null}
-                  </td>
-                  <td class="mono">{row.size}</td>
-                  <td class="mono">{row.cls ?? "—"}</td>
-                  <td class="num">
-                    {priceText(row.price[0].amount, row.price[0].kind, city.locale, city.currency)}
-                  </td>
-                  <td>{row.change ? <span class="change">{row.change}</span> : <span class="meta">—</span>}</td>
-                </tr>
-              ))}
+              {scanGroups.map((group) =>
+                group.rows.map((row, i) => (
+                  <tr>
+                    {i === 0 ? (
+                      <td rowspan={group.rowspan}>
+                        {group.label}
+                        {group.addons ? <div class="meta">Add-ons: {group.addons}</div> : null}
+                      </td>
+                      <td rowspan={group.rowspan}>{group.bundle}</td>
+                      <td rowspan={group.rowspan}>{group.film}</td>
+                    ) : null}
+                    <td class="mono">{row.frame ?? "—"}</td>
+                    <td class="mono">{row.size}</td>
+                    <td class="mono">{row.cls ?? "—"}</td>
+                    <td class="num" title={sourceTitle(row.price)}>
+                      {priceText(row.price[0].amount, row.price[0].kind, city.locale, city.currency)}
+                    </td>
+                    <td>{row.change ? <span class="change">{row.change}</span> : <span class="meta">—</span>}</td>
+                  </tr>
+                )),
+              )}
             </tbody>
           </table>
         </div>
@@ -470,6 +648,29 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
   }
   .cards > .info-card {
     flex: 1 1 300px;
+  }
+  .as-listed {
+    font-size: 22px;
+    font-weight: 700;
+    margin: var(--sp-5) 0 var(--sp-3);
+  }
+  .price-grid th[scope="row"] {
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .price-grid .price {
+    font-weight: 600;
+  }
+  .price-grid .cell-breakdown {
+    display: block;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+  .grid-note {
+    margin-top: var(--sp-2);
   }
   .spec-entry {
     margin-bottom: var(--sp-2);

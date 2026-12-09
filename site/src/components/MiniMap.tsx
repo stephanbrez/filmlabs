@@ -49,6 +49,9 @@ export default function MiniMap({ markers }: { markers: Marker[] }) {
       const el = document.createElement("div");
       el.className = "map-marker tone-low";
       el.textContent = m.label;
+      // MapLibre gives the marker aria-label "Map marker"; axe flags text
+      // that the accessible name doesn't include, so name it from the label.
+      el.setAttribute("aria-label", m.label);
       markerRefs.current.push(
         new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([m.lng, m.lat]).addTo(map),
       );
