@@ -18,8 +18,12 @@ uv run filmlabs validate
 uv run pytest
 
 cd site && npm install  # the site (Astro)
+uv run filmlabs export --out site/src/data/site.json  # data -> site JSON
 npm run dev
 ```
+
+The site build reads `site/src/data/site.json` (generated, gitignored);
+CI runs the export before `npm run build`.
 
 One-off migration scripts (already run; kept for reference):
 

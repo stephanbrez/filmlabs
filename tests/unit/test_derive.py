@@ -77,6 +77,32 @@ def test_resolution_for_scan_option() -> None:
     assert resolution.size_class == "M"
 
 
+def test_resolution_uses_variant_pixels_for_frame_size() -> None:
+    # The lab publishes exact pixel dimensions per 120 frame size
+    # (e.g. Exposure Therapy); they win over the file-size estimate.
+    reading16 = [reading(16, date(2026, 12, 1))]
+    scan_120 = scan(
+        formats=["120"],
+        file_size_mb=18,
+        bit_depth=24,
+        price=None,
+        variants=[
+            {"frame_sizes": ["645"], "pixels": [2344, 3200], "price": reading16},
+            {"frame_sizes": ["6x6"], "pixels": [3152, 3200], "price": reading16},
+        ],
+    )
+    six45 = derive.resolution_for(scan_120, "120", "645")
+    assert six45 is not None
+    assert six45.pixels == (2344, 3200)
+    assert six45.megapixels == 2344 * 3200 / 1_000_000
+    assert six45.estimated is False
+    six6 = derive.resolution_for(scan_120, "120", "6x6")
+    assert six6 is not None and six6.pixels == (3152, 3200)
+    # Without a frame size, the file-size estimate is used as before.
+    plain = derive.resolution_for(scan_120, "120")
+    assert plain is not None and plain.megapixels == 6.0
+
+
 def test_typical_examples_from_the_class_table() -> None:
     # Frontier/Noritsu basic scan -> S; HS-1800 full resolution -> L;
     # Imacon/drum -> XL.

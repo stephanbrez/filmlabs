@@ -1,0 +1,148 @@
+---
+// Base layout: film-strip header with sprocket rows (plan 4.3), shared
+// by every page. The tagline comes from the city data.
+import "@fontsource/archivo/500.css";
+import "@fontsource/archivo/700.css";
+import "@fontsource/archivo/800.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
+import "../styles/global.css";
+import { siteData } from "../data";
+
+interface Props {
+  title?: string;
+}
+
+const { city } = siteData;
+const { title = `filmlabs · ${city.name}` } = Astro.props;
+const navLinks = [
+  { href: "/", label: "Labs" },
+  { href: "/guides/scan-resolution", label: "Scan guide" },
+];
+const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
+---
+
+<html lang={city.locale.split("-")[0]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={`Film labs in ${city.name}: developing and scan prices, compared.`} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="sprockets" aria-hidden="true"></div>
+    <header class="site-header">
+      <div class="page header-row">
+        <a class="wordmark" href="/">filmlabs</a>
+        <p class="tagline edge-print">Film labs of {city.name}</p>
+        <nav class="site-nav" id="site-nav" aria-label="Main">
+          {navLinks.map((link) => <a href={link.href}>{link.label}</a>)}
+          {formHref && <a class="btn btn-edge" href={formHref}>Add or update a lab</a>}
+        </nav>
+        <button class="menu-btn" aria-expanded="false" aria-controls="site-nav">
+          <span class="sr-only">Menu</span>
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="2" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <div class="sprockets" aria-hidden="true"></div>
+    <main>
+      <slot />
+    </main>
+    <script>
+      // Mobile menu toggle: wordmark + menu button only (plan 4.3).
+      const btn = document.querySelector(".menu-btn");
+      const nav = document.getElementById("site-nav");
+      btn?.addEventListener("click", () => {
+        const open = nav?.classList.toggle("open");
+        if (btn instanceof HTMLElement) btn.setAttribute("aria-expanded", String(!!open));
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    background: var(--film);
+    color: var(--paper);
+  }
+
+  .header-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .wordmark {
+    font-size: 30px;
+    font-weight: 800;
+    text-decoration: none;
+    letter-spacing: -0.5px;
+  }
+
+  .tagline {
+    font-size: 12px;
+    color: var(--edge);
+    margin: 0;
+  }
+
+  .site-nav {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-5);
+  }
+
+  .site-nav a:not(.btn) {
+    color: var(--paper);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .site-nav a:not(.btn):hover {
+    text-decoration: underline;
+  }
+
+  .menu-btn {
+    display: none;
+    margin-left: auto;
+    width: 44px;
+    height: 44px;
+    color: var(--paper);
+    align-items: center;
+    justify-content: center;
+  }
+
+  @media (max-width: 640px) {
+    .tagline {
+      display: none;
+    }
+    .menu-btn {
+      display: inline-flex;
+    }
+    .site-nav {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      background: var(--film);
+      flex-direction: column;
+      align-items: flex-start;
+      padding: var(--sp-4) var(--page-pad);
+      z-index: 10;
+    }
+    .site-nav.open {
+      display: flex;
+    }
+    .header-row {
+      position: relative;
+    }
+  }
+</style>

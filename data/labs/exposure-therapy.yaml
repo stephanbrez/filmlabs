@@ -2,6 +2,11 @@
 # Migrated from the Notion database via the 2024 snapshot
 # (data/snapshots/notion-labs-2024.yaml); see
 # docs/migration-review.md for the per-lab review state.
+# Re-checked against the lab's site on 2026-12-09: the scan prices are
+# "Develop & Scan" bundles (includes_dev: true), the tiers are Basic /
+# Premium / Pro with published pixel dimensions per 120 frame size, and
+# E-6 is a +$10 per roll surcharge on the bundles (modeled as separate
+# E-6 options). Add-ons are the lab's "Advanced Scan Options".
 name: Exposure Therapy
 status: open
 contact:
@@ -74,72 +79,252 @@ developing:
       type: snapshot
       ref: notion-labs-2024
   turnaround: 3d
+
+# Each 120 frame-size variant of a tier costs the same; the lab publishes
+# one bundle price per tier (+$10 for E-6). The first variant anchors the
+# shared price-reading list; the rest alias it.
 roll_scans:
-- label: Low
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  - bw
-  includes_dev: unknown
+# Basic: 35mm comes off the Agfa d-Lab.1, 120 off the Noritsu HS-1800;
+# the schema carries one scanner per option, so the Agfa (35mm) is named
+# and the 120 scanner is in the notes.
+- label: Develop & Basic Scan
+  formats: [35mm, "120"]
+  processes: [c41, bw]
+  includes_dev: true
   billing: per_roll
-  price:
-  - amount: 10.99
-    date: 2026-12-05
-    source:
-      type: website
-      url: https://www.exposuretherapy.nyc/services/film-processing
-  - amount: 10
-    date: 2024-12-03
-    source:
-      type: snapshot
-      ref: notion-labs-2024
+  file_type: jpeg
+  file_size_mb: 4
   scanner: agfa-dlab-1
-- label: Medium
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  - bw
-  includes_dev: unknown
+  variants:
+  - frame_sizes: ["645"]
+    pixels: [1640, 2239]
+    price: &basic_price
+    - amount: 10.99
+      date: 2026-12-05
+      source:
+        type: website
+        url: https://www.exposuretherapy.nyc/services/film-processing
+    - amount: 10
+      date: 2024-12-03
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - frame_sizes: [6x6]
+    pixels: [1640, 1665]
+    price: *basic_price
+  - frame_sizes: [6x7]
+    pixels: [1640, 2010]
+    price: *basic_price
+  - frame_sizes: [6x9]
+    pixels: [1640, 2388]
+    price: *basic_price
+  add_ons:
+  - label: 35mm Overscan
+    price: 9
+  - label: Metadata Entry
+    price: 2
+- label: Develop & Basic Scan (E-6)
+  formats: [35mm, "120"]
+  processes: [e6]
+  includes_dev: true
   billing: per_roll
-  price:
-  - amount: 15.99
-    date: 2026-12-05
-    source:
-      type: website
-      url: https://www.exposuretherapy.nyc/services/film-processing
-  - amount: 15
-    date: 2024-12-03
-    source:
-      type: snapshot
-      ref: notion-labs-2024
+  file_type: jpeg
+  file_size_mb: 4
+  scanner: agfa-dlab-1
+  variants:
+  - frame_sizes: ["645"]
+    pixels: [1640, 2239]
+    price: &basic_e6_price
+    - amount: 20.99
+      date: 2026-12-05
+      source:
+        type: website
+        url: https://www.exposuretherapy.nyc/services/film-processing
+  - frame_sizes: [6x6]
+    pixels: [1640, 1665]
+    price: *basic_e6_price
+  - frame_sizes: [6x7]
+    pixels: [1640, 2010]
+    price: *basic_e6_price
+  - frame_sizes: [6x9]
+    pixels: [1640, 2388]
+    price: *basic_e6_price
+  add_ons:
+  - label: 35mm Overscan
+    price: 9
+  - label: Metadata Entry
+    price: 2
+
+- label: Develop & Premium Scan
+  formats: [35mm, "120"]
+  processes: [c41, bw]
+  includes_dev: true
+  billing: per_roll
+  file_type: tiff
   file_size_mb: 18
+  bit_depth: 24
   scanner: noritsu-hs-1800
-- label: High
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  - bw
-  includes_dev: unknown
+  variants:
+  - frame_sizes: ["645"]
+    pixels: [2344, 3200]
+    price: &premium_price
+    - amount: 15.99
+      date: 2026-12-05
+      source:
+        type: website
+        url: https://www.exposuretherapy.nyc/services/film-processing
+    - amount: 15
+      date: 2024-12-03
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - frame_sizes: [6x6]
+    pixels: [3152, 3200]
+    price: *premium_price
+  - frame_sizes: [6x7]
+    pixels: [2611, 3200]
+    price: *premium_price
+  - frame_sizes: [6x9]
+    pixels: [2198, 3200]
+    price: *premium_price
+  add_ons:
+  - label: 35mm Overscan
+    price: 9
+  - label: Flat Scans
+    price: 2
+  - label: 16-Bit TIFF upgrade
+    price: 3
+  - label: Metadata Entry
+    price: 2
+- label: Develop & Premium Scan (E-6)
+  formats: [35mm, "120"]
+  processes: [e6]
+  includes_dev: true
   billing: per_roll
-  price:
-  - amount: 20.99
-    date: 2026-12-05
-    source:
-      type: website
-      url: https://www.exposuretherapy.nyc/services/film-processing
-  - amount: 20
-    date: 2024-12-03
-    source:
-      type: snapshot
-      ref: notion-labs-2024
+  file_type: tiff
+  file_size_mb: 18
+  bit_depth: 24
   scanner: noritsu-hs-1800
-notes: Med scan is 18mb. Agfa for low scans, Noritsu for Med + High.
+  variants:
+  - frame_sizes: ["645"]
+    pixels: [2344, 3200]
+    price: &premium_e6_price
+    - amount: 25.99
+      date: 2026-12-05
+      source:
+        type: website
+        url: https://www.exposuretherapy.nyc/services/film-processing
+  - frame_sizes: [6x6]
+    pixels: [3152, 3200]
+    price: *premium_e6_price
+  - frame_sizes: [6x7]
+    pixels: [2611, 3200]
+    price: *premium_e6_price
+  - frame_sizes: [6x9]
+    pixels: [2198, 3200]
+    price: *premium_e6_price
+  add_ons:
+  - label: 35mm Overscan
+    price: 9
+  - label: Flat Scans
+    price: 2
+  - label: 16-Bit TIFF upgrade
+    price: 3
+  - label: Metadata Entry
+    price: 2
+
+- label: Develop & Pro Scan
+  formats: [35mm, "120"]
+  processes: [c41, bw]
+  includes_dev: true
+  billing: per_roll
+  file_type: tiff
+  file_size_mb: 87
+  bit_depth: 24
+  scanner: noritsu-hs-1800
+  variants:
+  - frame_sizes: ["645"]
+    pixels: [4824, 3533]
+    price: &pro_price
+    - amount: 20.99
+      date: 2026-12-05
+      source:
+        type: website
+        url: https://www.exposuretherapy.nyc/services/film-processing
+    - amount: 20
+      date: 2024-12-03
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - frame_sizes: [6x6]
+    pixels: [4832, 4760]
+    price: *pro_price
+  - frame_sizes: [6x7]
+    pixels: [4815, 5902]
+    price: *pro_price
+  - frame_sizes: [6x9]
+    pixels: [4903, 7139]
+    price: *pro_price
+  add_ons:
+  - label: 35mm Overscan
+    price: 9
+  - label: Flat Scans
+    price: 2
+  - label: 16-Bit TIFF upgrade
+    price: 3
+  - label: Pro Customized Color Correction
+    price: 10
+  - label: Metadata Entry
+    price: 2
+- label: Develop & Pro Scan (E-6)
+  formats: [35mm, "120"]
+  processes: [e6]
+  includes_dev: true
+  billing: per_roll
+  file_type: tiff
+  file_size_mb: 87
+  bit_depth: 24
+  scanner: noritsu-hs-1800
+  variants:
+  - frame_sizes: ["645"]
+    pixels: [4824, 3533]
+    price: &pro_e6_price
+    - amount: 30.99
+      date: 2026-12-05
+      source:
+        type: website
+        url: https://www.exposuretherapy.nyc/services/film-processing
+  - frame_sizes: [6x6]
+    pixels: [4832, 4760]
+    price: *pro_e6_price
+  - frame_sizes: [6x7]
+    pixels: [4815, 5902]
+    price: *pro_e6_price
+  - frame_sizes: [6x9]
+    pixels: [4903, 7139]
+    price: *pro_e6_price
+  add_ons:
+  - label: 35mm Overscan
+    price: 9
+  - label: Flat Scans
+    price: 2
+  - label: 16-Bit TIFF upgrade
+    price: 3
+  - label: Pro Customized Color Correction
+    price: 10
+  - label: Metadata Entry
+    price: 2
+
+notes: >-
+  Standard turnaround for most orders is 3 days; Same Day Rush is +$10 per
+  roll (drop-off cutoff 4:30pm). E-6 (slide film) adds $10 per roll and
+  takes 1-2 weeks; recorded here as separate E-6 options. C-41 push/pull
+  is +$10 per roll. 35mm Basic scans come off the Agfa d-Lab.1, 120 Basic
+  scans off the Noritsu HS-1800. 35mm Overscan uses a Fuji Frontier 340
+  with a custom negative carrier (35mm only; Basic 1200x1800, Premium
+  1800x2700, Pro 2400x3600). The lab recommends Premium scans for
+  disposable cameras. Scans are sent to the email address given at
+  drop-off. Develop & scan prices do not include paper prints.
 processing_equipment:
 - agfa-dlab-1
 - agfa-fp-1-44

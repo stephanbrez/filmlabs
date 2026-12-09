@@ -1,0 +1,382 @@
+/* Lab finder layout (plan 4.4). Imported by the Finder island. */
+
+.finder h1.finder-title {
+  font-size: 34px;
+  font-weight: 800;
+  margin: var(--sp-6) 0 var(--sp-4);
+}
+
+.finder {
+  padding-bottom: var(--sp-7);
+}
+
+/* --- Job picker --- */
+
+.job-summary {
+  display: none;
+}
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.picker-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-4);
+}
+
+.picker-group {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.picker-label {
+  font-size: 13px;
+  color: var(--ink-3);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.select {
+  font: inherit;
+  font-size: 14px;
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 1.5px solid var(--film);
+  border-radius: var(--radius);
+  background: var(--paper-hi);
+  color: var(--film);
+}
+
+.select-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.geo-note {
+  margin: 0 0 var(--sp-2);
+}
+
+/* --- Result bar --- */
+
+.result-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  border-top: 1px solid var(--rule);
+  padding-top: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.result-count {
+  margin: 0;
+  font-size: 15px;
+}
+
+.result-count .mono {
+  font-weight: 600;
+}
+
+/* --- Grid: list + map --- */
+
+.finder-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.finder-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  flex: 1 1 560px;
+  max-width: 640px;
+}
+
+/* Off cards keep full-contrast text (axe: no dimming); they signal
+   "can't do this job" with a muted background and badge instead. */
+.finder-list .list-item.off .frame-inner {
+  background: #e9e7e0;
+}
+
+.finder-list .list-item.off .checked {
+  color: var(--ink-3);
+}
+
+.finder-map {
+  flex: 999 1 560px;
+  min-width: 0;
+}
+
+.finder-grid.view-table .finder-list {
+  max-width: none;
+  flex-basis: 100%;
+}
+
+@media (min-width: 1024px) {
+  .finder-grid:not(.view-table) {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .finder-grid.view-map .finder-list {
+    display: none;
+  }
+  .finder-grid:not(.view-map) .finder-map {
+    position: sticky;
+    top: var(--sp-4);
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .finder-map .map-frame {
+    height: 420px;
+  }
+  .show-map-anchor {
+    display: none;
+  }
+}
+
+/* Map frame (plan 4.2): 10px film border, 900px tall on desktop. */
+.map-frame {
+  position: relative;
+  height: 900px;
+  background: var(--film);
+  padding: 10px;
+  border-radius: 2px;
+}
+
+.map-holder {
+  width: 100%;
+  height: 100%;
+}
+
+.map-legend {
+  position: absolute;
+  left: 22px;
+  bottom: 22px;
+  z-index: 2;
+  background: var(--paper-hi);
+  border: 1.5px solid var(--film);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* Shown instead of the canvas when WebGL is off (LibreWolf, Tor). */
+.map-fallback {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  text-align: center;
+  padding: var(--sp-4);
+  background: var(--film);
+  color: var(--paper);
+  font-size: 15px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.legend-swatch.tone-low {
+  background: var(--film);
+}
+
+.legend-swatch.tone-mid {
+  background: var(--mid);
+}
+
+.legend-swatch.tone-high {
+  background: var(--paper-hi);
+  border: 2px solid var(--mid);
+}
+
+/* --- Table view --- */
+
+.view-switch .segmented {
+  display: flex;
+}
+
+/* --- Mobile (plan 4.4) --- */
+
+@media (max-width: 639px) {
+  .finder h1.finder-title {
+    font-size: 28px;
+  }
+
+  .picker {
+    display: none;
+  }
+
+  .picker.open {
+    display: flex;
+  }
+
+  .job-summary {
+    display: flex;
+    width: 100%;
+    background: var(--film);
+    color: var(--paper);
+    border: none;
+    border-radius: var(--radius);
+    min-height: 48px;
+    justify-content: space-between;
+    margin-bottom: var(--sp-3);
+  }
+
+  .job-summary .change-link {
+    color: var(--edge);
+    font-weight: 700;
+  }
+
+  .filter-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: var(--sp-2);
+  }
+
+  .filter-row .select-label {
+    flex: none;
+  }
+
+  .finder-grid.view-map .finder-list {
+    display: none;
+  }
+
+  .finder-grid.view-list .finder-map,
+  .finder-grid.view-table .finder-map {
+    display: none;
+  }
+
+  .finder-map .map-frame {
+    height: 70vh;
+  }
+
+  .lab-frame .frame-inner {
+    padding: 12px 14px;
+  }
+}
+
+/* Between 640 and 1024px: list above, map below at 420px. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .finder-grid.view-map .finder-list {
+    display: none;
+  }
+}
+
+/* --- Lab card internals --- */
+
+.lab-card-link {
+  text-decoration: none;
+  display: block;
+}
+
+.lab-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  align-items: flex-start;
+}
+
+.lab-card-name h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+@media (max-width: 639px) {
+  .lab-card-name h2 {
+    font-size: 18px;
+  }
+}
+
+.lab-card-name .meta {
+  margin: 2px 0 0;
+}
+
+.lab-card-price {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.lab-card-price .total {
+  font-size: 26px;
+  font-weight: 600;
+}
+
+@media (max-width: 639px) {
+  .lab-card-price .total {
+    font-size: 22px;
+  }
+}
+
+.lab-card-price .breakdown {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.lab-card-price .meta {
+  font-size: 12px;
+}
+
+.lab-card-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: var(--sp-3);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.checked {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.checked.fresh {
+  color: var(--fresh);
+}
+
+.checked.mid {
+  color: var(--ink-3);
+}
+
+.checked.stale {
+  color: var(--stale);
+}

@@ -1,0 +1,523 @@
+---
+// Lab detail page (plan sections 2 and 4.4). Static; every number comes
+// from the exported site JSON, which the validator checked against the
+// lab's YAML.
+import Base from "../../layouts/Base.astro";
+import SectionFrame from "../../components/SectionFrame.astro";
+import MiniMap from "../../components/MiniMap";
+import { siteData } from "../../data";
+import { lastVerified, priceChangeInfo, resolutionFor, sizeClass } from "../../lib/derive";
+import type { PriceReading } from "../../lib/types";
+import {
+  ageText,
+  dateText,
+  freshness,
+  money,
+  monthYear,
+  phoneText,
+  priceText,
+} from "../../lib/format";
+import { hoursRows } from "../../lib/hours";
+
+const { city, equipment } = siteData;
+
+export function getStaticPaths() {
+  return siteData.labs.map((lab) => ({ params: { slug: lab.slug }, props: { lab } }));
+}
+
+type Props = { lab: LabEntry };
+type LabEntry = (typeof siteData.labs)[number];
+const { lab } = Astro.props as Props;
+const now = new Date();
+
+const PROCESS_LABEL = { c41: "C-41", bw: "B&W", e6: "E-6" } as const;
+const DELIVERY_LABEL: Record<string, string> = {
+  download: "Download",
+  email: "Email",
+  usb: "USB",
+  cd: "CD",
+  ftp: "FTP",
+};
+const SOURCE_LABEL: Record<string, string> = {
+  website: "lab website",
+  price_list: "price list (submitted)",
+  receipt: "receipt (submitted)",
+  in_person: "in person (submitted)",
+  phone: "by phone (submitted)",
+  lab_staff: "lab staff (submitted)",
+  snapshot: "2024 snapshot",
+};
+
+const equipmentName = (id: string) => equipment.find((e) => e.id === id)?.name ?? id;
+
+function turn(T: string | null | undefined): string {
+  if (!T) return "—";
+  return T === "same-day" ? "same-day" : `${T.slice(0, -1)}-day`;
+}
+
+function changeCell(readings: PriceReading[]): string {
+  const info = priceChangeInfo(readings);
+  if (!info) return "";
+  const abs = money(Math.abs(info.change), city.locale, city.currency);
+  const sign = info.change > 0 ? "+" : "−";
+  return `${sign}${abs} since ${monthYear(info.since, city.locale)}`;
+}
+
+const devRows = lab.developing.map((d) => ({
+  format: d.format,
+  process: PROCESS_LABEL[d.process],
+  price: d.price[0],
+  change: changeCell(d.price),
+  turnaround: turn(d.turnaround),
+}));
+
+interface ScanRow {
+  label: string;
+  meta: string;
+  frame: string | null;
+  size: string;
+  cls: string | null;
+  price: PriceReading[];
+  change: string;
+  addons: string | null;
+}
+
+function fileSizeText(scan: (typeof lab.roll_scans)[number]): string {
+  if (scan.file_size_mb != null) return `${scan.file_size_mb} MB`;
+  const px = (scan.variants ?? []).find((v) => v.pixels)?.pixels;
+  return px ? `${px[0]}×${px[1]} px` : "—";
+}
+
+const scanRows: ScanRow[] = [];
+for (const scan of lab.roll_scans) {
+  const meta = scan.processes.map((p) => PROCESS_LABEL[p]).join(", ");
+  const addons = scan.add_ons?.length
+    ? scan.add_ons
+        .map((a) => `${a.label} +${money(a.price[0].amount, city.locale, city.currency)}`)
+        .join(" · ")
+    : null;
+  if (scan.price?.length) {
+    const res = scan.formats.map((f) => resolutionFor(scan, f)).find((r) => r != null);
+    scanRows.push({
+      label: scan.label,
+      meta,
+      frame: null,
+      size: fileSizeText(scan),
+      cls: res?.size_class ?? null,
+      price: scan.price,
+      change: changeCell(scan.price),
+      addons,
+    });
+  } else {
+    let first = true;
+    for (const v of scan.variants ?? []) {
+      const mp = v.pixels ? (v.pixels[0] * v.pixels[1]) / 1e6 : null;
+      const cls = mp != null ? sizeClass(mp, scan.formats[0]) : null;
+      const size = v.pixels ? `${v.pixels[0]}×${v.pixels[1]} px` : fileSizeText(scan);
+      scanRows.push({
+        label: scan.label,
+        meta,
+        frame: v.frame_sizes.join(", "),
+        size,
+        cls,
+        price: v.price,
+        change: changeCell(v.price),
+        addons: first ? addons : null,
+      });
+      first = false;
+    }
+  }
+}
+
+const verified = lastVerified(lab);
+// Source label of the newest reading anywhere in the lab file.
+const allReadings: { date: string; type: string }[] = [];
+for (const d of lab.developing) {
+  for (const r of d.price) allReadings.push({ date: r.date, type: r.source.type });
+}
+for (const s of lab.roll_scans) {
+  for (const r of s.price ?? []) allReadings.push({ date: r.date, type: r.source.type });
+  for (const v of s.variants ?? []) {
+    for (const r of v.price) allReadings.push({ date: r.date, type: r.source.type });
+  }
+}
+const newestReading =
+  allReadings.sort((a, b) => (a.date < b.date ? 1 : -1))[0] ?? null;
+const newestSource = newestReading
+  ? (SOURCE_LABEL[newestReading.type] ?? newestReading.type)
+  : null;
+
+const openBadge = lab.status === "open";
+const locationsWithCoords = lab.locations.filter((l) => l.lat != null && l.lng != null);
+const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
+---
+
+<Base title={`${lab.name} · filmlabs`}>
+  <article class="page lab-page">
+    <p class="back"><a href="/">← All labs</a></p>
+    <div class="lab-head">
+      <div class="lab-intro">
+        <p class="edge-print area-label">
+          {lab.locations.map((l) => l.area).join(" · ")}
+        </p>
+        <h1>{lab.name}</h1>
+        <p class="where">
+          {openBadge ? (
+            <span class="badge badge-open" data-hours={lab.locations.map((l) => l.hours ?? "").join("||")} data-tz={city.timezone}
+              ><noscript>Open</noscript></span
+            >
+          ) : (
+            <span class={`badge ${lab.status === "closed" ? "badge-closed" : "badge-closed"}`}>
+              {lab.status === "closed" ? "Closed" : "Unverified"}
+            </span>
+          )}
+          {lab.locations[0]?.address}
+          {lab.locations[0]?.phone ? (
+            <>
+              {" · "}
+              <a class="mono" href={`tel:${lab.locations[0].phone}`}>{phoneText(lab.locations[0].phone, city.phone_region)}</a>
+            </>
+          ) : null}
+        </p>
+        <p class="links">
+          {lab.website ? <a href={lab.website} rel="noopener">Website</a> : null}
+          {lab.contact?.instagram ? (
+            <a href={`https://instagram.com/${lab.contact.instagram}`} rel="noopener">Instagram</a>
+          ) : null}
+          {lab.contact?.email ? <a href={`mailto:${lab.contact.email}`}>{lab.contact.email}</a> : null}
+        </p>
+        {lab.locations.map((loc) =>
+          loc.hours ? (
+            <div class="hours-block">
+              <table class="data hours">
+                <tbody>
+                  {hoursRows(loc.hours)?.map((row) => (
+                    <tr>
+                      <th scope="row">{row.days}</th>
+                      <td class="mono">{row.times}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {loc.hours_verified ? (
+                <p class="meta">Hours checked: {dateText(loc.hours_verified, city.locale)}</p>
+              ) : null}
+            </div>
+          ) : null
+        )}
+      </div>
+      <aside class="lab-side">
+        {locationsWithCoords.length ? (
+          <MiniMap
+            client:visible
+            markers={locationsWithCoords.map((l) => ({ lat: l.lat as number, lng: l.lng as number, label: lab.name }))}
+          />
+        ) : null}
+        <div class="info-card verified-card">
+          <h2>Prices last checked</h2>
+          {verified ? (
+            <p>
+              <span class="mono">{dateText(verified, city.locale)}</span>
+              {" · "}
+              <span class={`checked ${freshness(verified, now)}`}>{ageText(verified, now)}</span>
+            </p>
+          ) : (
+            <p class="meta">No dated prices yet.</p>
+          )}
+          {newestSource ? <p class="meta">Source: {newestSource}</p> : null}
+          {lab.minimum_charge != null ? (
+            <p class="meta">Minimum charge: {money(lab.minimum_charge, city.locale, city.currency)} per order</p>
+          ) : null}
+          {formHref ? <a class="report-link" href={formHref}>Report outdated info</a> : null}
+        </div>
+      </aside>
+    </div>
+
+    {lab.developing.length ? (
+      <SectionFrame index={1} name="Developing">
+        <div class="table-box">
+          <table class="data">
+            <thead>
+              <tr>
+                <th scope="col">Film</th>
+                <th scope="col">Process</th>
+                <th scope="col" class="num">Price</th>
+                <th scope="col">Change</th>
+                <th scope="col">Turnaround</th>
+              </tr>
+            </thead>
+            <tbody>
+              {devRows.map((row) => (
+                <tr>
+                  <td>{row.format}</td>
+                  <td>{row.process}</td>
+                  <td class="num">
+                    {priceText(row.price.amount, row.price.kind, city.locale, city.currency)}
+                  </td>
+                  <td>{row.change ? <span class="change">{row.change}</span> : <span class="meta">—</span>}</td>
+                  <td>{row.turnaround}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </SectionFrame>
+    ) : (
+      <SectionFrame index={1} name="Developing">
+        <div class="info-card">
+          <p class="meta">
+            No developing prices listed. {formHref ? <a href={formHref}>Tell us.</a> : null}
+          </p>
+        </div>
+      </SectionFrame>
+    )}
+
+    <SectionFrame index={2} name="Roll scans">
+      {scanRows.length ? (
+        <div class="table-box">
+          <table class="data">
+            <thead>
+              <tr>
+                <th scope="col">Option</th>
+                <th scope="col">File size</th>
+                <th scope="col">Size class</th>
+                <th scope="col" class="num">Price</th>
+                <th scope="col">Change</th>
+              </tr>
+            </thead>
+            <tbody>
+              {scanRows.map((row) => (
+                <tr>
+                  <td>
+                    {row.label}
+                    {row.frame ? <span class="meta"> · {row.frame}</span> : null}
+                    <span class="meta"> · {row.meta}</span>
+                    {row.addons ? <div class="meta">Add-ons: {row.addons}</div> : null}
+                  </td>
+                  <td class="mono">{row.size}</td>
+                  <td class="mono">{row.cls ?? "—"}</td>
+                  <td class="num">
+                    {priceText(row.price[0].amount, row.price[0].kind, city.locale, city.currency)}
+                  </td>
+                  <td>{row.change ? <span class="change">{row.change}</span> : <span class="meta">—</span>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div class="info-card">
+          <p class="meta">No roll scan options listed. {formHref ? <a href={formHref}>Tell us.</a> : null}</p>
+        </div>
+      )}
+    </SectionFrame>
+
+    <div class="cards">
+      <div class="info-card">
+        <h3>Specialty scans</h3>
+        {lab.specialty_scans.length ? (
+          <dl>
+            {lab.specialty_scans.map((s) => (
+              <div class="spec-entry">
+                <dt>{s.label}</dt>
+                <dd>
+                  {s.scanner ? <span class="meta">{equipmentName(s.scanner)} · </span> : null}
+                  {s.variants
+                    .map((v) =>
+                      v.price?.length
+                        ? `${v.formats.join(", ")}: ${priceText(v.price[0].amount, v.price[0].kind, city.locale, city.currency)}`
+                        : `${v.formats.join(", ")}: quote required`,
+                    )
+                    .join("; ")}
+                  {s.variants.some((v) => v.output) ? (
+                    <span class="meta"> · {s.variants.map((v) => v.output).filter(Boolean).join("; ")}</span>
+                  ) : null}
+                  {s.notes ? <span class="meta"> — {s.notes}</span> : null}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p class="meta">None listed. {formHref ? <a href={formHref}>Tell us.</a> : null}</p>
+        )}
+      </div>
+
+      <div class="info-card">
+        <h3>Sheet film</h3>
+        {lab.sheet_film ? (
+          <>
+            <p>
+              {lab.sheet_film.develops?.length
+                ? `Develops ${lab.sheet_film.develops.map((p) => PROCESS_LABEL[p]).join(", ")}`
+                : "Processes unknown"}
+              {lab.sheet_film.sizes.length ? ` · ${lab.sheet_film.sizes.join(", ")}` : null}
+            </p>
+            {lab.sheet_film.price_per_sheet?.length ? (
+              <p class="mono">
+                {priceText(
+                  lab.sheet_film.price_per_sheet[0].amount,
+                  lab.sheet_film.price_per_sheet[0].kind,
+                  city.locale,
+                  city.currency,
+                )}{" "}
+                per sheet
+              </p>
+            ) : null}
+            {lab.sheet_film.notes ? <p class="meta">{lab.sheet_film.notes}</p> : null}
+          </>
+        ) : (
+          <p class="meta">Not listed. {formHref ? <a href={formHref}>Tell us.</a> : null}</p>
+        )}
+      </div>
+
+      <div class="info-card">
+        <h3>Equipment &amp; delivery</h3>
+        <p>
+          {lab.processing_equipment.length
+            ? lab.processing_equipment.map(equipmentName).join(", ")
+            : "No equipment listed"}
+        </p>
+        <p class="meta">
+          Scans delivered: {lab.delivery.length ? lab.delivery.map((d) => DELIVERY_LABEL[d]).join(", ") : "—"}
+        </p>
+      </div>
+    </div>
+
+    {lab.notes ? (
+      <div class="info-card notes-card">
+        <h3>Notes</h3>
+        <p>{lab.notes}</p>
+      </div>
+    ) : null}
+  </article>
+</Base>
+
+<style>
+  .back {
+    margin: var(--sp-4) 0;
+  }
+  .back a {
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+  .lab-head {
+    display: flex;
+    gap: var(--sp-6);
+    align-items: flex-start;
+    margin-bottom: var(--sp-6);
+  }
+  .lab-intro {
+    flex: 999 1 520px;
+    min-width: 0;
+  }
+  .area-label {
+    color: var(--edge-dark);
+  }
+  .lab-intro h1 {
+    font-size: 52px;
+    font-weight: 800;
+    margin: var(--sp-1) 0 var(--sp-3);
+  }
+  .where,
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    align-items: center;
+    margin: 0 0 var(--sp-2);
+  }
+  .links {
+    gap: var(--sp-4);
+  }
+  .links a {
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+  .hours-block {
+    margin-top: var(--sp-3);
+  }
+  table.hours th {
+    font-size: 14px;
+    color: var(--ink-2);
+    text-align: left;
+    padding: 4px 12px 4px 0;
+    border-bottom: none;
+    font-weight: 500;
+  }
+  table.hours td {
+    padding: 4px 0;
+    border-bottom: none;
+  }
+  .lab-side {
+    flex: 1 1 320px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    max-width: 380px;
+  }
+  .verified-card h2 {
+    font-size: 16px;
+    margin-bottom: var(--sp-2);
+  }
+  .verified-card .report-link {
+    margin-top: var(--sp-3);
+  }
+  .cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-4);
+    margin-bottom: var(--sp-5);
+  }
+  .cards > .info-card {
+    flex: 1 1 300px;
+  }
+  .spec-entry {
+    margin-bottom: var(--sp-2);
+  }
+  .spec-entry dt {
+    font-weight: 700;
+  }
+  .spec-entry dd {
+    margin: 0;
+  }
+  .notes-card {
+    margin-bottom: var(--sp-6);
+  }
+  .mini-map-frame {
+    background: var(--film);
+    padding: 10px;
+    border-radius: 2px;
+  }
+  .mini-map-holder {
+    height: 220px;
+  }
+
+  @media (max-width: 900px) {
+    .lab-head {
+      flex-direction: column;
+    }
+    .lab-side {
+      max-width: none;
+      width: 100%;
+    }
+    .lab-intro h1 {
+      font-size: 34px;
+    }
+  }
+</style>
+
+<script>
+  import { isOpenNow } from "../../lib/hours";
+  // Open-now badges are computed in the browser: a static build would
+  // otherwise freeze the answer at build time.
+  const now = new Date();
+  for (const el of document.querySelectorAll<HTMLElement>("[data-hours]")) {
+    const anyOpen = (el.dataset.hours ?? "")
+      .split("||")
+      .filter(Boolean)
+      .some((hours) => isOpenNow(hours, now, el.dataset.tz ?? "UTC") === true);
+    el.textContent = anyOpen ? "Open now" : "Closed now";
+    el.classList.toggle("badge-open", anyOpen);
+    el.classList.toggle("badge-closed", !anyOpen);
+  }
+</script>
