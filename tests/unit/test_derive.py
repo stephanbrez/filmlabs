@@ -877,6 +877,70 @@ def test_match_job_from_price_propagates() -> None:
     assert match.kind == "from"
 
 
+# --- 120 detail grouping (plan 2.1) -------------------------------------------
+
+
+def detail_group_lab() -> Lab:
+    return Lab.model_validate(
+        {
+            "name": "L",
+            "locations": [{"address": "1 Test St", "area": "north"}],
+            "developing": [
+                {"format": "120", "process": "c41", "price": [reading(10, date(2026, 12, 8))]}
+            ],
+            "roll_scans": [
+                {
+                    "label": "Small",
+                    "formats": ["120"],
+                    "processes": ["c41"],
+                    "includes_dev": True,
+                    "file_type": "tiff",
+                    "bit_depth": 8,
+                    "resolution": {"file_size_mb": 33},  # 11 MP on 6x6: 8x10, "Less detail"
+                    "price": [reading(20, date(2026, 12, 8))],
+                },
+                {
+                    "label": "Large",
+                    "formats": ["120"],
+                    "processes": ["c41"],
+                    "includes_dev": True,
+                    "file_type": "tiff",
+                    "bit_depth": 8,
+                    "resolution": {"file_size_mb": 78},  # 26 MP on 6x6: 11x14, "Beyond 35mm"
+                    "price": [reading(22, date(2026, 12, 8))],
+                },
+            ],
+        }
+    )
+
+
+def test_quote_for_use_120_detail_grouping() -> None:
+    lab = detail_group_lab()
+    # The plain prints quote is the cheaper small scan; the grouping's
+    # "Keeps 120's extra detail" quote is the cheapest scan that fills
+    # the print *and* is at least "Beyond 35mm".
+    plain = derive.quote_for_use(lab, "120", "c41", "6x6", "prints-8x10")
+    assert plain is not None and plain.option is not None
+    assert plain.option.label == "Small"
+    assert plain.total == 20  # bundle: dev included
+    strict = derive.quote_for_use(lab, "120", "c41", "6x6", "prints-8x10", min_detail_rank=1)
+    assert strict is not None and strict.option is not None
+    assert strict.option.label == "Large"
+    assert strict.total == 22
+    # Biggest already prefers the larger print, detail or not.
+    assert derive.quote_for_use(
+        lab, "120", "c41", "6x6", "biggest", min_detail_rank=1
+    ) == derive.quote_for_use(lab, "120", "c41", "6x6", "biggest")
+
+
+def test_match_job_min_detail_rank() -> None:
+    lab = detail_group_lab()
+    match = derive.match_job(lab, "120", "c41", "6x6", "prints-8x10", min_detail_rank=1)
+    assert match.total == 22
+    assert match.quote is not None and match.quote.option is not None
+    assert match.quote.option.label == "Large"
+
+
 def test_match_job_frame_size_selects_variant() -> None:
     lab = Lab.model_validate(
         {
