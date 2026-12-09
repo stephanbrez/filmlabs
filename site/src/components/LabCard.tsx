@@ -1,6 +1,6 @@
 // Lab frame card in the finder list (plan 4.3): one link to the lab page.
 import type { JobMatch } from "../lib/derive";
-import { lastVerified } from "../lib/derive";
+import { lastVerified, resolutionLabel } from "../lib/derive";
 import { ageText, distanceKm, distanceText, freshness, money, priceText } from "../lib/format";
 import type { City } from "../lib/types";
 
@@ -48,15 +48,20 @@ export default function LabCard({ match, city, now, position, selected, userPos,
     }
   }
 
-  let fileSize: string | null = null;
-  if (scan) {
-    if (scan.file_size_mb != null) fileSize = `${scan.file_size_mb} MB`;
-    else if (scan.variants?.some((v) => v.pixels)) {
-      const px = scan.variants.filter((v) => v.pixels).map((v) => v.pixels!)[0];
-      fileSize = `${px[0]}×${px[1]} px`;
-    }
-  }
+  // Size class marker with its confidence and megapixels, and the file
+  // depth, per plan 2.1/2.2. The raw file size is not shown: compressed
+  // files make it misleading (plan 6.5.2).
   const resolution = match.scan?.resolution ?? null;
+  const sizeMarker = resolution ? resolutionLabel(resolution) : null;
+  const depth = resolution?.depth ?? null;
+  const sizeTitle =
+    resolution?.confidence === "unknown"
+      ? "Size not published"
+      : resolution?.confidence === "estimated"
+        ? "Estimated from a size the lab published for another frame size"
+        : resolution?.confidence === "range"
+          ? "TIFF file size with unknown bit depth: a range of both readings"
+          : undefined;
 
   return (
     <article class={`frame lab-frame${selected ? " selected" : ""}${off ? " off" : ""}`} aria-current={selected ? "true" : undefined}>
@@ -103,8 +108,17 @@ export default function LabCard({ match, city, now, position, selected, userPos,
           <div class="lab-card-bottom">
             {match.scan ? <span>{match.scan.scan.label}</span> : <span>develop only</span>}
             {match.scan ? <span class="meta-sep">·</span> : null}
-            {fileSize ? <span class="mono">{fileSize}</span> : match.scan ? <span class="mono">—</span> : null}
-            {resolution ? <span class="mono">{resolution.size_class ?? "—"}{resolution.estimated ? "*" : ""}</span> : null}
+            {sizeMarker ? (
+              <span class="mono" title={sizeTitle}>
+                {sizeMarker}
+                {resolution?.confidence === "unknown" ? <span aria-hidden="true"> ⓘ</span> : null}
+              </span>
+            ) : match.scan ? (
+              <span class="mono" title="Size not published">
+                —<span aria-hidden="true"> ⓘ</span>
+              </span>
+            ) : null}
+            {depth ? <span class="mono">{depth}</span> : null}
             <span class="meta-sep">·</span>
             <span>{turnaroundText(match.turnaround)}</span>
             {userPos && lab.locations[0]?.lat != null ? (

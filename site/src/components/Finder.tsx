@@ -7,6 +7,8 @@ import {
   hasSpecialty,
   lastVerified,
   matchJob,
+  pricePerMp,
+  resolutionLabel,
   type Job,
   type JobMatch,
   type ScanChoice,
@@ -63,7 +65,8 @@ const SPECIALTY_CHIPS: { value: string; label: string }[] = [
 
 interface State {
   job: Job;
-  sort: "total" | "per-mb" | "distance";
+  sort: "total" | "per-mp" | "distance";
+  depth: string | null; // "tiff" = TIFF or better, "16" = 16-bit only
   area: string | null;
   openNow: boolean;
   turnaround: string | null;
@@ -89,7 +92,8 @@ function parseState(search: string): State {
       process,
       scan,
     },
-    sort: (["total", "per-mb", "distance"].includes(p.get("sort") ?? "") ? p.get("sort") : "total") as State["sort"],
+    sort: (["total", "per-mp", "distance"].includes(p.get("sort") ?? "") ? p.get("sort") : "total") as State["sort"],
+    depth: p.get("depth"),
     area: p.get("area"),
     openNow: p.get("open") === "1",
     turnaround: p.get("ta"),
@@ -107,6 +111,7 @@ function stateToQuery(state: State): string {
   p.set("p", state.job.process);
   p.set("s", state.job.scan);
   p.set("sort", state.sort);
+  if (state.depth) p.set("depth", state.depth);
   if (state.area) p.set("area", state.area);
   if (state.openNow) p.set("open", "1");
   if (state.turnaround) p.set("ta", state.turnaround);
@@ -123,6 +128,7 @@ function stateToQuery(state: State): string {
 const DEFAULT_STATE: State = {
   job: { format: "35mm", frameSize: null, process: "c41", scan: "cheapest" },
   sort: "total",
+  depth: null,
   area: null,
   openNow: false,
   turnaround: null,
@@ -191,6 +197,12 @@ export default function Finder({ data }: { data: SiteData }) {
       }
       if (state.delivery.length && !state.delivery.some((d) => lab.delivery.includes(d as never)))
         return false;
+      if (state.depth) {
+        const level = m.scan?.resolution?.depth_level;
+        if (level == null) return false;
+        if (state.depth === "tiff" && level < 1) return false;
+        if (state.depth === "16" && level < 2) return false;
+      }
       if (
         state.specialties.length &&
         !state.specialties.every((chip) => hasSpecialty(lab, chip, equipmentCategories))
@@ -212,12 +224,15 @@ export default function Finder({ data }: { data: SiteData }) {
         }
         return Number.POSITIVE_INFINITY;
       }
-      if (state.sort === "per-mb") {
-        const scan = m.scan?.scan;
-        if (scan?.file_size_mb && m.scan) {
+      if (state.sort === "per-mp") {
+        if (m.scan) {
           // the scan part of the total; a bundle without a separate dev
           // price falls back to the bundle total
-          return (m.scan.scanPart ?? m.total ?? Number.POSITIVE_INFINITY) / scan.file_size_mb;
+          const perMp = pricePerMp(
+            m.scan.scanPart ?? m.total ?? Number.POSITIVE_INFINITY,
+            m.scan.resolution,
+          );
+          if (perMp != null) return perMp;
         }
         return Number.POSITIVE_INFINITY;
       }
@@ -336,7 +351,7 @@ export default function Finder({ data }: { data: SiteData }) {
               </label>
               <select id="sort" class="select" value={state.sort} onChange={(e) => set({ sort: (e.target as HTMLSelectElement).value as State["sort"] })}>
                 <option value="total">Total price</option>
-                <option value="per-mb">Price per MB</option>
+                <option value="per-mp">Price per megapixel</option>
                 <option value="distance">Distance</option>
               </select>
             </div>
@@ -356,6 +371,20 @@ export default function Finder({ data }: { data: SiteData }) {
             </label>
             <button class="chip" aria-pressed={state.openNow} onClick={() => set({ openNow: !state.openNow })}>
               Open now
+            </button>
+            <button
+              class="chip"
+              aria-pressed={state.depth === "tiff"}
+              onClick={() => set({ depth: state.depth === "tiff" ? null : "tiff" })}
+            >
+              TIFF or better
+            </button>
+            <button
+              class="chip"
+              aria-pressed={state.depth === "16"}
+              onClick={() => set({ depth: state.depth === "16" ? null : "16" })}
+            >
+              16-bit only
             </button>
             <label class="select-label">
               <span class="picker-label">Turnaround</span>
@@ -519,8 +548,10 @@ function TableView({ matches, city }: { matches: JobMatch[]; city: SiteData["cit
                     <>
                       {m.scan.scan.label}
                       {m.scan.resolution?.size_class ? (
-                        <span class="meta"> · {m.scan.resolution.size_class}</span>
-                      ) : null}
+                        <span class="meta"> · {resolutionLabel(m.scan.resolution)}</span>
+                      ) : (
+                        <span class="meta"> · size not published</span>
+                      )}
                     </>
                   ) : (
                     <span class="meta">develop only</span>

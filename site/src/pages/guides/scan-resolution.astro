@@ -47,16 +47,18 @@ import Calculator from "../../components/Calculator";
     </div>
     <h2>How the calculation works</h2>
     <p>
-      When a lab publishes pixel dimensions we use them directly. Otherwise
-      the pixel count is estimated from the file size: bytes × 8 ÷ bits per
-      pixel. When the bit depth is not published we assume 24-bit for JPEG
-      and 48-bit for TIFF, and mark the result as estimated. The largest
-      print sizes are matched against standard print sizes (4×6 up to 24×36
-      inches) with a small tolerance for rounding.
+      When a lab publishes pixel dimensions we use them directly. A TIFF
+      file size gives the pixel count only through the bit depth: an 8-bit
+      TIFF holds 3 bytes per pixel, a 16-bit TIFF 6. When the bit depth is
+      not published we show a range of both readings — the lower one
+      decides the size class — and mark the result as a range. JPEG and
+      raw file sizes never set the resolution: compression varies too
+      much. The largest print sizes are matched against standard print
+      sizes (4×6 up to 24×36 inches) with a small tolerance for rounding.
     </p>
     <p class="meta">
-      The old Notion resolution tables are kept as test cases for this
-      calculator, so the numbers match what they showed.
+      The same rules classify every lab's scans on this site, so the
+      calculator cannot disagree with the lab pages.
     </p>
   </article>
 </Base>

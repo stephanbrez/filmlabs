@@ -12,7 +12,15 @@ from dataclasses import dataclass, replace
 from datetime import date
 from typing import Literal
 
-from .schema import Developing, Lab, PriceKind, PriceReading, RollScan, ScanVariant
+from .schema import (
+    Developing,
+    Lab,
+    PriceKind,
+    PriceReading,
+    ResolutionSpec,
+    RollScan,
+    ScanVariant,
+)
 
 # Megapixel thresholds per size class (plan 6.5): upper bounds of S, M, L.
 # 35mm: S < 4, M 4-12, L 12-30, XL >= 30. 120: S < 8, M 8-25, L 25-60, XL >= 60.
@@ -22,6 +30,24 @@ _SIZE_CLASS_BOUNDS: dict[str, tuple[float, float, float]] = {
 }
 
 CLASS_RANK = {"S": 0, "M": 1, "L": 2, "XL": 3}
+
+
+def size_class(mp: float | None, film_format: str) -> str | None:
+    """Size class from megapixels and film format (plan 6.5 table)."""
+    if mp is None:
+        return None
+    bounds = _SIZE_CLASS_BOUNDS.get(film_format)
+    if bounds is None:
+        return None
+    lower, middle, upper = bounds
+    if mp < lower:
+        return "S"
+    if mp < middle:
+        return "M"
+    if mp < upper:
+        return "L"
+    return "XL"
+
 
 # Standard print sizes in inches, smallest first (plan 2.3 outputs).
 PRINT_SIZES_IN: tuple[tuple[int, int], ...] = (
@@ -34,52 +60,7 @@ PRINT_SIZES_IN: tuple[tuple[int, int], ...] = (
     (24, 36),
 )
 
-
-@dataclass(frozen=True)
-class Resolution:
-    """Resolution information for a scan option in one film format."""
-
-    megapixels: float
-    estimated: bool
-    pixels: tuple[int, int] | None
-    size_class: str | None  # None for formats without a class table
-
-
-def megapixels(
-    *,
-    pixels: tuple[int, int] | None = None,
-    file_size_mb: float | None = None,
-    bit_depth: int | None = None,
-    file_type: str | None = None,
-) -> tuple[float, bool] | None:
-    """Megapixels from stored dimensions, else estimated from file size.
-
-    Unknown bit depth: assume 24-bit for JPEG, 48-bit for TIFF, 24-bit
-    otherwise; the result is marked estimated (plan 6.5).
-    """
-    if pixels is not None:
-        return pixels[0] * pixels[1] / 1_000_000, False
-    if file_size_mb is None:
-        return None
-    if bit_depth is not None:
-        return file_size_mb * 8 / bit_depth, False
-    depth = 48 if file_type == "tiff" else 24
-    return file_size_mb * 8 / depth, True
-
-
-def size_class(megapixels_: float, film_format: str) -> str | None:
-    """Size class from megapixels and film format (plan 6.5 table)."""
-    bounds = _SIZE_CLASS_BOUNDS.get(film_format)
-    if bounds is None:
-        return None
-    lower, middle, upper = bounds
-    if megapixels_ < lower:
-        return "S"
-    if megapixels_ < middle:
-        return "M"
-    if megapixels_ < upper:
-        return "L"
-    return "XL"
+# --- Scan size and depth (plan 6.5.2) -----------------------------------------
 
 
 def _variant_matches(variant: ScanVariant, film_format: str, frame_size: str | None) -> bool:
@@ -89,61 +70,312 @@ def _variant_matches(variant: ScanVariant, film_format: str, frame_size: str | N
     return frame_size is None or frame_size in variant.frame_sizes or "all" in variant.frame_sizes
 
 
-def resolution_for(
-    scan: RollScan, film_format: str, frame_size: str | None = None
-) -> Resolution | None:
-    """Resolution for a scan option in one film format, or None.
+# Nominal image area per frame in mm (short side, long side); plan 6.5.2.
+FRAME_MM: dict[str, tuple[float, float]] = {
+    "35mm": (24.0, 36.0),
+    "645": (41.5, 56.0),
+    "6x6": (56.0, 56.0),
+    "6x7": (56.0, 69.5),
+    "6x8": (56.0, 76.0),
+    "6x9": (56.0, 84.0),
+    "6x12": (56.0, 112.0),
+    "6x17": (56.0, 168.0),
+}
 
-    ``frame_size`` selects a matching variant's published pixel
-    dimensions or file-size override (plan 6.2); without it the
-    option-level file size or smallest variant is used.
+
+def frame_aspect(film_format: str, frame_size: str | None = None) -> float | None:
+    """Long side ÷ short side of the nominal frame, or None.
+
+    120 needs a frame size; without one ("any"), 6x6 is assumed: its
+    square shape gives the smallest megapixels for a given short side,
+    so the reading never overstates.
     """
-    variant_pixels = [v.pixels for v in (scan.variants or []) if v.pixels is not None]
+    key = (frame_size if frame_size in FRAME_MM else "6x6") if film_format == "120" else film_format
+    geo = FRAME_MM.get(key)
+    return None if geo is None else geo[1] / geo[0]
+
+
+def _aspect_matches(published: float, frame: float) -> bool:
+    """S1's ±5% shape test."""
+    return abs(published - frame) / frame <= 0.05
+
+
+def bits_per_channel(bit_depth: int | None) -> int | None:
+    """Normalise a stored bit depth to bits per channel (plan 6.2): labs
+    saying "24-bit" mean 8. The total-bit values stay readable until the
+    Phase 2c data migration converts them, then the schema allows 8|16."""
+    if bit_depth is None:
+        return None
+    return {24: 8, 48: 16}.get(bit_depth, bit_depth)
+
+
+# Depth levels for display and the depth filter, lowest to highest (6.5.2).
+# "TIFF, depth unknown" counts as 8-bit TIFF for filters (lower reading).
+DEPTH_LEVELS = ("8-bit JPEG", "8-bit TIFF", "16-bit TIFF / raw")
+
+# Confidence labels (plan 2.2, 6.5.2).
+EXACT = "exact"
+CONVERTED = "converted"
+ESTIMATED = "estimated"
+RANGE = "range"
+UNKNOWN = "unknown"
+
+
+@dataclass(frozen=True)
+class Resolution:
+    """Derived size and depth for a scan option in one film format
+    (plan 6.5.2). ``mp`` is the lower reading: it decides the class,
+    filters and "best"; ``mp_high`` is set only for a range."""
+
+    mp: float | None
+    mp_high: float | None
+    confidence: str  # exact | converted | estimated | range | unknown
+    rule: str | None  # the S-rule used, "S1".."S8"; None without a spec
+    depth: str | None  # "8-bit JPEG", "8-bit TIFF", "16-bit TIFF", "raw", ...
+    depth_level: int | None  # index into DEPTH_LEVELS; None = unknown
+    depth_warning: str | None  # D3 bytes-per-pixel outside both bands
+    pixels: tuple[int, int] | None  # published, or computed for S2/S3
+    size_class: str | None  # class of the lower reading
+    size_class_high: str | None  # class of the upper reading, ranges only
+
+
+def _frame_key(film_format: str, frame_size: str | None) -> str | None:
+    """The FRAME_MM key for a format and frame size; None without
+    geometry (non-roll formats). 120 without a frame size uses 6x6."""
+    if film_format == "120":
+        return frame_size if frame_size in FRAME_MM else "6x6"
+    return film_format if film_format in FRAME_MM else None
+
+
+def _size_from_spec(
+    spec: ResolutionSpec,
+    frame_key: str | None,
+    includes_35mm: bool,
+    file_type: str | None,
+    depth_bits: int | None,
+) -> tuple[float | None, float | None, str, str | None, tuple[int, int] | None]:
+    """Size rules S1-S8, first match wins (plan 6.5.2).
+
+    ``frame_key`` is the FRAME_MM key for the format and frame size
+    (None when there is no geometry, e.g. a non-roll format). Returns
+    (mp_low, mp_high, confidence, rule, pixels). mp_low is None when the
+    rule sets no size (S7, S8).
+    """
+    if frame_key is None:  # not a roll format; size classes don't apply
+        return None, None, UNKNOWN, None, None
+    short_mm, long_mm = FRAME_MM[frame_key]
+    aspect = long_mm / short_mm
+    if spec.pixels is not None:  # S1, then S4 for a different shape
+        width, height = spec.pixels
+        published_aspect = max(width, height) / min(width, height)
+        mp = width * height / 1_000_000
+        if _aspect_matches(published_aspect, aspect):
+            return mp, None, EXACT, "S1", spec.pixels
+        # S4: keep the published short side, apply this frame's aspect;
+        # the short side gives the smallest plausible reading.
+        short = float(min(width, height))
+        long = short * aspect
+        return short * long / 1_000_000, None, ESTIMATED, "S4", None
+    if spec.megapixels is not None:
+        # S1: a bare megapixels value is read as 35mm-shaped (3:2).
+        total_px = spec.megapixels * 1_000_000
+        short = (total_px / 1.5) ** 0.5
+        if _aspect_matches(1.5, aspect):
+            return spec.megapixels, None, EXACT, "S1", (round(short), round(short * 1.5))
+        # S4 for other shapes: estimated from the 3:2 short side.
+        long = short * aspect
+        return short * long / 1_000_000, None, ESTIMATED, "S4", None
+    if spec.short_side_px is not None:  # S2: applies to every frame size
+        short = float(spec.short_side_px)
+        long = short * aspect
+        return (
+            short * long / 1_000_000,
+            None,
+            CONVERTED,
+            "S2",
+            (
+                spec.short_side_px,
+                round(long),
+            ),
+        )
+    if spec.long_side_px is not None:  # S5
+        long = float(spec.long_side_px)
+        if _aspect_matches(aspect, 1.5):
+            # A 3:2 frame: the long side is this frame's own.
+            short = long * short_mm / long_mm
+            return short * long / 1_000_000, None, CONVERTED, "S5", (round(long), round(short))
+        if includes_35mm:
+            # The lab describes a 35mm shape: take its short side, then S4.
+            short_35 = long / 1.5
+            long_f = short_35 * aspect
+            return short_35 * long_f / 1_000_000, None, ESTIMATED, "S5", None
+        short = long * short_mm / long_mm
+        return short * long / 1_000_000, None, CONVERTED, "S5", (round(short), round(long))
+    if spec.dpi is not None:  # S3: each side = DPI x mm / 25.4
+        px_long = spec.dpi * long_mm / 25.4
+        px_short = spec.dpi * short_mm / 25.4
+        return (
+            px_long * px_short / 1_000_000,
+            None,
+            CONVERTED,
+            "S3",
+            (
+                round(px_long),
+                round(px_short),
+            ),
+        )
+    if spec.file_size_mb is not None:
+        if file_type == "tiff":  # S6: uncompressed TIFF
+            if depth_bits is not None:
+                # Depth known: one reading, bytes per pixel 3 or 6.
+                bpp = 3 if depth_bits == 8 else 6
+                return spec.file_size_mb / bpp, None, ESTIMATED, "S6", None
+            # Depth unknown: a range of both readings; lower decides.
+            return (
+                spec.file_size_mb / 6,
+                spec.file_size_mb / 3,
+                RANGE,
+                "S6",
+                None,
+            )
+        # S7: JPEG or raw file size never sets size (compression varies).
+        return None, None, UNKNOWN, "S7", None
+    return None, None, UNKNOWN, "S8", None  # S8: nothing measurable
+
+
+def _depth(
+    file_type: str | None,
+    depth_bits: int | None,
+    mp_exact: float | None,
+    file_size_mb: float | None,
+) -> tuple[str | None, int | None, str | None]:
+    """Depth rules D1-D5 (plan 6.5.2). Returns (label, level, warning);
+    level is an index into DEPTH_LEVELS, None when unknown."""
+    if file_type == "jpeg":  # D1: baseline JPEG is 8 bits per channel
+        return "8-bit JPEG", 0, None
+    if depth_bits is not None:  # D2
+        if file_type == "tiff":
+            return (f"{depth_bits}-bit TIFF", 1 if depth_bits == 8 else 2, None)
+        return f"{depth_bits}-bit", 1 if depth_bits == 8 else 2, None
+    if file_type == "raw":  # D4
+        return "raw", 2, None
+    if file_type == "tiff":
+        if mp_exact is not None and file_size_mb is not None:  # D3
+            bpp = file_size_mb / mp_exact
+            if 2.55 <= bpp <= 3.45:
+                return "8-bit TIFF", 1, None
+            if 5.1 <= bpp <= 6.9:
+                return "16-bit TIFF", 2, None
+            return (
+                None,
+                None,
+                f"TIFF bytes per pixel {bpp:.2f} fits neither 8- nor 16-bit "
+                "(likely a compressed TIFF or a data error)",
+            )
+        return "TIFF, depth unknown", 1, None  # D5; lower reading for filters
+    return None, None, None  # no file_type: depth unknown
+
+
+def _spec_for(
+    scan: RollScan, film_format: str, frame_size: str | None
+) -> tuple[ResolutionSpec | None, list[str]]:
+    """The resolution spec for a job: a matching variant's spec replaces
+    the option's (plan 6.2). Without a frame size, the option's spec
+    wins, else the variant reading with the smallest MP (never
+    overstates). Returns (spec, the scope's formats)."""
+    matching: list[tuple[ResolutionSpec, list[str]]] = []
+    for variant in scan.variants or []:
+        if variant.resolution is not None and _variant_matches(variant, film_format, frame_size):
+            scope: list[str] = list(variant.formats) if variant.formats else list(scan.formats)
+            matching.append((variant.resolution, scope))
+    if frame_size is not None and matching:
+        return matching[0]
+    if scan.resolution is not None:
+        return scan.resolution, list(scan.formats)
+    if matching:
+        file_type = scan.file_type
+        depth_bits = bits_per_channel(scan.bit_depth)
+        frame_key = _frame_key(film_format, frame_size)
+        return min(
+            matching,
+            key=lambda item: (
+                _size_from_spec(item[0], frame_key, "35mm" in item[1], file_type, depth_bits)[0]
+                or 0.0
+            ),
+        )
+    return None, list(scan.formats)
+
+
+def _legacy_spec(scan: RollScan, film_format: str, frame_size: str | None) -> ResolutionSpec | None:
+    """The pre-2c `pixels` / `file_size_mb` fields as a spec. Temporary:
+    the Phase 2c data migration (step 3) moves them into `resolution`."""
     if frame_size is not None:
         for variant in scan.variants or []:
             if not _variant_matches(variant, film_format, frame_size):
                 continue
             if variant.pixels is not None:
-                width, height = variant.pixels
-                return Resolution(
-                    megapixels=width * height / 1_000_000,
-                    estimated=False,
-                    pixels=variant.pixels,
-                    size_class=size_class(width * height / 1_000_000, film_format),
-                )
+                return ResolutionSpec(pixels=variant.pixels)
             if variant.file_size_mb is not None:
-                mp = megapixels(
-                    pixels=None,
-                    file_size_mb=variant.file_size_mb,
-                    bit_depth=scan.bit_depth,
-                    file_type=scan.file_type,
-                )
-                if mp is not None:
-                    value, estimated = mp
-                    return Resolution(
-                        megapixels=value,
-                        estimated=estimated,
-                        pixels=None,
-                        size_class=size_class(value, film_format),
-                    )
-    mp = megapixels(
-        pixels=None,
-        file_size_mb=scan.file_size_mb,
-        bit_depth=scan.bit_depth,
-        file_type=scan.file_type,
+                return ResolutionSpec(file_size_mb=variant.file_size_mb)
+    if scan.file_size_mb is not None:
+        return ResolutionSpec(file_size_mb=scan.file_size_mb)
+    candidates = [v.pixels for v in scan.variants or [] if v.pixels is not None]
+    if candidates:
+        return ResolutionSpec(pixels=min(candidates, key=lambda p: p[0] * p[1]))
+    return None
+
+
+def derive_resolution(
+    spec: ResolutionSpec | None,
+    film_format: str,
+    scope_formats: list[str],
+    file_type: str | None,
+    bit_depth: int | None,
+    frame_size: str | None = None,
+) -> Resolution:
+    """Size (S1-S8) and depth (D1-D5) for one spec, format and frame size."""
+    depth_bits = bits_per_channel(bit_depth)
+    includes_35mm = "35mm" in scope_formats
+    mp_low, mp_high, confidence, rule, pixels = _size_from_spec(
+        spec or ResolutionSpec(not_published="n/a"),
+        _frame_key(film_format, frame_size),
+        includes_35mm,
+        file_type,
+        depth_bits,
     )
-    if mp is None and variant_pixels:
-        width, height = min(variant_pixels, key=lambda p: p[0] * p[1])
-        mp = width * height / 1_000_000, False
-    if mp is None:
-        return None
-    value, estimated = mp
+    if spec is None:
+        rule = None
+        confidence = UNKNOWN
+    mp_exact = mp_low if confidence == EXACT else None
+    depth, depth_level, depth_warning = _depth(
+        file_type, depth_bits, mp_exact, spec.file_size_mb if spec else None
+    )
     return Resolution(
-        megapixels=value,
-        estimated=estimated,
-        pixels=min(variant_pixels, key=lambda p: p[0] * p[1]) if variant_pixels else None,
-        size_class=size_class(value, film_format),
+        mp=mp_low,
+        mp_high=mp_high,
+        confidence=confidence,
+        rule=rule,
+        depth=depth,
+        depth_level=depth_level,
+        depth_warning=depth_warning,
+        pixels=pixels,
+        size_class=size_class(mp_low, film_format) if mp_low is not None else None,
+        size_class_high=size_class(mp_high, film_format) if mp_high is not None else None,
     )
+
+
+def resolution_for(scan: RollScan, film_format: str, frame_size: str | None = None) -> Resolution:
+    """Derived size and depth for a scan option in one film format.
+
+    Never None: an option with no size information comes back with
+    confidence ``unknown`` (and whatever depth the file type gives).
+    """
+    spec, scope = _spec_for(scan, film_format, frame_size)
+    if spec is None:
+        spec = _legacy_spec(scan, film_format, frame_size)
+        if spec is not None:
+            scope = list(scan.formats)
+    return derive_resolution(spec, film_format, scope, scan.file_type, scan.bit_depth, frame_size)
 
 
 # --- Prices ------------------------------------------------------------------
@@ -192,11 +424,12 @@ def last_verified(lab: Lab) -> date | None:
     return max(dates) if dates else None
 
 
-def price_per_mb(price: float, file_size_mb: float | None) -> float | None:
-    """Current price per MB (plan 6.5); None without a file size."""
-    if file_size_mb is None or file_size_mb <= 0:
+def price_per_mp(price: float, resolution: Resolution | None) -> float | None:
+    """Current price per megapixel (plan 6.5); the lower reading of a
+    range. None when the size is unknown."""
+    if resolution is None or resolution.mp is None or resolution.mp <= 0:
         return None
-    return price / file_size_mb
+    return price / resolution.mp
 
 
 def job_total(
@@ -284,29 +517,6 @@ def roll_scans_for(lab: Lab, film_format: str, process: str) -> list[RollScan]:
         for scan in lab.roll_scans
         if scan.billing == "per_roll" and film_format in scan.formats and process in scan.processes
     ]
-
-
-def cheapest_roll_scan(lab: Lab, film_format: str, process: str) -> tuple[RollScan, float] | None:
-    """Lowest current per-roll price for the job (plan 6.5)."""
-    return _extreme_roll_scan(lab, film_format, process, maxima=False)
-
-
-def best_roll_scan(lab: Lab, film_format: str, process: str) -> tuple[RollScan, float] | None:
-    """Highest current per-roll price for the job (plan 6.5)."""
-    return _extreme_roll_scan(lab, film_format, process, maxima=True)
-
-
-def _extreme_roll_scan(
-    lab: Lab, film_format: str, process: str, *, maxima: bool
-) -> tuple[RollScan, float] | None:
-    candidates = [
-        (scan, price)
-        for scan in roll_scans_for(lab, film_format, process)
-        if (price := scan_price_for(scan)) is not None
-    ]
-    if not candidates:
-        return None
-    return max(candidates, key=lambda c: c[1]) if maxima else min(candidates, key=lambda c: c[1])
 
 
 # --- Standard quotes (plan 6.5.1) ---------------------------------------------
@@ -538,19 +748,22 @@ def match_job(
             and CLASS_RANK[q.resolution.size_class] >= min_rank
         ]
     elif scan == "best":
-        # Highest size class the lab offers (then the larger pixel count
-        # or file size); price only breaks ties (plan 2.1). Options with
-        # no size information are never best if a sized option exists.
-        sized: list[tuple[str, float, Quote]] = []
+        # Highest size class the lab offers (lower reading), then the
+        # larger megapixels, then the higher depth level; price only
+        # breaks ties (plan 2.1, 6.5). Options with no size information
+        # are never best if a sized option exists.
+        sized: list[tuple[str, float, int, Quote]] = []
         for q in candidates:
             res = q.resolution
             if res is not None and res.size_class is not None:
-                sized.append((res.size_class, res.megapixels, q))
+                sized.append((res.size_class, res.mp or 0.0, res.depth_level or -1, q))
         if sized:
-            top_rank = max(CLASS_RANK[cls] for cls, _, _ in sized)
-            top_pool = [(mp, q) for cls, mp, q in sized if CLASS_RANK[cls] == top_rank]
-            largest = max(mp for mp, _ in top_pool)
-            pool = [q for mp, q in top_pool if mp == largest]
+            top_rank = max(CLASS_RANK[cls] for cls, _, _, _ in sized)
+            top_pool = [(mp, lvl, q) for cls, mp, lvl, q in sized if CLASS_RANK[cls] == top_rank]
+            largest = max(mp for mp, _, _ in top_pool)
+            top_pool = [(mp, lvl, q) for mp, lvl, q in top_pool if mp == largest]
+            deepest = max(lvl for _, lvl, _ in top_pool)
+            pool = [q for _, lvl, q in top_pool if lvl == deepest]
         else:
             pool = candidates
     else:
@@ -600,37 +813,31 @@ def largest_standard_print(pixels: tuple[int, int], dpi: int) -> tuple[int, int]
 
 
 def calculator_report(
-    pixels: tuple[int, int] | None,
-    file_size_mb: float | None,
+    spec: ResolutionSpec,
     bit_depth: int | None,
     file_type: str | None,
     film_format: str,
 ) -> dict[str, object]:
-    """Everything the scan resolution guide shows for one input set."""
-    mp = megapixels(
-        pixels=pixels, file_size_mb=file_size_mb, bit_depth=bit_depth, file_type=file_type
-    )
-    if mp is None:
-        return {"megapixels": None, "estimated": None, "size_class": None}
-    value, estimated = mp
-    resolved_pixels = pixels
-    if resolved_pixels is None and file_size_mb is not None:
-        # Back out a square pixel count from the estimate for print sizes.
-        depth = bit_depth if bit_depth is not None else (48 if file_type == "tiff" else 24)
-        total_px = file_size_mb * 8_000_000 / depth
-        side = int(total_px**0.5)
-        resolved_pixels = (side, side)
+    """Everything the scan guide's calculator shows for one input set
+    (plan 2.3). Built on the same S/D rules that classify lab scans, so
+    the guide and the site cannot disagree."""
+    resolution = derive_resolution(spec, film_format, [film_format], file_type, bit_depth)
     report: dict[str, object] = {
-        "megapixels": value,
-        "estimated": estimated,
-        "size_class": size_class(value, film_format),
-        "pixels": resolved_pixels,
+        "megapixels": resolution.mp,
+        "megapixels_high": resolution.mp_high,
+        "confidence": resolution.confidence,
+        "rule": resolution.rule,
+        "size_class": resolution.size_class,
+        "size_class_high": resolution.size_class_high,
+        "depth": resolution.depth,
+        "depth_level": resolution.depth_level,
+        "pixels": resolution.pixels,
     }
-    if resolved_pixels is not None:
+    if resolution.pixels is not None:
         for dpi in (300, 200):
-            width_in, height_in = print_at_dpi(resolved_pixels, dpi)
+            width_in, height_in = print_at_dpi(resolution.pixels, dpi)
             report[f"print_{dpi}dpi"] = {
                 "inches": (round(width_in, 1), round(height_in, 1)),
-                "standard": largest_standard_print(resolved_pixels, dpi),
+                "standard": largest_standard_print(resolution.pixels, dpi),
             }
     return report

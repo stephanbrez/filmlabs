@@ -12,11 +12,12 @@ import {
   lastVerified,
   priceChangeInfo,
   resolutionFor,
-  sizeClass,
+  resolutionLabel,
   standardQuotes,
   type Quote,
+  type ScanResolution,
 } from "../../lib/derive";
-import type { PriceReading, Process, RollFormat, ScanVariant } from "../../lib/types";
+import type { PriceReading, Process, RollFormat, ResolutionSpec, ScanVariant } from "../../lib/types";
 import {
   ageText,
   dateText,
@@ -54,6 +55,7 @@ const SOURCE_LABEL: Record<string, string> = {
   in_person: "in person (submitted)",
   phone: "by phone (submitted)",
   lab_staff: "lab staff (submitted)",
+  sample_file: "sample file (submitted)",
   snapshot: "2024 snapshot",
 };
 
@@ -170,6 +172,18 @@ function cellTitle(q: Quote, locale: string, currency: string): string | undefin
   return bits.length ? bits.join(" · ") : undefined;
 }
 
+// The size line under each grid cell (plan 2.4): the file depth, with
+// the ≈/range markers of 2.2 when the class is not a confident single
+// class. A range sits in its lower class's column, marked with the range.
+function cellSize(q: Quote): string {
+  const res = q.resolution;
+  if (!res) return "—";
+  const marker = resolutionLabel(res);
+  if (res.confidence === "range") return `${marker} · 8- or 16-bit`;
+  if (res.confidence === "estimated") return `${marker} · ${res.depth ?? "depth unknown"}`;
+  return res.depth ?? "size not published";
+}
+
 const hasImplied = gridRows.some((row) =>
   gridLevels.some((level) => row.cells[level]?.implied),
 );
@@ -183,6 +197,7 @@ interface ScanRow {
   frame: string | null;
   size: string;
   cls: string | null;
+  depth: string | null;
   price: PriceReading[];
   change: string;
 }
@@ -196,12 +211,27 @@ interface ScanGroup {
   rows: ScanRow[];
 }
 
-function fileSizeText(scan: (typeof lab.roll_scans)[number], variant?: ScanVariant): string {
-  if (variant?.pixels) return `${variant.pixels[0]}×${variant.pixels[1]} px`;
-  if (variant?.file_size_mb != null) return `${variant.file_size_mb} MB`;
-  if (scan.file_size_mb != null) return `${scan.file_size_mb} MB`;
-  const px = (scan.variants ?? []).find((v) => v.pixels)?.pixels;
-  return px ? `${px[0]}×${px[1]} px` : "—";
+/** The size exactly as the lab publishes it, from `resolution` (plan 6.2). */
+function publishedSizeText(spec: ResolutionSpec | null | undefined): string {
+  if (!spec) return "—";
+  if (spec.pixels) return `${spec.pixels[0]}×${spec.pixels[1]} px`;
+  if (spec.megapixels != null) return `${spec.megapixels} MP`;
+  if (spec.short_side_px != null) return `${spec.short_side_px} px short side`;
+  if (spec.long_side_px != null) return `${spec.long_side_px} px long side`;
+  if (spec.dpi != null) return `${spec.dpi} DPI`;
+  if (spec.file_size_mb != null) return `${spec.file_size_mb} MB`;
+  if (spec.not_published) return "not published";
+  return "—";
+}
+
+/** The spec a row shows: a variant's own resolution, else the option's. */
+function rowSpec(
+  scan: (typeof lab.roll_scans)[number],
+  variant?: ScanVariant,
+): ResolutionSpec | null {
+  if (variant?.resolution) return variant.resolution;
+  if (scan.resolution) return scan.resolution;
+  return (scan.variants ?? []).find((v) => v.resolution)?.resolution ?? null;
 }
 
 const scanGroups: ScanGroup[] = lab.roll_scans.map((scan) => {
@@ -215,22 +245,27 @@ const scanGroups: ScanGroup[] = lab.roll_scans.map((scan) => {
     : null;
   const rows: ScanRow[] = [];
   if (scan.price?.length) {
-    const res = scan.formats.map((f) => resolutionFor(scan, f)).find((r) => r != null);
+    // One price for every frame size: show the format the class table
+    // covers first; the standard grid has the per-job view.
+    const res = resolutionFor(scan, scan.formats[0]);
     rows.push({
       frame: null,
-      size: fileSizeText(scan),
-      cls: res?.size_class ?? null,
+      size: publishedSizeText(rowSpec(scan)),
+      cls: resolutionLabel(res),
+      depth: res.depth,
       price: scan.price,
       change: changeCell(scan.price),
     });
   } else {
     for (const variant of scan.variants ?? []) {
-      const mp = variant.pixels ? (variant.pixels[0] * variant.pixels[1]) / 1e6 : null;
-      const cls = mp != null ? sizeClass(mp, scan.formats[0]) : null;
+      const frameSize =
+        variant.frame_sizes.find((f) => f !== "all" && f !== "unknown") ?? null;
+      const res = resolutionFor(scan, scan.formats[0], frameSize);
       rows.push({
         frame: variant.frame_sizes.map((f) => (f === "all" ? "all frame sizes" : f)).join(", "),
-        size: fileSizeText(scan, variant),
-        cls,
+        size: publishedSizeText(rowSpec(scan, variant)),
+        cls: resolutionLabel(res),
+        depth: res.depth,
         price: variant.price,
         change: changeCell(variant.price),
       });
@@ -380,6 +415,7 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
                             {q.devUnknown ? <span aria-hidden="true"> ⓘ</span> : null}
                           </span>
                           <span class="cell-breakdown mono">{cellBreakdown(q, city.locale, city.currency)}</span>
+                          <span class="cell-breakdown mono">{cellSize(q)}</span>
                         </td>
                       );
                     })}
@@ -472,7 +508,10 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
                     ) : null}
                     <td class="mono">{row.frame ?? "—"}</td>
                     <td class="mono">{row.size}</td>
-                    <td class="mono">{row.cls ?? "—"}</td>
+                    <td class="mono">
+                      {row.cls ?? "—"}
+                      {row.depth ? <div class="meta">{row.depth}</div> : null}
+                    </td>
                     <td class="num" title={sourceTitle(row.price)}>
                       {priceText(row.price[0].amount, row.price[0].kind, city.locale, city.currency)}
                     </td>

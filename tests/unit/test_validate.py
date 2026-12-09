@@ -221,11 +221,11 @@ def test_includes_dev_unknown_warns(tmp_path: Path) -> None:
 def test_scan_without_size_info_warns(tmp_path: Path) -> None:
     data_dir = city_copy(tmp_path)
     lab = load_lab(data_dir)
-    del first(lab, "roll_scans")["file_size_mb"], first(lab, "roll_scans")["bit_depth"]
+    del first(lab, "roll_scans")["resolution"]
     save_lab(data_dir, lab)
     report = validate_all(data_dir)
     assert report.ok
-    assert any("no size information" in w for w in report.warnings)
+    assert any("no resolution" in w for w in report.warnings)
 
 
 def test_from_price_warns(tmp_path: Path) -> None:
@@ -295,7 +295,7 @@ def test_old_website_sourced_price_warns(tmp_path: Path) -> None:
 def test_higher_class_cheaper_warns(tmp_path: Path) -> None:
     data_dir = city_copy(tmp_path)
     lab = load_lab(data_dir)
-    # Standard is 6 MP (class M) at $18; add a 60 MP option (XL) at $10.
+    # Standard is 6 MP (class M) at $18; add a 48 MP option (XL) at $10.
     first(lab, "roll_scans")["price"] = 18
     scans = cast(list[dict[str, object]], lab["roll_scans"])
     scans.append(
@@ -305,8 +305,7 @@ def test_higher_class_cheaper_warns(tmp_path: Path) -> None:
             "processes": ["c41"],
             "includes_dev": True,
             "file_type": "jpeg",
-            "file_size_mb": 45,
-            "bit_depth": 24,
+            "resolution": {"pixels": [8000, 6000]},
             "price": 10,
         }
     )
@@ -378,7 +377,7 @@ def test_format_matched_by_no_variant(tmp_path: Path) -> None:
 def test_split_options_warn(tmp_path: Path) -> None:
     data_dir = city_copy(tmp_path)
     lab = load_lab(data_dir)
-    # Standard is a bundle at 18 MB; a second bundle with the same size
+    # Standard is a bundle at 6 MP; a second bundle with the same size
     # and coverage under a different label looks like one product split.
     _append_scan(
         lab,
@@ -388,8 +387,7 @@ def test_split_options_warn(tmp_path: Path) -> None:
             "processes": ["c41"],
             "includes_dev": True,
             "file_type": "jpeg",
-            "file_size_mb": 18,
-            "bit_depth": 24,
+            "resolution": {"pixels": [3000, 2000]},
             "price": 18,
         },
     )

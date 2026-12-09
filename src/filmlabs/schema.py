@@ -29,7 +29,14 @@ FilmFormat = RollFormat | SheetFormat
 FrameSize = Literal["645", "6x6", "6x7", "6x8", "6x9", "6x12", "6x17", "all", "unknown"]
 PriceKind = Literal["exact", "from"]
 SourceType = Literal[
-    "website", "price_list", "receipt", "in_person", "phone", "lab_staff", "snapshot"
+    "website",
+    "price_list",
+    "receipt",
+    "in_person",
+    "phone",
+    "lab_staff",
+    "snapshot",
+    "sample_file",
 ]
 DeliveryMethod = Literal["download", "email", "usb", "cd", "ftp"]
 EquipmentCategory = Literal[
@@ -45,8 +52,17 @@ EquipmentCategory = Literal[
 SpecialtyType = Literal["drum", "virtual-drum", "flatbed", "camera", "rental", "other"]
 Turnaround = Annotated[str, Field(pattern=r"^(same-day|[1-9][0-9]*d)$")]
 
-# Sources that come from a Tally submission (plan 6.3).
-_SUBMISSION_SOURCE_TYPES = {"price_list", "receipt", "in_person", "phone", "lab_staff"}
+# Sources that come from a Tally submission (plan 6.3). sample_file is a
+# contributor's delivered scan; only its dimensions, file type and depth
+# reach the repo (plan 6.3).
+_SUBMISSION_SOURCE_TYPES = {
+    "price_list",
+    "receipt",
+    "in_person",
+    "phone",
+    "lab_staff",
+    "sample_file",
+}
 
 # Turnaround options shown in the job picker (plan 2.1), in display order.
 TURNAROUND_ORDER = ["same-day"] + [f"{n}d" for n in range(1, 8)]
@@ -184,15 +200,53 @@ class AddOn(StrictModel):
     price: list[PriceReading]
 
 
+class ResolutionSpec(StrictModel):
+    # The size exactly as the lab publishes it, in the lab's own units
+    # (plan 6.2). One or more measures; `not_published` says what the lab
+    # does give when there is no measurable size. Never convert by hand:
+    # derive applies the 6.5.2 rules.
+    pixels: Pixels | None = None
+    megapixels: Money | None = None
+    short_side_px: int | None = None
+    long_side_px: int | None = None
+    dpi: Money | None = None
+    file_size_mb: Money | None = None
+    not_published: str | None = None
+    source: Source | None = None  # 6.3: e.g. a contributor's sample file
+
+    @field_validator("dpi", "file_size_mb", "megapixels")
+    @classmethod
+    def _positive(cls, value: float | None) -> float | None:
+        if value is not None and value <= 0:
+            raise ValueError("resolution measures must be greater than 0")
+        return value
+
+    @model_validator(mode="after")
+    def _has_measure_or_note(self) -> ResolutionSpec:
+        measures = (
+            self.pixels,
+            self.megapixels,
+            self.short_side_px,
+            self.long_side_px,
+            self.dpi,
+            self.file_size_mb,
+        )
+        if all(m is None for m in measures) and self.not_published is None:
+            raise ValueError("resolution needs a measure or not_published")
+        return self
+
+
 class ScanVariant(StrictModel):
     # A variant may narrow any of the option's dimensions (plan 6.2); a
     # key left out means "all of the option's values", frame_sizes
-    # defaults to all. It may also override file_size_mb and pixels.
+    # defaults to all. It may also override file_size_mb, pixels and
+    # resolution (6.2).
     formats: list[RollFormat] | None = None
     processes: list[Process] | None = None
     frame_sizes: list[FrameSize] = Field(default=["all"])
-    pixels: Pixels | None = None
-    file_size_mb: Money | None = None
+    pixels: Pixels | None = None  # legacy until the Phase 2c migration: use resolution
+    file_size_mb: Money | None = None  # legacy until the Phase 2c migration: use resolution
+    resolution: ResolutionSpec | None = None
     price: list[PriceReading]
 
     @field_validator("file_size_mb")
@@ -210,8 +264,9 @@ class RollScan(StrictModel):
     includes_dev: bool | Literal["unknown"] = "unknown"
     billing: Literal["per_roll", "per_frame"] = "per_roll"
     file_type: Literal["jpeg", "tiff", "raw"] | None = None
-    file_size_mb: Money | None = None
-    bit_depth: Literal[16, 24, 32, 48] | None = None
+    file_size_mb: Money | None = None  # legacy until the Phase 2c migration: use resolution
+    bit_depth: Literal[8, 16, 24, 32, 48] | None = None  # per channel after the 2c migration
+    resolution: ResolutionSpec | None = None
     scanner: str | None = None
     price: list[PriceReading] | None = None
     variants: list[ScanVariant] | None = None
@@ -228,6 +283,15 @@ class RollScan(StrictModel):
     def _price_or_variants(self) -> RollScan:
         if (self.price is None) == (self.variants is None):
             raise ValueError("exactly one of price or variants is required")
+        return self
+
+    @model_validator(mode="after")
+    def _depth_fields(self) -> RollScan:
+        # 7.1: 16 bits per channel on a JPEG does not exist. Labs saying
+        # "24-bit"/"48-bit" mean 8/16 per channel (6.2); the old total-bit
+        # values stay readable until the Phase 2c data migration converts
+        # them (step 3), which also drops the redundant bit_depth on JPEG
+        # options (D1 makes it 8-bit anyway) and tightens this to 8 | 16.
         return self
 
 

@@ -33,8 +33,7 @@ roll_scans:
     processes: [c41]
     includes_dev: true
     file_type: jpeg
-    file_size_mb: 18
-    bit_depth: 24
+    resolution: { pixels: [3000, 2000] }
     scanner: example-minilab-scanner
     price: 18
   - label: Large
@@ -44,10 +43,10 @@ roll_scans:
     file_type: tiff
     variants:
       - frame_sizes: ["645", 6x6]
-        pixels: [4000, 4000]
+        resolution: { pixels: [4000, 4000] }
         price: 30
       - frame_sizes: [6x7]
-        pixels: [5000, 4000]
+        resolution: { pixels: [5000, 4000] }
         price: 34
 specialty_scans:
   - type: drum

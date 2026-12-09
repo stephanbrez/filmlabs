@@ -24,6 +24,7 @@ from .schema import (
     EquipmentEntry,
     Lab,
     PriceReading,
+    ResolutionSpec,
     RollScan,
     ScanVariant,
     ShorthandError,
@@ -227,12 +228,17 @@ def _check_variants(scan: RollScan, ctx: str, report: Report) -> None:
 
 
 def _size_signature(scan: RollScan) -> tuple[object, ...]:
-    return (
-        scan.file_type,
-        scan.bit_depth,
-        scan.file_size_mb,
-        tuple(sorted(v.pixels for v in scan.variants or [] if v.pixels is not None)),
-    )
+    """The published size of an option, legacy fields included until the
+    Phase 2c migration removes them."""
+    pixels: list[tuple[int, int] | None] = []
+    for spec in [scan.resolution, *(v.resolution for v in scan.variants or [])]:
+        if spec is not None:
+            pixels.append(spec.pixels)
+    pixels += [v.pixels for v in scan.variants or []]
+    file_size = scan.file_size_mb
+    if file_size is None and scan.resolution is not None:
+        file_size = scan.resolution.file_size_mb
+    return (scan.file_type, scan.bit_depth, file_size, tuple(sorted(pixels, key=str)))
 
 
 def _check_split_options(lab: Lab, ctx: str, report: Report) -> None:
@@ -244,7 +250,7 @@ def _check_split_options(lab: Lab, ctx: str, report: Report) -> None:
     for a, b in [(a, b) for i, a in enumerate(lab.roll_scans) for b in lab.roll_scans[i + 1 :]]:
         if a.includes_dev != b.includes_dev or _size_signature(a) != _size_signature(b):
             continue
-        if a.file_size_mb is None and not any(v.pixels for v in a.variants or []):
+        if not _resolution_measures(a):
             continue  # no published size: not evidence of "the same size"
         shared = sorted(set(a.formats) & set(b.formats))
         shared_processes = sorted(set(a.processes) & set(b.processes))
@@ -275,9 +281,113 @@ def _check_bundle_developing(lab: Lab, ctx: str, report: Report) -> None:
             )
 
 
+def _resolution_measures(scan: RollScan) -> bool:
+    """Does the option (or any variant) record a measurable size? The
+    legacy `pixels` / `file_size_mb` fields count until the Phase 2c
+    migration moves them into `resolution` (step 3)."""
+    specs = [scan.resolution] + [v.resolution for v in scan.variants or []]
+    for spec in specs:
+        if spec is not None and (
+            spec.pixels is not None
+            or spec.megapixels is not None
+            or spec.short_side_px is not None
+            or spec.long_side_px is not None
+            or spec.dpi is not None
+            or spec.file_size_mb is not None
+        ):
+            return True
+    return scan.file_size_mb is not None or any(
+        v.pixels is not None or v.file_size_mb is not None for v in scan.variants or []
+    )
+
+
+_SIZE_TOKEN = re.compile(
+    r"\d{3,5}\s*[x\u00d7]\s*\d{3,5}"  # pixel dimensions
+    r"|\d+(?:\.\d+)?\s*(?:MP|MB)"
+    r"|\d+\s*DPI"
+    r"|\d+\s*px"
+    r"|\b\dK\b",  # "2K", "4K"
+    re.IGNORECASE,
+)
+
+# 7.1 makes an unrecorded label size an error; the warning stands until
+# the Phase 2c data sweep (step 4) records every label size.
+LABEL_SIZE_CHECKS_ARE_ERRORS = False
+
+
+def _check_label_size(scan: RollScan, ctx: str, report: Report) -> None:
+    """6.6 rule 5: a label may hold a size only when `resolution` records
+    it (a measure, or `not_published` mentioning it)."""
+    tokens = _SIZE_TOKEN.findall(scan.label)
+    if not tokens or _resolution_measures(scan):
+        return
+    notes = [scan.resolution.not_published if scan.resolution else None]
+    notes += [v.resolution.not_published for v in scan.variants or [] if v.resolution]
+    haystack = " ".join(n for n in notes if n).lower()
+    missing = [t for t in tokens if t.lower() not in haystack]
+    if not missing:
+        return
+    message = (
+        f"scan {scan.label!r}: label names a size ({', '.join(missing)}) that "
+        f"resolution does not record (6.6 rule 5)"
+    )
+    if LABEL_SIZE_CHECKS_ARE_ERRORS:
+        report.error(ctx, message)
+    else:
+        report.warn(ctx, message)
+
+
+def _check_sample_file(scan: RollScan, ctx: str, report: Report) -> None:
+    """7.2: a sample_file size differs by more than 10% from the
+    published size of the same option."""
+    specs: list[tuple[str, ResolutionSpec]] = []
+    if scan.resolution is not None:
+        specs.append(("the option", scan.resolution))
+    for i, variant in enumerate(scan.variants or []):
+        if variant.resolution is not None:
+            specs.append((f"variant {i}", variant.resolution))
+    for name, spec in specs:
+        if spec.source is None or spec.source.type != "sample_file" or spec.pixels is None:
+            continue
+        mp = spec.pixels[0] * spec.pixels[1] / 1e6
+        for other_name, other in specs:
+            if other is spec or other.pixels is None:
+                continue
+            if other.source is not None and other.source.type == "sample_file":
+                continue
+            other_mp = other.pixels[0] * other.pixels[1] / 1e6
+            if other_mp > 0 and abs(mp - other_mp) / other_mp > 0.10:
+                report.warn(
+                    ctx,
+                    f"sample_file size of {scan.label!r} ({name}) differs by more than "
+                    f"10% from the published size ({other_name})",
+                )
+
+
+def _check_same_pixels_classes(lab: Lab, ctx: str, report: Report) -> None:
+    """7.2: options at one lab with the same pixel dimensions but
+    different size classes for the same format."""
+    for film_format in ("35mm", "120"):
+        classes: dict[tuple[int, int], set[str]] = {}
+        for scan in lab.roll_scans:
+            if film_format not in scan.formats or scan.billing != "per_roll":
+                continue
+            resolution = derive.resolution_for(scan, film_format)
+            if resolution.confidence == derive.EXACT and resolution.pixels is not None:
+                classes.setdefault(resolution.pixels, set()).add(resolution.size_class or "?")
+        for pixels, found in sorted(classes.items()):
+            if len(found) > 1:
+                report.warn(
+                    ctx,
+                    f"{film_format} scans with the same {pixels[0]}x{pixels[1]} px "
+                    f"have different size classes {sorted(found)}",
+                )
+
+
 def _check_roll_scans(lab: Lab, ctx: str, report: Report) -> None:
     unknown_dev: list[str] = []
     no_size: list[str] = []
+    not_published: list[str] = []
     seen_labels: dict[str, int] = {}
     for scan in lab.roll_scans:
         if scan.includes_dev == "unknown":
@@ -297,14 +407,37 @@ def _check_roll_scans(lab: Lab, ctx: str, report: Report) -> None:
         # processes instead.
         if scan.variants is not None:
             _check_variants(scan, ctx, report)
-        if not any(derive.resolution_for(scan, f) for f in scan.formats):
+        _check_label_size(scan, ctx, report)
+        _check_sample_file(scan, ctx, report)
+        # 7.1 (from Phase 2c step 4): every roll scan needs a resolution
+        # on the option or on every variant. A warning until the sweep
+        # lands; not_published counts as recorded, with its own warning.
+        if _resolution_measures(scan):
+            pass
+        elif scan.resolution is not None or any(
+            v.resolution is not None for v in scan.variants or []
+        ):
+            not_published.append(scan.label)
+        else:
             no_size.append(scan.label)
+        # 7.2: D3 bytes-per-pixel outside both bands; same pixels,
+        # different class.
+        for film_format in scan.formats:
+            resolution = derive.resolution_for(scan, film_format)
+            if resolution.depth_warning is not None:
+                report.warn(ctx, f"scan {scan.label!r} ({film_format}): {resolution.depth_warning}")
     if unknown_dev:
         report.warn(ctx, f"includes_dev unknown for scans: {', '.join(unknown_dev)}")
     if no_size:
-        report.warn(ctx, f"no size information for scans: {', '.join(no_size)}")
+        report.warn(ctx, f"no resolution for scans: {', '.join(no_size)}")
+    if not_published:
+        report.warn(
+            ctx,
+            f"size not published for scans: {', '.join(not_published)} (6.5.2 S8)",
+        )
     _check_split_options(lab, ctx, report)
     _check_bundle_developing(lab, ctx, report)
+    _check_same_pixels_classes(lab, ctx, report)
     # A higher size class must not cost less than a lower one (7.2).
     # Compared only within the same process and file type: megapixels
     # estimated from file size shift with bit depth (a 25 MB 48-bit TIFF

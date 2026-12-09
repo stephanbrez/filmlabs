@@ -12,7 +12,7 @@ from typing import cast
 import pytest
 
 from filmlabs import derive
-from filmlabs.schema import Lab, PriceReading, RollScan, Source
+from filmlabs.schema import Lab, PriceReading, ResolutionSpec, RollScan, Source
 
 
 def reading(amount: float, day: date) -> PriceReading:
@@ -55,28 +55,31 @@ def test_size_class_unknown_format() -> None:
     assert derive.size_class(48, "4x5") is None
 
 
-def test_megapixels_from_pixels_is_exact() -> None:
-    assert derive.megapixels(pixels=(4000, 4000)) == (16.0, False)
-
-
-def test_megapixels_from_file_size() -> None:
-    assert derive.megapixels(file_size_mb=18, bit_depth=24) == (6.0, False)
-
-
-def test_megapixels_assumes_bit_depth() -> None:
-    assert derive.megapixels(file_size_mb=18, file_type="jpeg") == (6.0, True)
-    assert derive.megapixels(file_size_mb=18, file_type="tiff") == (3.0, True)
-
-
-def test_megapixels_none_without_any_size_info() -> None:
-    assert derive.megapixels() is None
-
-
-def test_resolution_for_scan_option() -> None:
-    resolution = derive.resolution_for(scan(file_size_mb=18, bit_depth=24), "35mm")
-    assert resolution is not None
-    assert resolution.megapixels == 6.0
+def test_derive_resolution_from_pixels_is_exact() -> None:
+    resolution = derive.derive_resolution(
+        ResolutionSpec(pixels=(4000, 4000)), "120", ["120"], None, None
+    )
+    assert resolution.mp == 16.0
+    assert resolution.confidence == "exact"
+    assert resolution.rule == "S1"
     assert resolution.size_class == "M"
+
+
+def test_derive_resolution_depth_from_file_type_and_bit_depth() -> None:
+    # D1: baseline JPEG is 8-bit per channel; D2: a stated depth wins
+    # for TIFF; no file_type: depth unknown.
+    jpeg = derive.derive_resolution(
+        ResolutionSpec(pixels=(3000, 2000)), "35mm", ["35mm"], "jpeg", None
+    )
+    assert (jpeg.depth, jpeg.depth_level) == ("8-bit JPEG", 0)
+    tiff16 = derive.derive_resolution(
+        ResolutionSpec(pixels=(3000, 2000)), "35mm", ["35mm"], "tiff", 16
+    )
+    assert (tiff16.depth, tiff16.depth_level) == ("16-bit TIFF", 2)
+    unknown_type = derive.derive_resolution(
+        ResolutionSpec(pixels=(3000, 2000)), "35mm", ["35mm"], None, None
+    )
+    assert unknown_type.depth is None and unknown_type.depth_level is None
 
 
 def test_resolution_uses_variant_pixels_for_frame_size() -> None:
@@ -87,6 +90,7 @@ def test_resolution_uses_variant_pixels_for_frame_size() -> None:
         formats=["120"],
         file_size_mb=18,
         bit_depth=24,
+        file_type="tiff",
         price=None,
         variants=[
             {"frame_sizes": ["645"], "pixels": [2344, 3200], "price": reading16},
@@ -94,15 +98,15 @@ def test_resolution_uses_variant_pixels_for_frame_size() -> None:
         ],
     )
     six45 = derive.resolution_for(scan_120, "120", "645")
-    assert six45 is not None
     assert six45.pixels == (2344, 3200)
-    assert six45.megapixels == 2344 * 3200 / 1_000_000
-    assert six45.estimated is False
+    assert six45.mp == 2344 * 3200 / 1_000_000
+    assert six45.confidence == "exact"
     six6 = derive.resolution_for(scan_120, "120", "6x6")
     assert six6 is not None and six6.pixels == (3152, 3200)
-    # Without a frame size, the file-size estimate is used as before.
+    # Without a frame size, the option-level file-size reading is used.
     plain = derive.resolution_for(scan_120, "120")
-    assert plain is not None and plain.megapixels == 6.0
+    assert plain.mp == 6.0  # 18 MB at 8-bit TIFF: 3 bytes per pixel
+    assert plain.confidence == "estimated"
 
 
 def test_typical_examples_from_the_class_table() -> None:
@@ -111,6 +115,201 @@ def test_typical_examples_from_the_class_table() -> None:
     assert derive.size_class(3.0, "35mm") == "S"
     assert derive.size_class(20.0, "35mm") == "L"
     assert derive.size_class(48.0, "35mm") == "XL"
+
+
+# --- Size rules S1-S8, worked examples from plan 6.5.2 ------------------------
+
+
+def spec(**measures: object) -> ResolutionSpec:
+    return ResolutionSpec.model_validate(measures)
+
+
+def test_s1_pixels_and_bare_megapixels_are_exact() -> None:
+    # 2400 DPI published pixels for 35mm; a bare MP value reads as 3:2.
+    assert derive.derive_resolution(spec(pixels=(3024, 2005)), "35mm", ["35mm"], None, None).mp == (
+        pytest.approx(6.06312)
+    )
+    bare = derive.derive_resolution(spec(megapixels=6.1), "35mm", ["35mm"], None, None)
+    assert bare.confidence == "exact"
+    assert bare.size_class == "M"
+
+
+def test_s2_short_side_converts_for_every_frame_size() -> None:
+    resolution = derive.derive_resolution(spec(short_side_px=1000), "35mm", ["35mm"], None, None)
+    assert resolution.rule == "S2"
+    assert resolution.confidence == "converted"
+    assert resolution.mp == pytest.approx(1.5)  # 1000 x 1500
+    assert resolution.size_class == "S"
+    # The short side is the side all 120 frames share.
+    six6 = derive.derive_resolution(spec(short_side_px=1000), "120", ["120"], None, None)
+    assert six6.mp == pytest.approx(1.0)  # 1000 x 1000
+
+
+def test_s3_dpi_converts_through_frame_mm() -> None:
+    resolution = derive.derive_resolution(spec(dpi=2400), "35mm", ["35mm"], None, None)
+    assert resolution.rule == "S3"
+    assert resolution.confidence == "converted"
+    assert resolution.pixels == (3402, 2268)  # 2400 DPI x 36/24 mm
+    assert resolution.mp == pytest.approx(7.7, rel=0.01)
+    assert resolution.size_class == "M"
+
+
+def test_s4_estimates_other_frame_shapes_from_the_short_side() -> None:
+    # 4492 x 6774 published (a 35mm-shaped size) on an option covering 120.
+    six6 = derive.derive_resolution(
+        spec(pixels=(4492, 6774)), "120", ["35mm", "120"], None, None, "6x6"
+    )
+    assert six6.rule == "S4"
+    assert six6.confidence == "estimated"
+    assert six6.mp == pytest.approx(4492 * 4492 / 1_000_000)  # 20.2 MP
+    assert six6.size_class == "M"  # approx M
+    # Same-shape frames fall under S1 instead: 6x9 is 3:2 like 35mm.
+    six9 = derive.derive_resolution(
+        spec(pixels=(4492, 6774)), "120", ["35mm", "120"], None, None, "6x9"
+    )
+    assert six9.rule == "S1"
+    assert six9.confidence == "exact"
+    assert six9.mp == pytest.approx(30.43, rel=0.001)
+    assert six9.size_class == "L"
+
+
+def test_s5_long_side_only() -> None:
+    converted = derive.derive_resolution(spec(long_side_px=6774), "35mm", ["35mm"], None, None)
+    assert converted.rule == "S5"
+    assert converted.confidence == "converted"
+    assert converted.mp == pytest.approx(6774 * 4516 / 1_000_000)
+    # On an option that also covers 120, the long side describes the
+    # 35mm shape; 6x6 is estimated from its short side.
+    estimated = derive.derive_resolution(
+        spec(long_side_px=6774), "120", ["35mm", "120"], None, None, "6x6"
+    )
+    assert estimated.rule == "S5"
+    assert estimated.confidence == "estimated"
+    assert estimated.mp == pytest.approx((6774 / 1.5) ** 2 / 1_000_000)
+
+
+def test_s6_tiff_file_size() -> None:
+    # Depth unknown: a range of both readings, the lower decides.
+    ranged = derive.derive_resolution(spec(file_size_mb=48), "35mm", ["35mm"], "tiff", None)
+    assert ranged.rule == "S6"
+    assert ranged.confidence == "range"
+    assert ranged.mp == 8.0 and ranged.mp_high == 16.0
+    assert (ranged.size_class, ranged.size_class_high) == ("M", "L")
+    assert (ranged.depth, ranged.depth_level) == ("TIFF, depth unknown", 1)
+    # Depth known: one estimated reading.
+    eight_bit = derive.derive_resolution(spec(file_size_mb=48), "35mm", ["35mm"], "tiff", 8)
+    assert eight_bit.mp == 16.0 and eight_bit.confidence == "estimated"
+    sixteen_bit = derive.derive_resolution(spec(file_size_mb=48), "35mm", ["35mm"], "tiff", 16)
+    assert sixteen_bit.mp == 8.0 and sixteen_bit.depth == "16-bit TIFF"
+
+
+def test_s7_jpeg_and_raw_file_sizes_never_set_size() -> None:
+    jpeg = derive.derive_resolution(spec(file_size_mb=20), "35mm", ["35mm"], "jpeg", None)
+    assert jpeg.mp is None and jpeg.size_class is None
+    assert jpeg.rule == "S7"
+    raw = derive.derive_resolution(spec(file_size_mb=20), "35mm", ["35mm"], "raw", None)
+    assert raw.mp is None and raw.depth == "raw"
+
+
+def test_s8_not_published_is_unknown() -> None:
+    resolution = derive.derive_resolution(
+        spec(not_published="tier name only: High"), "35mm", ["35mm"], None, None
+    )
+    assert resolution.mp is None
+    assert resolution.confidence == "unknown"
+    assert resolution.rule == "S8"
+
+
+# --- Depth rules D1-D5 --------------------------------------------------------
+
+
+def test_d3_tiff_bytes_per_pixel_decides_depth() -> None:
+    pixels = (6774, 4492)  # 30.43 MP
+    eight = derive.derive_resolution(
+        spec(pixels=pixels, file_size_mb=90), "35mm", ["35mm"], "tiff", None
+    )
+    assert (eight.depth, eight.depth_level) == ("8-bit TIFF", 1)
+    sixteen = derive.derive_resolution(
+        spec(pixels=pixels, file_size_mb=180), "35mm", ["35mm"], "tiff", None
+    )
+    assert (sixteen.depth, sixteen.depth_level) == ("16-bit TIFF", 2)
+    # Outside both bands: no depth, plus a warning.
+    odd = derive.derive_resolution(
+        spec(pixels=pixels, file_size_mb=30), "35mm", ["35mm"], "tiff", None
+    )
+    assert odd.depth is None
+    assert odd.depth_warning is not None and "2.55" not in odd.depth_warning
+
+
+def test_d4_and_d5_raw_and_tiff_without_depth() -> None:
+    raw = derive.derive_resolution(spec(pixels=(3000, 2000)), "35mm", ["35mm"], "raw", None)
+    assert (raw.depth, raw.depth_level) == ("raw", 2)
+    tiff = derive.derive_resolution(spec(pixels=(3000, 2000)), "35mm", ["35mm"], "tiff", None)
+    assert (tiff.depth, tiff.depth_level) == ("TIFF, depth unknown", 1)
+
+
+# --- Lab cases from the Phase 2c plan -----------------------------------------
+
+
+def test_west_lab_three_3024x2005_options_are_class_m() -> None:
+    # West Lab's standard/medium/large tiers all publish 3024x2005 px
+    # (6.1 MP); the file size never decides the class (plan 2c preamble).
+    def west(file_type: str, file_size_mb: float) -> RollScan:
+        return scan(
+            file_type=file_type,
+            file_size_mb=file_size_mb,
+            resolution={"pixels": [3024, 2005], "file_size_mb": file_size_mb},
+        )
+
+    for option in (west("jpeg", 1), west("jpeg", 4), west("tiff", 18)):
+        resolution = derive.resolution_for(option, "35mm")
+        assert resolution.size_class == "M"
+        assert resolution.confidence == "exact"
+    # The TIFF tier's depth comes from D3 (18 MB / 6.06 MP = 2.97 bytes/px).
+    assert derive.resolution_for(west("tiff", 18), "35mm").depth == "8-bit TIFF"
+    # The XL tier: 6048x4011 px is 24.3 MP -> class L on our scale, and
+    # 145 MB / 24.3 MP = 5.98 bytes/px -> 16-bit.
+    xl = derive.resolution_for(
+        scan(resolution={"pixels": [6048, 4011], "file_size_mb": 145}, file_type="tiff"), "35mm"
+    )
+    assert xl.size_class == "L"
+    assert xl.depth == "16-bit TIFF"
+
+
+def test_pink_folder_tiff_depth_from_file_size() -> None:
+    # 6774x4492 px with ~90 MB -> 8-bit, ~180 MB -> 16-bit (plan 2c step 1).
+    eight = derive.resolution_for(
+        scan(
+            file_type="tiff",
+            resolution={"pixels": [6774, 4492], "file_size_mb": 90},
+        ),
+        "35mm",
+    )
+    assert eight.depth == "8-bit TIFF"
+    assert eight.size_class == "XL"  # 30.4 MP
+    sixteen = derive.resolution_for(
+        scan(
+            file_type="tiff",
+            resolution={"pixels": [6774, 4492], "file_size_mb": 180},
+        ),
+        "35mm",
+    )
+    assert sixteen.depth == "16-bit TIFF"
+
+
+def test_nice_film_club_120_6x6_estimated_from_the_short_side() -> None:
+    # The 4K scan publishes 4492x6774 px (a 35mm-shaped size); for 6x6
+    # the short side gives 4492x4492 = 20.2 MP, approx M (plan 2c step 1).
+    option = scan(
+        formats=["35mm", "120"],
+        file_type="tiff",
+        resolution={"pixels": [4492, 6774]},
+    )
+    resolution = derive.resolution_for(option, "120", "6x6")
+    assert resolution.rule == "S4"
+    assert resolution.confidence == "estimated"
+    assert resolution.size_class == "M"
+    assert resolution.mp == pytest.approx(20.18, rel=0.001)
 
 
 # --- Prices ------------------------------------------------------------------
@@ -179,7 +378,7 @@ def test_scan_price_for_variants() -> None:
     assert derive.scan_price_range(option) == (30, 34)
 
 
-def test_cheapest_and_best_roll_scan() -> None:
+def test_roll_scans_for_excludes_per_frame_options() -> None:
     lab = Lab.model_validate(
         {
             "name": "L",
@@ -192,12 +391,6 @@ def test_cheapest_and_best_roll_scan() -> None:
                     "price": [reading(14, date(2026, 12, 1))],
                 },
                 {
-                    "label": "High",
-                    "formats": ["35mm"],
-                    "processes": ["c41"],
-                    "price": [reading(30, date(2026, 12, 1))],
-                },
-                {
                     "label": "Per frame",
                     "formats": ["35mm"],
                     "processes": ["c41"],
@@ -207,16 +400,19 @@ def test_cheapest_and_best_roll_scan() -> None:
             ],
         }
     )
-    cheapest = derive.cheapest_roll_scan(lab, "35mm", "c41")
-    best = derive.best_roll_scan(lab, "35mm", "c41")
-    assert cheapest is not None and cheapest[1] == 14
-    assert best is not None and best[1] == 30
-    assert all(s.billing == "per_roll" for s in derive.roll_scans_for(lab, "35mm", "c41"))
+    assert [s.label for s in derive.roll_scans_for(lab, "35mm", "c41")] == ["Low"]
 
 
-def test_price_per_mb() -> None:
-    assert derive.price_per_mb(18, 18) == 1.0
-    assert derive.price_per_mb(18, None) is None
+def test_price_per_mp() -> None:
+    resolution = derive.derive_resolution(
+        ResolutionSpec(pixels=(3000, 2000)), "35mm", ["35mm"], None, None
+    )
+    assert derive.price_per_mp(18, resolution) == pytest.approx(18 / 6)
+    assert derive.price_per_mp(18, None) is None
+    unknown = derive.derive_resolution(
+        ResolutionSpec(not_published="tier name only"), "35mm", ["35mm"], None, None
+    )
+    assert derive.price_per_mp(18, unknown) is None
 
 
 # --- Resolution calculator (plan 2.3) ----------------------------------------
@@ -231,36 +427,33 @@ def test_print_sizes_at_300_and_200_dpi() -> None:
 
 
 def test_calculator_report_full_form() -> None:
-    report = derive.calculator_report(
-        pixels=(4000, 4000),
-        file_size_mb=None,
-        bit_depth=None,
-        file_type=None,
-        film_format="120",
-    )
+    report = derive.calculator_report(ResolutionSpec(pixels=(4000, 4000)), None, None, "120")
     assert report["megapixels"] == 16.0
-    assert report["estimated"] is False
+    assert report["confidence"] == "exact"
     assert report["size_class"] == "M"
     print_300 = cast(dict[str, object], report["print_300dpi"])
     assert print_300["standard"] == (8, 10)
 
 
-def test_calculator_report_estimated_from_file_size() -> None:
-    report = derive.calculator_report(
-        pixels=None,
-        file_size_mb=18,
-        bit_depth=24,
-        file_type="jpeg",
-        film_format="35mm",
-    )
-    assert report["megapixels"] == 6.0
-    assert report["estimated"] is False  # bit depth was given
+def test_calculator_report_estimated_from_tiff_file_size() -> None:
+    report = derive.calculator_report(ResolutionSpec(file_size_mb=18), 8, "tiff", "35mm")
+    assert report["megapixels"] == 6.0  # 3 bytes per pixel
+    assert report["confidence"] == "estimated"
     assert report["size_class"] == "M"
+    assert report["depth"] == "8-bit TIFF"
+
+
+def test_calculator_report_tiff_range_without_depth() -> None:
+    report = derive.calculator_report(ResolutionSpec(file_size_mb=48), None, "tiff", "35mm")
+    assert report["megapixels"] == 8.0
+    assert report["megapixels_high"] == 16.0
+    assert report["confidence"] == "range"
+    assert (report["size_class"], report["size_class_high"]) == ("M", "L")
 
 
 def test_calculator_report_without_size_info() -> None:
     report = derive.calculator_report(
-        pixels=None, file_size_mb=None, bit_depth=None, file_type=None, film_format="35mm"
+        ResolutionSpec(not_published="tier name only: High"), None, None, "35mm"
     )
     assert report["megapixels"] is None
     assert report["size_class"] is None
@@ -307,7 +500,9 @@ def crc_lab() -> Lab:
 
 def test_standard_quotes_crc_worked_example() -> None:
     quotes = derive.standard_quotes(crc_lab(), "35mm", "c41")
-    quote = quotes["S"]  # 4.5 MB JPEG ≈ 1.5 MP → S for 35mm
+    # 4.5 MB JPEG sets no size (S7), so the quote sits at "unknown"
+    # until the data sweep records the lab's pixel dimensions.
+    quote = quotes["unknown"]
     assert quote is not None
     assert quote.total == 18.5
     assert quote.path == "separate"
@@ -377,8 +572,9 @@ def test_match_job_best_prefers_size_class_over_price() -> None:
                     "formats": ["35mm"],
                     "processes": ["c41"],
                     "includes_dev": True,
-                    "file_type": "jpeg",
-                    "file_size_mb": 12,  # 4 MP → S
+                    "file_type": "tiff",
+                    "bit_depth": 8,
+                    "file_size_mb": 9,  # 3 MP -> S
                     "price": [reading(10, date(2026, 12, 8))],
                 },
                 {
@@ -386,8 +582,9 @@ def test_match_job_best_prefers_size_class_over_price() -> None:
                     "formats": ["35mm"],
                     "processes": ["c41"],
                     "includes_dev": True,
-                    "file_type": "jpeg",
-                    "file_size_mb": 48,  # 16 MP → M
+                    "file_type": "tiff",
+                    "bit_depth": 8,
+                    "file_size_mb": 48,  # 16 MP -> M
                     "price": [reading(20, date(2026, 12, 8))],
                 },
             ],
@@ -412,8 +609,9 @@ def test_match_job_best_larger_pixels_breaks_class_ties() -> None:
                     "formats": ["120"],
                     "processes": ["c41"],
                     "includes_dev": True,
-                    "file_type": "jpeg",
-                    "file_size_mb": 25,  # 8.33 MP → M
+                    "file_type": "tiff",
+                    "bit_depth": 8,
+                    "file_size_mb": 25,  # 8.33 MP -> M
                     "price": [reading(20, date(2026, 12, 8))],
                 },
                 {
@@ -421,8 +619,9 @@ def test_match_job_best_larger_pixels_breaks_class_ties() -> None:
                     "formats": ["120"],
                     "processes": ["c41"],
                     "includes_dev": True,
-                    "file_type": "jpeg",
-                    "file_size_mb": 30,  # 10 MP → M
+                    "file_type": "tiff",
+                    "bit_depth": 8,
+                    "file_size_mb": 30,  # 10 MP -> M
                     "price": [reading(22, date(2026, 12, 8))],
                 },
             ],
@@ -445,8 +644,9 @@ def test_match_job_at_least_class_takes_lowest_total() -> None:
                     "formats": ["35mm"],
                     "processes": ["c41"],
                     "includes_dev": True,
-                    "file_type": "jpeg",
-                    "file_size_mb": 36,  # 12 MP → M
+                    "file_type": "tiff",
+                    "bit_depth": 8,
+                    "file_size_mb": 33,  # 11 MP -> M
                     "price": [reading(20, date(2026, 12, 8))],
                 },
                 {
@@ -454,8 +654,9 @@ def test_match_job_at_least_class_takes_lowest_total() -> None:
                     "formats": ["35mm"],
                     "processes": ["c41"],
                     "includes_dev": True,
-                    "file_type": "jpeg",
-                    "file_size_mb": 96,  # 32 MP → L
+                    "file_type": "tiff",
+                    "bit_depth": 8,
+                    "file_size_mb": 96,  # 32 MP -> L
                     "price": [reading(18, date(2026, 12, 8))],
                 },
             ],
