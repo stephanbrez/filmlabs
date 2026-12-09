@@ -16,10 +16,16 @@ export default function MiniMap({ markers }: { markers: Marker[] }) {
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markerRefs = useRef<maplibregl.Marker[]>([]);
   const [ready, setReady] = useState(false);
-  const [supported] = useState(() => hasWebGL());
+  // SSR renders the normal container; WebGL is checked in the mount
+  // effect (see FinderMap).
+  const [supported, setSupported] = useState(true);
 
   useEffect(() => {
-    if (!container.current || mapRef.current || !supported) return;
+    if (!container.current || mapRef.current) return;
+    if (!hasWebGL()) {
+      setSupported(false);
+      return;
+    }
     const map = new maplibregl.Map({
       container: container.current,
       style: "https://tiles.openfreemap.org/styles/positron",
@@ -53,7 +59,16 @@ export default function MiniMap({ markers }: { markers: Marker[] }) {
 
   useEffect(() => () => mapRef.current?.remove(), []);
 
-  if (!supported) return null; // address is on the page anyway
+  if (!supported) {
+    return (
+      <div class="mini-map-frame">
+        <div class="map-fallback mini-map-holder">
+          <p>The map needs WebGL, which this browser has turned off.</p>
+          <p class="meta">The address is listed above.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div class="mini-map-frame">

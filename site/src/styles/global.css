@@ -342,6 +342,34 @@ table.data .num {
   outline-offset: 2px;
 }
 
+/* Lab page mini map — global: the Preact island's elements don't carry
+   Astro's scoped-style attributes. */
+.mini-map-frame {
+  background: var(--film);
+  padding: 10px;
+  border-radius: 2px;
+}
+
+.mini-map-holder {
+  height: 220px;
+}
+
+
+/* Shown instead of the canvas when WebGL is off (LibreWolf, Tor). */
+.map-fallback {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  text-align: center;
+  padding: var(--sp-4);
+  background: var(--film);
+  color: var(--paper);
+  font-size: 15px;
+}
+
 /* Visually hidden but readable by screen readers. */
 .sr-only {
   position: absolute;

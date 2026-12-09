@@ -183,21 +183,6 @@
   color: var(--ink-2);
 }
 
-/* Shown instead of the canvas when WebGL is off (LibreWolf, Tor). */
-.map-fallback {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sp-1);
-  text-align: center;
-  padding: var(--sp-4);
-  background: var(--film);
-  color: var(--paper);
-  font-size: 15px;
-}
-
 .legend-item {
   display: flex;
   align-items: center;
