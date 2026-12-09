@@ -38,6 +38,8 @@ roll_scans:
       - bw
     includes_dev: unknown
     billing: per_roll
+    resolution:
+      not_published: "tier name only: Low"
     variants:
       - formats:
           - 35mm
@@ -99,6 +101,8 @@ roll_scans:
       - bw
     includes_dev: unknown
     billing: per_roll
+    resolution:
+      not_published: "tier name only: High (the per-frame 40 MB scan is listed under specialty scans)"
     variants:
       - processes:
           - c41

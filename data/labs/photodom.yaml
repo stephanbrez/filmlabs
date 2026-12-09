@@ -94,6 +94,8 @@ roll_scans:
     processes: [c41, bw, e6]
     includes_dev: false
     billing: per_roll
+    resolution:
+      not_published: "named by scanner only (Noritsu HS-1800); no resolution published"
     scanner: noritsu-hs-1800
     price:
       - amount: 6
@@ -109,6 +111,8 @@ roll_scans:
     processes: [c41, bw, e6]
     includes_dev: false
     billing: per_roll
+    resolution:
+      not_published: "named by scanner only (Fujifilm Frontier SP-3000); no resolution published"
     scanner: fuji-frontier
     price:
       - amount: 9

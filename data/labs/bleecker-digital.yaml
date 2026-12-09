@@ -95,6 +95,7 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: jpeg
+    resolution: { pixels: [2400, 3600] }
     variants:
       - processes:
           - c41
@@ -206,6 +207,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: jpeg
+    resolution:
+      not_published: "35mm tier publishes 2400x3600 px; no size given for 120"
     variants:
       - formats:
           - '120'

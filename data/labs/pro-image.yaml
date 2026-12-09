@@ -88,6 +88,7 @@ roll_scans:
   includes_dev: false
   billing: per_roll
   file_type: jpeg
+  resolution: { pixels: [3088, 2048] }
   price: 8
 - label: Standard TIFF (3088x2048 px, uncompressed)
   formats: [35mm, '120']
@@ -95,6 +96,7 @@ roll_scans:
   includes_dev: false
   billing: per_roll
   file_type: tiff
+  resolution: { pixels: [3088, 2048] }
   price:
   - amount: 16
     date: 2026-12-05
@@ -108,6 +110,7 @@ roll_scans:
   includes_dev: false
   billing: per_roll
   file_type: jpeg
+  resolution: { pixels: [6774, 4495] }
   price: 16
 - label: Hi-res TIFF, 24-bit (6774x4492 px, uncompressed)
   formats: [35mm, '120']
@@ -115,6 +118,8 @@ roll_scans:
   includes_dev: false
   billing: per_roll
   file_type: tiff
+  bit_depth: 8
+  resolution: { pixels: [6774, 4492] }
   price:
   - amount: 29
     date: 2026-12-05
@@ -128,6 +133,8 @@ roll_scans:
   includes_dev: false
   billing: per_roll
   file_type: tiff
+  bit_depth: 16
+  resolution: { pixels: [6774, 4492] }
   price:
   - amount: 40
     date: 2026-12-05

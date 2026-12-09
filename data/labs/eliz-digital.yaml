@@ -46,6 +46,8 @@ roll_scans:
       - bw
     includes_dev: unknown
     billing: per_roll
+    resolution:
+      not_published: "tier name only: Low (site lists no scan sizes)"
     variants:
       - formats:
           - 35mm
@@ -75,6 +77,8 @@ roll_scans:
       - bw
     includes_dev: unknown
     billing: per_roll
+    resolution:
+      not_published: "tier name only: Medium (site lists no scan sizes)"
     variants:
       - processes:
           - c41
@@ -91,6 +95,8 @@ roll_scans:
       - bw
     includes_dev: unknown
     billing: per_roll
+    resolution:
+      not_published: "tier name only: High (site lists no scan sizes)"
     variants:
       - processes:
           - c41

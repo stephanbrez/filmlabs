@@ -100,6 +100,7 @@ roll_scans:
           - 35mm
         processes:
           - c41
+        resolution: { pixels: [2000, 3000] }
         price:
           - amount: 14.99
             date: 2026-12-05
@@ -115,6 +116,7 @@ roll_scans:
           - 35mm
         processes:
           - bw
+        resolution: { pixels: [2000, 3000] }
         price:
           - amount: 19.99
             date: 2026-12-05
@@ -130,6 +132,7 @@ roll_scans:
           - '120'
         processes:
           - c41
+        resolution: { short_side_px: 4000 }
         price:
           - amount: 15.99
             date: 2026-12-05
@@ -145,6 +148,7 @@ roll_scans:
           - '120'
         processes:
           - bw
+        resolution: { short_side_px: 4000 }
         price:
           - amount: 20.99
             date: 2026-12-05
@@ -160,16 +164,22 @@ roll_scans:
           - 35mm
         processes:
           - e6
+        resolution: { pixels: [2000, 3000] }
         price: 22.99
       - formats:
           - '120'
         processes:
           - e6
+        resolution: { short_side_px: 4000 }
         price: 24.99
 notes: >-
   Family-owned Park Slope shop (since 1989). Same-day service for color
-  developing, next-day for B&W. Scans are standard JPEGs for email; no
-  file sizes published. Negatives are returned uncut; cutting into 5 or 6
+  developing, next-day for B&W. Standard scans are JPEGs for email,
+  ~2000x3000 px for 35mm (120 varies with aspect ratio, 4000 px short
+  side); the same dimensions as 8-bit TIFF for +$6 per roll. Hi-res
+  JPEG/TIFF scans (35mm only, ~4000x6000 px) are +$10/+$16 on top of
+  processing - not recorded as options yet. Negatives are returned
+  uncut; cutting into 5 or 6
   frames +$1 per roll. Push/pull +$1 per stop (max 2). Cross-processing
   E-6 to C-41 +$1 per roll. Non-standard frame sizes (single half frames,
   3D/4D, panoramic) +$5 per roll on scans. Also: 220 developing $15.99/

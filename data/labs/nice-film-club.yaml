@@ -51,6 +51,7 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: jpeg
+    resolution: { short_side_px: 1000 }
     scanner: noritsu-hs-1800
     price: 13.99
   - label: Develop + Standard 2K scan (2000x3016 px)
@@ -59,6 +60,7 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: jpeg
+    resolution: { pixels: [2000, 3016] }
     scanner: noritsu-hs-1800
     price:
       - amount: 17.99
@@ -73,6 +75,7 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
+    resolution: { pixels: [4492, 6774] }
     scanner: noritsu-hs-1800
     price:
       - amount: 29.98
@@ -87,6 +90,7 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
+    resolution: { pixels: [4492, 6774] }
     scanner: noritsu-hs-1800
     price: 42.98
 
