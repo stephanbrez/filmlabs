@@ -156,6 +156,15 @@ describe("scan price helpers", () => {
     expect(scanPriceFor(large)).toBe(30);
     expect(scanPriceFor(large, "6x9")).toBe(34);
   });
+  it("uses the current reading, not the cheapest in history", () => {
+    // A price drop must not let the old lower reading win (plan 6.2:
+    // newest reading is the current price).
+    const dropped = {
+      ...lab.roll_scans[0],
+      price: [reading(18, "2026-12-01"), reading(10, "2024-10-20")],
+    };
+    expect(scanPriceFor(dropped)).toBe(18);
+  });
 });
 
 describe("last verified", () => {
@@ -247,6 +256,21 @@ describe("resolution for scans", () => {
     const res = resolutionFor(lab.roll_scans[1], "120");
     expect(res?.mp).toBeCloseTo(8.33, 1);
     expect(res?.size_class).toBe("M");
+  });
+  it("uses the chosen frame size's published pixels", () => {
+    const scan = {
+      ...lab.roll_scans[1],
+      variants: [
+        { frame_sizes: ["645"], pixels: [2344, 3200] as [number, number], price: [reading(16, "2026-12-01")] },
+        { frame_sizes: ["6x6"], pixels: [3152, 3200] as [number, number], price: [reading(16, "2026-12-01")] },
+      ],
+    };
+    const six45 = resolutionFor(scan, "120", "645");
+    expect(six45?.pixels).toEqual([2344, 3200]);
+    expect(six45?.estimated).toBe(false);
+    expect(resolutionFor(scan, "120", "6x6")?.pixels).toEqual([3152, 3200]);
+    // Without a frame size the file-size estimate is used as before.
+    expect(resolutionFor(scan, "120")?.mp).toBeCloseTo(8.33, 1);
   });
   it("ranks classes", () => {
     expect(CLASS_RANK).toEqual({ S: 0, M: 1, L: 2, XL: 3 });

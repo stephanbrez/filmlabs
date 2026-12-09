@@ -81,9 +81,28 @@ def size_class(megapixels_: float, film_format: str) -> str | None:
     return "XL"
 
 
-def resolution_for(scan: RollScan, film_format: str) -> Resolution | None:
-    """Resolution for a scan option in one film format, or None."""
+def resolution_for(
+    scan: RollScan, film_format: str, frame_size: str | None = None
+) -> Resolution | None:
+    """Resolution for a scan option in one film format, or None.
+
+    ``frame_size`` selects a variant's published pixel dimensions when
+    the lab publishes them per frame size (plan 6.2); without it the
+    option-level file size or smallest variant is used.
+    """
     variant_pixels = [v.pixels for v in (scan.variants or []) if v.pixels is not None]
+    if frame_size is not None:
+        for variant in scan.variants or []:
+            if variant.pixels is not None and (
+                frame_size in variant.frame_sizes or "all" in variant.frame_sizes
+            ):
+                width, height = variant.pixels
+                return Resolution(
+                    megapixels=width * height / 1_000_000,
+                    estimated=False,
+                    pixels=variant.pixels,
+                    size_class=size_class(width * height / 1_000_000, film_format),
+                )
     mp = megapixels(
         pixels=None,
         file_size_mb=scan.file_size_mb,

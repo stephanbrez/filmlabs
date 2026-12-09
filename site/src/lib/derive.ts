@@ -68,10 +68,24 @@ export interface ScanResolution {
   size_class: SizeClass | null;
 }
 
-export function resolutionFor(scan: RollScan, format: string): ScanResolution | null {
+export function resolutionFor(
+  scan: RollScan,
+  format: string,
+  frameSize: string | null = null,
+): ScanResolution | null {
   const variantPixels = (scan.variants ?? [])
     .map((v) => v.pixels)
     .filter((p): p is [number, number] => p != null);
+  // A variant's published pixel dimensions win when the lab publishes
+  // them per frame size (plan 6.2).
+  if (frameSize != null) {
+    for (const v of scan.variants ?? []) {
+      if (v.pixels != null && (v.frame_sizes.includes(frameSize as FrameSizeValue) || v.frame_sizes.includes("all"))) {
+        const mp = (v.pixels[0] * v.pixels[1]) / 1_000_000;
+        return { mp, estimated: false, pixels: v.pixels, size_class: sizeClass(mp, format) };
+      }
+    }
+  }
   const mp = megapixels(null, scan.file_size_mb, scan.bit_depth, scan.file_type);
   const resolved =
     mp ??
@@ -103,9 +117,9 @@ export function rollScansFor(lab: Lab, format: string, process: Process): RollSc
   );
 }
 
-/** Price readings for one frame size; null frame size = "any" (all variants). */
+/** Current readings for one frame size; null frame size = "any" (all variants). */
 export function scanReadingsFor(scan: RollScan, frameSize: string | null = null): PriceReading[] {
-  if (scan.price && scan.price.length) return scan.price;
+  if (scan.price && scan.price.length) return [currentPrice(scan.price)];
   return (scan.variants ?? [])
     .filter(
       (v) =>
@@ -113,7 +127,7 @@ export function scanReadingsFor(scan: RollScan, frameSize: string | null = null)
         v.frame_sizes.includes(frameSize as FrameSizeValue) ||
         v.frame_sizes.includes("all"),
     )
-    .flatMap((v) => v.price);
+    .map((v) => currentPrice(v.price));
 }
 
 /** Current price for one frame size; null frame size = "any" (cheapest variant). */
@@ -202,6 +216,7 @@ export function matchJob(lab: Lab, job: Job): JobMatch {
   const turnaround = dev?.turnaround ?? null;
 
   const candidates = rollScansFor(lab, job.format, job.process);
+  const frameSize = job.format === "120" ? job.frameSize : null;
   let chosen: RollScan | null = null;
   if (job.scan !== "none") {
     const priced = candidates
@@ -211,7 +226,7 @@ export function matchJob(lab: Lab, job: Job): JobMatch {
       const minClass = job.scan.startsWith(">=") ? (job.scan.slice(2) as SizeClass) : null;
       const eligible = minClass
         ? priced.filter((c) => {
-            const res = resolutionFor(c.s, job.format);
+            const res = resolutionFor(c.s, job.format, frameSize);
             return res?.size_class != null && CLASS_RANK[res.size_class] >= CLASS_RANK[minClass];
           })
         : priced;
@@ -228,7 +243,6 @@ export function matchJob(lab: Lab, job: Job): JobMatch {
     }
   }
 
-  const frameSize = job.format === "120" ? job.frameSize : null;
   let scanPrice = 0;
   if (chosen) {
     const price = scanPriceFor(chosen, frameSize);
@@ -263,7 +277,7 @@ export function matchJob(lab: Lab, job: Job): JobMatch {
         scan: chosen,
         price: scanPrice,
         kind: scanKind,
-        resolution: resolutionFor(chosen, job.format),
+        resolution: resolutionFor(chosen, job.format, frameSize),
       }
     : null;
 

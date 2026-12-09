@@ -79,6 +79,7 @@ interface ScanRow {
   cls: string | null;
   price: PriceReading[];
   change: string;
+  addons: string | null;
 }
 
 function fileSizeText(scan: (typeof lab.roll_scans)[number]): string {
@@ -90,6 +91,11 @@ function fileSizeText(scan: (typeof lab.roll_scans)[number]): string {
 const scanRows: ScanRow[] = [];
 for (const scan of lab.roll_scans) {
   const meta = scan.processes.map((p) => PROCESS_LABEL[p]).join(", ");
+  const addons = scan.add_ons?.length
+    ? scan.add_ons
+        .map((a) => `${a.label} +${money(a.price[0].amount, city.locale, city.currency)}`)
+        .join(" · ")
+    : null;
   if (scan.price?.length) {
     const res = scan.formats.map((f) => resolutionFor(scan, f)).find((r) => r != null);
     scanRows.push({
@@ -100,8 +106,10 @@ for (const scan of lab.roll_scans) {
       cls: res?.size_class ?? null,
       price: scan.price,
       change: changeCell(scan.price),
+      addons,
     });
   } else {
+    let first = true;
     for (const v of scan.variants ?? []) {
       const mp = v.pixels ? (v.pixels[0] * v.pixels[1]) / 1e6 : null;
       const cls = mp != null ? sizeClass(mp, scan.formats[0]) : null;
@@ -114,7 +122,9 @@ for (const scan of lab.roll_scans) {
         cls,
         price: v.price,
         change: changeCell(v.price),
+        addons: first ? addons : null,
       });
+      first = false;
     }
   }
 }
@@ -282,6 +292,7 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
                     {row.label}
                     {row.frame ? <span class="meta"> · {row.frame}</span> : null}
                     <span class="meta"> · {row.meta}</span>
+                    {row.addons ? <div class="meta">Add-ons: {row.addons}</div> : null}
                   </td>
                   <td class="mono">{row.size}</td>
                   <td class="mono">{row.cls ?? "—"}</td>
