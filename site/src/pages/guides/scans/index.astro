@@ -1,0 +1,75 @@
+---
+// Understanding scans: guide hub (plan 2.3). Every number comes from
+// the exported guide JSON, which tests/unit/test_guide.py checks
+// against the Python derive output.
+import Base from "../../../layouts/Base.astro";
+import Calculator from "../../../components/Calculator";
+import "../../../styles/guide.css";
+import { siteData } from "../../../data";
+
+const { guide, city } = siteData;
+---
+<Base title="Understanding scans · filmlabs">
+  <article class="page guide">
+    <p class="back"><a href="/">← All labs</a></p>
+    <h1>Understanding scans</h1>
+    <p class="headline">
+      For any use other than archival, <strong>55 MB or less for 35mm will be
+      fine.</strong>
+    </p>
+    <p>
+      Labs list scans in every unit going: pixel dimensions, megapixels, a
+      short side, DPI, "4K", or a file size. This guide explains how each one
+      converts, what you can print from the result, and why file size and bit
+      depth are separate measures. The comparison on this site uses the same
+      conversions, so a "Large" scan at one lab can be compared with a "Hi-res"
+      at another.
+    </p>
+    <nav class="page-links" aria-label="Guide pages">
+      <a href="/guides/scans/size-classes">Size classes and prints</a>
+      <a href="/guides/scans/how-labs-list-sizes">How labs list sizes</a>
+      <a href="/guides/scans/bit-depth">Bit depth</a>
+      <a href="/guides/scans/file-size">Why file size misleads</a>
+      <a href="/guides/scans/translation-table">Lab translation table</a>
+    </nav>
+
+    <h2>Calculator</h2>
+    <p>
+      Enter what a lab publishes — any one unit is enough. The calculator uses
+      the exact same conversion code that classifies every lab on this site.
+    </p>
+    <Calculator client:visible />
+
+    <h2>Size classes</h2>
+    <p>
+      The site groups scan resolutions into classes so a "Large" scan at one
+      lab can be compared with one at another:
+    </p>
+    <div class="frame">
+      <div class="frame-inner table-box">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">Class</th>
+              <th scope="col">35mm (megapixels)</th>
+              <th scope="col">120 (megapixels)</th>
+              <th scope="col">Typical example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">S</td><td class="num">&lt; 4</td><td class="num">&lt; 8</td><td>Frontier/Noritsu basic scan</td></tr>
+            <tr><td class="mono">M</td><td class="num">4–12</td><td class="num">8–25</td><td>Frontier/Noritsu "large" scan</td></tr>
+            <tr><td class="mono">L</td><td class="num">12–30</td><td class="num">25–60</td><td>Noritsu HS-1800 full resolution</td></tr>
+            <tr><td class="mono">XL</td><td class="num">≥ 30</td><td class="num">≥ 60</td><td>Imacon or drum scan</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="meta">
+      Confidence is always shown: exact (pixels published), converted (short
+      side or DPI), ≈ estimated from another frame size, or a range (TIFF file
+      size with unknown depth). See <a href="/guides/scans/size-classes">size
+      classes and prints</a>.
+    </p>
+  </article>
+</Base>

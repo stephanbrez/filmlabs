@@ -18,7 +18,7 @@ const { city } = siteData;
 const { title = `filmlabs · ${city.name}` } = Astro.props;
 const navLinks = [
   { href: "/", label: "Labs" },
-  { href: "/guides/scan-resolution", label: "Scan guide" },
+  { href: "/guides/scans/", label: "Understanding scans" },
 ];
 const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
 ---

@@ -1,0 +1,78 @@
+---
+// Guide page 1: size classes and what you can print from each (plan 2.3).
+// The worked example is generated from derive (tests/unit/test_guide.py).
+import Base from "../../../layouts/Base.astro";
+import "../../../styles/guide.css";
+import { siteData } from "../../../data";
+
+const { guide, city } = siteData;
+const ex = guide.print_example;
+const inches = (v: [number, number]) => v.map((n) => n.toFixed(1)).join(" × ");
+---
+<Base title="Size classes and prints · filmlabs">
+  <article class="page guide">
+    <p class="back"><a href="/guides/scans/">← Understanding scans</a></p>
+    <h1>Size classes and what you can print from each</h1>
+    <p>
+      A scan's useful size is its megapixels per frame. The site groups them
+      into four classes so listings in different units can be compared:
+    </p>
+    <div class="frame">
+      <div class="frame-inner table-box">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">Class</th>
+              <th scope="col">35mm (MP)</th>
+              <th scope="col">120 (MP)</th>
+              <th scope="col">Typical example</th>
+              <th scope="col">Prints it holds</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">S</td><td class="num">&lt; 4</td><td class="num">&lt; 8</td><td>Frontier/Noritsu basic scan</td><td>4×6, small prints, screens</td></tr>
+            <tr><td class="mono">M</td><td class="num">4–12</td><td class="num">8–25</td><td>Frontier/Noritsu "large" scan</td><td>5×7–8×10 at 300 DPI</td></tr>
+            <tr><td class="mono">L</td><td class="num">12–30</td><td class="num">25–60</td><td>Noritsu HS-1800 full resolution</td><td>11×14 and up</td></tr>
+            <tr><td class="mono">XL</td><td class="num">≥ 30</td><td class="num">≥ 60</td><td>Imacon or drum scan</td><td>16×20–24×36</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="source">
+      Class bounds are this site's own scale (PLAN section 6.5); the examples
+      name the scanner classes labs typically sell. Print sizes assume 300 DPI
+      on the long side — 200 DPI still prints acceptably larger.
+    </p>
+
+    <h2>Worked example</h2>
+    <div class="worked">
+      <p class="mono">
+        {ex.pixels ? `${ex.pixels[0]}×${ex.pixels[1]} px` : "—"} = {ex.megapixels?.toFixed(1)} MP
+        → class {ex.size_class} ({ex.confidence})
+      </p>
+      <p class="mono">
+        at 300 DPI: {ex.print_300dpi ? `${inches(ex.print_300dpi.inches)} in → fits ${ex.print_300dpi.standard?.join("×")}″` : "—"}
+      </p>
+      <p class="mono">
+        at 200 DPI: {ex.print_200dpi ? `${inches(ex.print_200dpi.inches)} in → fits ${ex.print_200dpi.standard?.join("×")}″` : "—"}
+      </p>
+      <p class="source">
+        {ex.pixels ? `${ex.pixels[0]}×${ex.pixels[1]}` : "—"} px is the 35mm
+        size West Lab publishes for its Standard/Medium/Large tiers; the class
+        and print sizes are computed by the same code that classifies the labs.
+      </p>
+    </div>
+
+    <h2>Confidence</h2>
+    <ul>
+      <li><strong>exact</strong> — the lab published pixel dimensions or megapixels for this frame shape.</li>
+      <li><strong>converted</strong> — a published short side or DPI, times the frame's aspect ratio.</li>
+      <li><strong>≈ estimated</strong> — a size published for a different frame shape (usually 35mm), applied to this one via its short side. Shown with ≈ and never overstated.</li>
+      <li><strong>range</strong> — a TIFF file size with unknown bit depth: 8- and 16-bit readings differ 2×, so both are shown and the lower one decides.</li>
+    </ul>
+    <p>
+      How each published unit converts: <a href="/guides/scans/how-labs-list-sizes">how
+      labs list sizes</a>.
+    </p>
+  </article>
+</Base>

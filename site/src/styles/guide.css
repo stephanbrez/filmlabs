@@ -1,0 +1,47 @@
+/* Scan guide pages (plan 2.3). Tokens only, per plan 4.2. */
+.guide {
+  max-width: 860px;
+  padding-bottom: var(--sp-7);
+}
+.guide h1 {
+  font-size: 34px;
+  font-weight: 800;
+  margin-bottom: var(--sp-4);
+}
+.guide .headline {
+  font-size: 20px;
+  line-height: 1.4;
+  border-left: 4px solid var(--edge);
+  padding-left: var(--sp-4);
+}
+.guide h2 {
+  font-size: 22px;
+  margin: var(--sp-6) 0 var(--sp-3);
+}
+.guide .page-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: var(--sp-4) 0;
+}
+.guide .page-links a {
+  border: 1.5px solid var(--rule-2);
+  border-radius: 18px;
+  padding: 6px 14px;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.guide .worked {
+  border: 1.5px solid var(--film);
+  border-radius: 4px;
+  background: var(--paper-hi);
+  padding: var(--sp-3) var(--sp-4);
+  margin: var(--sp-3) 0;
+}
+.guide .worked .mono {
+  font-size: 15px;
+}
+.guide .source {
+  color: var(--ink-3);
+  font-size: 13px;
+}

@@ -1,0 +1,102 @@
+---
+// Guide page 2: how labs list scan sizes and how each converts (plan 2.3).
+// The worked examples are generated from derive (tests/unit/test_guide.py).
+import Base from "../../../layouts/Base.astro";
+import "../../../styles/guide.css";
+import { siteData } from "../../../data";
+
+const { guide } = siteData;
+const dpi = guide.dpi_example;
+const six6 = guide.aspect_example["6x6"];
+const six9 = guide.aspect_example["6x9"];
+---
+<Base title="How labs list scan sizes · filmlabs">
+  <article class="page guide">
+    <p class="back"><a href="/guides/scans/">← Understanding scans</a></p>
+    <h1>How labs list scan sizes</h1>
+    <p>The units labs publish, and how each one converts:</p>
+    <div class="frame">
+      <div class="frame-inner table-box">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">Unit</th>
+              <th scope="col">How it converts</th>
+              <th scope="col">Confidence</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Pixel dimensions</td>
+              <td>Used directly, when the shape matches the frame (±5%).</td>
+              <td class="mono">exact</td>
+            </tr>
+            <tr>
+              <td>Megapixels (bare)</td>
+              <td>Read as a 3:2 (35mm-shaped) frame; other shapes are estimated from its short side.</td>
+              <td class="mono">exact / ≈</td>
+            </tr>
+            <tr>
+              <td>Short side in px</td>
+              <td>Long side = short side × the frame's aspect ratio. Works for every frame size — the short side is the side all 120 frames share.</td>
+              <td class="mono">converted</td>
+            </tr>
+            <tr>
+              <td>Long side in px</td>
+              <td>Short side = long side ÷ the frame's aspect ratio.</td>
+              <td class="mono">converted / ≈</td>
+            </tr>
+            <tr>
+              <td>DPI</td>
+              <td>Each side = DPI × frame mm ÷ 25.4.</td>
+              <td class="mono">converted</td>
+            </tr>
+            <tr>
+              <td>"2K" / "4K"</td>
+              <td>Not a measure on its own — 4K of <em>what</em>? If the lab publishes no dimensions, we record "not published".</td>
+              <td class="mono">unknown</td>
+            </tr>
+            <tr>
+              <td>File size</td>
+              <td>Only uncompressed TIFFs convert (see <a href="/guides/scans/file-size">why file size misleads</a>); JPEG and raw never set the size.</td>
+              <td class="mono">≈ / range</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h2>DPI, worked</h2>
+    <div class="worked">
+      <p class="mono">
+        2400 DPI × 36 mm ÷ 25.4 = {dpi.pixels?.[0]} px; 2400 DPI × 24 mm ÷ 25.4 = {dpi.pixels?.[1]} px
+      </p>
+      <p class="mono">
+        → {dpi.megapixels?.toFixed(1)} MP → class {dpi.size_class} for 35mm
+      </p>
+      <p class="source">
+        2400 DPI is the classic Frontier/Noritsu "high resolution" output for
+        35mm.
+      </p>
+    </div>
+
+    <h2>Why a "4K" 6×6 and a "4K" 6×9 are different sizes</h2>
+    <p>
+      A scanner's "4K" is one pixel count. The megapixels per frame depend on
+      the frame's shape:
+    </p>
+    <div class="worked">
+      <p class="mono">
+        4492×6774 px on 6×6: short side kept → 4492×4492 = {six6.mp?.toFixed(1)} MP → ≈{six6.size_class} (estimated)
+      </p>
+      <p class="mono">
+        4492×6774 px on 6×9: same 3:2 shape → {six9.megapixels?.toFixed(1)} MP → {six9.size_class} (exact)
+      </p>
+      <p class="source">
+        Published size: {six6.lab_lists} ({six6.lab}'s "4K" scan). The 6×6
+        reading keeps the published short side — the smallest plausible reading,
+        so it never overstates.
+      </p>
+    </div>
+  </article>
+</Base>

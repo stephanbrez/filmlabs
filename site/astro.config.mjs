@@ -16,4 +16,6 @@ try {
 export default defineConfig({
   site: siteUrl,
   integrations: [preact()],
+  // The Phase 2 guide URL redirects to the hub (plan 2.3).
+  redirects: { "/guides/scan-resolution": "/guides/scans" },
 });
