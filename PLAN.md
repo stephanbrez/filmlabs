@@ -6,7 +6,8 @@ prices change over time. Open source (MIT) so anyone can fork it for their
 own city. **New York City is the first instance** (`filmlabs.nyc`).
 
 Status: **Phase 2 (site MVP) implemented**; Phase 1 (data foundation) and
-Phase 0 (setup) done.
+Phase 0 (setup) done. **Phase 2b (standard comparison) planned**, to be
+done before Phase 3.
 This document is the reference for sign-off; change it before changing
 the code.
 
@@ -29,6 +30,8 @@ the code.
 | Design | "Contact sheet" direction (section 4). |
 | Map coordinates | Looked up once per location and stored in the lab file. |
 | Scan comparison | Store each lab's real scan options; the site calculates cheapest, best and size class. |
+| Standard comparison | Lab files record offers as the lab sells them (bundles or separate prices). Every comparison on the site uses **standard quotes** calculated from them (6.5.1), never the raw options. Decided 2026-12-08. |
+| Menu modelling | One lab product = one scan option; prices that differ by format, process or frame size are variants of it (6.6). |
 | Specialty scans | Drum, Flextight/Imacon, flatbed, scanner rental: kept separate from roll scans, never in the roll price comparison. |
 | Sheet film | Light per-lab field (develops which processes, sizes, price per sheet). Not in the price comparison. |
 | Price history | Every price is a list of dated readings. The 2024 Notion data is the first reading. |
@@ -41,10 +44,11 @@ the code.
 | # | Path | Phase | Purpose |
 |---|---|---|---|
 | 1 | `/` | 2 | **Lab finder.** Map + list (side by side on desktop, toggle on mobile), plus a table view. Job picker and filters. |
-| 2 | `/labs/[slug]` | 2 | **Lab detail.** Locations with a small map, phone, opening hours ("open now"), email, Instagram, developing and roll-scan prices, specialty scans, sheet film, equipment, delivery, notes, last-verified date, "report outdated info" link. |
+| 2 | `/labs/[slug]` | 2, 2b | **Lab detail.** Locations with a small map, phone, opening hours ("open now"), email, Instagram, the **standard price grid** (2.4, Phase 2b), the lab's own menu ("as listed by the lab"), specialty scans, sheet film, equipment, delivery, notes, last-verified date, "report outdated info" link. |
 | 3 | `/guides/scan-resolution` | 2 | **Scan resolution guide** with a calculator replacing the static Notion tables. |
 | 4 | `/equipment` | 4 | **Equipment glossary.** What each scanner/processor is, why it matters, which labs have one. |
 | 5 | `/about`, `/contribute` | 3 | How the data is collected, disclaimer, link to the form. |
+| 6 | `/compare` | 4 | **Compare labs.** 2–4 pinned labs side by side (2.5). |
 
 ### 2.1 Lab finder: job picker
 
@@ -55,10 +59,18 @@ price for that job.
 - **Process:** C-41 · B&W · E-6
 - **Scan:** none (develop only) · cheapest · best · at least size class
   M / L / XL
+  - *cheapest* = the lowest **total** (developing + scan) for the job,
+    trying every way the lab sells it (6.5.1); never the lowest scan
+    option price on its own.
+  - *best* = the highest size class the lab offers for the job (then the
+    larger pixel count or file size); price only breaks ties (lowest
+    wins). Never "the most expensive option".
+  - *at least M / L / XL* = the lowest total among scans of that class or
+    above.
 - **Sort:** total price · price per MB · distance (if location shared)
 
-Each lab shows: total price, the matching scan option's name, file size,
-size class and "last verified" age. Labs that can't do the job are hidden or
+Each lab shows: total price as "dev + scan = total" (2.2), the matching
+scan option's name, file size, size class and "last verified" age. Labs that can't do the job are hidden or
 greyed out (user toggle).
 
 **Filters:** area (borough in NYC), open now, turnaround, delivery method,
@@ -75,9 +87,15 @@ and specialty chips
 | Size not published | "Not published" badge | "—" for MB and class |
 | Developing included? unknown | Warning ⓘ on the total | Total marked "may exclude developing" |
 | Lab publishes only a minimum ("from $8") | "from $8" | "from $8", sorted by $8, marked ⓘ |
+| Developing and scan sold separately | "dev $8.50 + scan $10 = $18.50" | Same breakdown under the total |
+| Bundle (scan includes developing) | "bundle $18.90 (dev $8.50 + scan $10.40 implied)" ⓘ | "dev $8.50 + scan $10.40* = $18.90", * = implied |
+| Bundle, lab has no separate developing price | "bundle $18.90 · dev not sold separately" | "$18.90 bundle" |
+| Bundle costs more than buying separately at the same lab | Note: "Buying developing and scan separately is $0.40 cheaper" | The cheaper way is used for the total (6.5.1) |
 
 Ranges are never shortened to a single "from" price. "From" appears only
-when the lab itself publishes a minimum (6.2).
+when the lab itself publishes a minimum (6.2). An **implied** price
+(bundle minus the lab's own developing price) is always marked as
+calculated and never shown as if the lab published it.
 
 ### 2.3 Scan resolution calculator
 
@@ -88,6 +106,41 @@ deterministic code; the Notion tables become test cases for it.
 
 Keeps the existing headline: *"For any use other than archival, 55 MB or less
 for 35mm will be fine."*
+
+### 2.4 Lab page: standard price grid (Phase 2b)
+
+Same layout on every lab page, so any two lab pages can be compared at a
+glance. Built only from standard quotes (6.5.1).
+
+- Rows: one per format × process the lab develops (35mm C-41, 35mm B&W,
+  35mm E-6, 120 C-41, …). For 120, one row per frame size if prices
+  differ, otherwise one row with "all frame sizes".
+- Columns: **Dev only** · **S** · **M** · **L** · **XL** (size class).
+- Each cell: the cheapest total for that job in mono, with "dev + scan"
+  underneath (13px) and the scan option's label as a tooltip/ⓘ. "—" when
+  the lab doesn't offer it. "from", "implied" and "may exclude
+  developing" markers as in 2.2.
+- A scan with no size information goes in a final **Unknown size**
+  column, never guessed into a class.
+- Below it, the section **"As listed by the lab"**: the lab's real
+  developing and roll-scan tables (4.4) with the lab's own labels and
+  sources, for checking against its website.
+
+### 2.5 Compare labs (Phase 4)
+
+- Pin 2–4 labs from a lab frame, the table view or a lab page ("+ Compare"
+  toggle button). Pinned labs are kept in the URL
+  (`/compare?labs=crc,exposure-therapy`) so a comparison can be shared.
+- One column per lab. Rows: the standard price grid (2.4) flattened to
+  one row per format × process × size class, with the cheapest cell in
+  each row marked (outline + "lowest" text, never colour alone).
+- Then rows that aren't price: turnaround per process, scanner(s),
+  file type and bit depth per size class, delivery methods, minimum
+  charge, specialty scans, sheet film, area, "open now", last verified,
+  and **data completeness** (share of standard cells with a known price).
+- A job picker at the top (same as the finder) can narrow the rows to one
+  job.
+- On phone, the lab columns scroll sideways with the row labels fixed.
 
 ---
 
@@ -249,17 +302,23 @@ header (as finder)
 │ hours table · "Hours checked: date"       │ │ Source: lab website    │
 └───────────────────────────────────────────┘ │ [Report outdated info] │
                                               └────────────────────────┘
-┌ ▸01 DEVELOPING 01A ─────────────────────────────────────────────────┐
+┌ ▸01 PRICES 01A ─────────────────────────────────────────────────────┐
+│ standard price grid (2.4)                                            │
+│ Film·Process | Dev only | S | M | L | XL | Unknown size              │
+└─────────────────────────────────────────────────────────────────────┘
+As listed by the lab   (h2, then the lab's own menu)
+┌ ▸02 DEVELOPING 02A ─────────────────────────────────────────────────┐
 │ Film | Process | Price | Change | Turnaround                         │
 └─────────────────────────────────────────────────────────────────────┘
-┌ ▸02 ROLL SCANS 02A ─────────────────────────────────────────────────┐
-│ Option | File size | Size class | Price | Change                     │
+┌ ▸03 ROLL SCANS 03A ─────────────────────────────────────────────────┐
+│ Option | Bundle? | Film | File size | Size class | Price | Change    │
 └─────────────────────────────────────────────────────────────────────┘
 [Specialty scans] [Sheet film] [Equipment & delivery]  (cards, wrap)
 ```
 
-Sections with variant prices (several frame sizes) show one table row per
-frame size. Sections with no data show an info card inviting a submission
+Sections with variant prices (several formats, processes or frame sizes)
+show one table row per variant, under one option label (never the label
+repeated as separate options). Sections with no data show an info card inviting a submission
 instead of an empty table.
 
 ### 4.5 Behaviour and accessibility
@@ -441,6 +500,17 @@ roll_scans:
         pixels: [5000, 4000]
         price: 34
 
+  - label: Process + small scan   # bundle priced by format and process
+    formats: [35mm, "120"]
+    processes: [c41, bw]
+    includes_dev: true
+    billing: per_roll
+    file_size_mb: 4.5
+    variants:                     # one option, several prices
+      - { formats: [35mm], processes: [c41], price: 19 }
+      - { formats: [35mm], processes: [bw],  price: 22 }
+      - { formats: ["120"],                  price: 16 }  # all processes
+
 specialty_scans:
   - type: drum                    # drum | virtual-drum | flatbed | camera
                                   #   | rental | other
@@ -487,6 +557,12 @@ processing_equipment: [refrema-dip-dunk]
   `prices_as_of`. `price` directly on a scan option means one variant with
   `frame_sizes: all`. The validator expands shorthand before anything else
   uses the data.
+- **Variant keys:** a scan variant may narrow any of `formats`,
+  `processes` and `frame_sizes`; a key left out means "all of the
+  option's values" (`frame_sizes` defaults to `all`). Each value must be
+  one the option itself lists. Every format × process × frame size the
+  option covers must match **exactly one** variant. A variant may also
+  override `file_size_mb` and `pixels` when they differ by format.
 - **Price readings** are listed newest first. The newest is the current
   price; the newest date across a lab is its "last verified" date.
 - **Pixels vs file size:** store `pixels` when the lab publishes
@@ -527,8 +603,11 @@ only hold the source type, URL and Tally submission ID.
 |---|---|
 | Megapixels | From `pixels`; else estimated from `file_size_mb` ÷ (`bit_depth` ÷ 8), marked "estimated". Unknown bit depth: assume 24-bit for JPEG, 48-bit for TIFF, marked "estimated". |
 | Size class | From megapixels and film format (table below). No size info = no class. |
-| Cheapest / best roll scan | Lowest / highest current price per lab for the chosen format and process. Per-frame options excluded. |
+| Standard quote | See 6.5.1. The only input to the finder, the price grid and the compare page. |
+| Cheapest roll scan | The standard quote with the lowest **total** for the chosen format, process and frame size. Per-frame options excluded. |
+| Best roll scan | The standard quote with the highest size class (then the larger pixel count, then file size); lowest total breaks ties. Options with no size information are never "best" if a sized option exists. |
 | Job total | Developing + scan, unless `includes_dev: true`. Marked when `includes_dev: unknown`. |
+| Implied scan price | For a bundle: bundle price − the lab's own developing price for the same format and process. Shown only as "implied"; none if the lab has no separate developing price. |
 | Price per MB | Current price ÷ `file_size_mb`. |
 | Last verified | Newest price reading date in the lab file. |
 | Price change | Newest vs previous reading, per price. |
@@ -541,6 +620,62 @@ only hold the source type, URL and Tally submission ID.
 | M | 4–12 | 8–25 | Frontier/Noritsu "large" scan |
 | L | 12–30 | 25–60 | Noritsu HS-1800 full resolution |
 | XL | ≥ 30 | ≥ 60 | Imacon or drum scan |
+
+#### 6.5.1 Standard quotes
+
+A standard quote prices one **job** at one lab the same way for every
+lab, whatever shape the lab's menu has.
+
+- **Job:** format × process × frame size (120 only) × scan level, where
+  scan level is *dev only*, a size class (S / M / L / XL) or *unknown
+  size*.
+- **Purchase paths:** for each roll-scan option (per roll) that covers the
+  job, the total is:
+  - *bundle* (`includes_dev: true`): the option's price;
+  - *separate* (`includes_dev: false`): the lab's developing price + the
+    option's price (no quote if the lab has no developing price for it);
+  - *unknown* (`includes_dev: unknown`): developing + option price,
+    marked "may exclude developing".
+- **The quote** for a job cell is the path with the lowest total among the
+  options at that scan level. It records: total, dev part, scan part
+  (published or implied), path (bundle / separate / unknown), option
+  label, pixels or file size, size class (and whether estimated), file
+  type, bit depth, scanner, turnaround, price kind (`exact` / `from`) and
+  last-verified date.
+- **Bundle vs separate:** when both paths exist for the same scan at one
+  lab, the quote uses the cheaper one and keeps the other's total so the
+  lab page can say which is cheaper (2.2).
+- **Never stored:** quotes are calculated by `derive` in both Python
+  (exports, tests) and the site, from the same rules; the Python version
+  is the reference and the site's tests check against its output.
+
+### 6.6 Modelling a lab's menu
+
+Rules for whoever writes a lab file (people, migration, the Phase 3 AI
+draft), so every lab is stored in the same shape:
+
+1. **Record what the lab sells, as it sells it.** A bundle is one option
+   with `includes_dev: true`; a scan sold on its own is `includes_dev:
+   false`. Don't split a bundle into dev + scan in the file, and don't
+   combine separate prices into a bundle; the site does that (6.5.1).
+2. **One product = one option.** If the lab lists the same scan at
+   different prices for 35mm and 120, or for C-41 and B&W, that's one
+   option with variants (6.2), not two options with the same label.
+3. **Developing is always under `developing`**, even when the lab only
+   mentions it inside a bundle price list, if a separate develop-only
+   price is published.
+4. **Use the lab's own label**, made unique within the lab; put the file
+   size in the label only if the lab does.
+5. **Size info goes in fields**, not only in the label: `file_size_mb`,
+   `pixels`, `bit_depth`, `file_type`.
+6. **Per-frame and specialty scans** go in `specialty_scans`, never in
+   `roll_scans`.
+
+Worked example: CRC lists "Process + low-res scan" at $18.90 (35mm) and
+$15.75 (120), and "Scan only, low-res" at $10. That is two options: the
+bundle (one option, two format variants) and the scan-only option. With
+developing at $8.50, the 35mm C-41 low-res quote is the separate path,
+$18.50, with a note that the bundle is $0.40 more.
 
 ---
 
@@ -562,7 +697,11 @@ type conversion.
 - Phone not a valid number for the region; `hours` not valid
   `opening_hours` syntax.
 - Shorthand price used without `prices_as_of`.
-- A frame size listed in two variants of the same scan option.
+- A frame size listed in two variants of the same scan option; more
+  generally, a format × process × frame size matched by more than one
+  variant, or by none (6.2).
+- A variant `formats` / `processes` value the option itself doesn't list.
+- Two roll-scan options in one lab with the same label (6.6 rule 2).
 
 ### 7.2 Warnings (shown in the pull request, don't block)
 
@@ -570,6 +709,12 @@ type conversion.
 - A higher size class costs less than a lower one at the same lab.
 - `includes_dev: unknown`.
 - Roll scan with no size information.
+- Two roll-scan options in one lab with the same `includes_dev`, file size
+  and pixels that cover the same format and process (probably one product
+  split in two, 6.6 rule 2).
+- A bundle (`includes_dev: true`) for a format and process the lab has no
+  developing entry for, while it has developing entries for other
+  formats or processes (6.6 rule 3).
 - Website-sourced price older than 12 months.
 - `hours_verified` older than 6 months.
 - A current price is `kind: from` (exact price unknown).
@@ -607,7 +752,8 @@ Tally ─► collect ─► 1. draft YAML change ─► 2. validate + flag ─�
 1. **Collect:** a scheduled GitHub Action pulls new submissions from the
    Tally API (or a Tally webhook, if it can authenticate to GitHub; to verify
    at build time).
-2. **Draft:** an AI model turns the free text into a proposed YAML change.
+2. **Draft:** an AI model turns the free text into a proposed YAML change,
+   following the modelling rules in 6.6 (given to it in full).
    This is the only AI step; it never decides whether data is correct.
 3. **Validate and flag:** the section 7 checks, plus:
    - source URL broken or doesn't mention a price;
@@ -677,6 +823,36 @@ Each phase ends with something working and checked before the next begins.
   size class M near me" in under a minute on a phone, every number shown
   matches the YAML, and both halves of the design check in 4.6 pass.
 
+### Phase 2b: standard comparison
+
+Added 2026-12-08 after the MVP showed labs priced in different shapes
+(bundles vs separate prices, one product repeated per format) that
+couldn't be compared directly. Comes before Phase 3 so contributions
+arrive in the standard shape.
+
+1. **Plan:** this section, 2.1–2.4, 6.2, 6.5.1, 6.6 and the 7.x checks
+   (done first).
+2. **Quotes and job matching:** standard quotes (6.5.1) in Python
+   `derive.py` and site `derive.ts`; `matchJob` uses them, so "cheapest"
+   compares totals and "best" compares size class. Fixes the MVP bug
+   where scan options were ranked by their own price before developing
+   was added, and "best" meant most expensive. CRC is a test case.
+3. **Schema:** variant keys `formats` / `processes` (+ `file_size_mb`,
+   `pixels` overrides); new errors and warnings (7.1, 7.2); JSON Schema
+   and TS types regenerated.
+4. **Data cleanup:** merge options split by format or process (CRC,
+   Picture House and any others the new checks list) and apply 6.6 to
+   every lab file. Each price keeps its readings and sources.
+5. **Site:** "dev + scan = total" breakdown everywhere (2.2); lab page
+   standard price grid and "As listed by the lab" (2.4, 4.4).
+
+- **Done when:** for every lab and every job, the finder total equals the
+  standard quote from Python (checked by a test over all lab files);
+  "best" never picks a lower size class than another option the lab
+  offers for the job; no lab has two roll-scan options with the same
+  label; every lab page shows the grid; and the design check in 4.6
+  passes for the changed lab page.
+
 ### Phase 3: contributions
 
 - Tally form, submission processing, flags, pull requests; `/contribute`
@@ -686,6 +862,7 @@ Each phase ends with something working and checked before the next begins.
 
 ### Phase 4: extras
 
+- Compare labs page (2.5), built on standard quotes.
 - Equipment page, price change notes on lab pages, city price index chart,
   stale-price check, SQLite download.
 
