@@ -218,14 +218,14 @@ def test_includes_dev_unknown_warns(tmp_path: Path) -> None:
     assert any("includes_dev" in w for w in report.warnings)
 
 
-def test_scan_without_size_info_warns(tmp_path: Path) -> None:
+def test_scan_without_size_info_errors(tmp_path: Path) -> None:
     data_dir = city_copy(tmp_path)
     lab = load_lab(data_dir)
     del first(lab, "roll_scans")["resolution"]
     save_lab(data_dir, lab)
     report = validate_all(data_dir)
-    assert report.ok
-    assert any("no resolution" in w for w in report.warnings)
+    assert not report.ok
+    assert any("no resolution" in e for e in report.errors)
 
 
 def test_from_price_warns(tmp_path: Path) -> None:

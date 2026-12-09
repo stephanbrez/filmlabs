@@ -44,6 +44,8 @@ roll_scans:
     processes: [c41, bw]
     includes_dev: true
     billing: per_roll
+    resolution:
+      not_published: "GelForm style name only (Standard, Hi-C, Noir, ...); no resolution published"
     scanner: noritsu-hs-1800
     price: 15
   - label: Mail-in develop + Casual scan, 35mm C-41
@@ -52,6 +54,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: jpeg
+    resolution:
+      not_published: "GelForm style name only (Casual scan); no resolution published"
     scanner: noritsu-hs-1800
     price: 26
   - label: Mail-in develop + Casual scan, 35mm B&W
@@ -60,6 +64,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: jpeg
+    resolution:
+      not_published: "GelForm style name only (Casual scan); no resolution published"
     scanner: noritsu-hs-1800
     price: 27
   - label: Mail-in develop + Casual scan, 120
@@ -67,6 +73,8 @@ roll_scans:
     processes: [c41, bw]
     includes_dev: true
     billing: per_roll
+    resolution:
+      not_published: "GelForm style name only (Standard, Hi-C, Noir, ...); no resolution published"
     scanner: noritsu-hs-1800
     price: 28
   - label: Mail-in develop + Casual scan, disposable camera
@@ -74,6 +82,8 @@ roll_scans:
     processes: [c41]
     includes_dev: true
     billing: per_roll
+    resolution:
+      not_published: "GelForm style name only (Standard, Hi-C, Noir, ...); no resolution published"
     scanner: noritsu-hs-1800
     price: 27
   - label: Mail-in develop + Casual scan, 35mm ECN-2
@@ -81,6 +91,8 @@ roll_scans:
     processes: [c41]
     includes_dev: true
     billing: per_roll
+    resolution:
+      not_published: "GelForm style name only (Standard, Hi-C, Noir, ...); no resolution published"
     scanner: noritsu-hs-1800
     price: 31
   - label: Mail-in develop + Casual scan, 35mm E-6
@@ -88,6 +100,8 @@ roll_scans:
     processes: [e6]
     includes_dev: true
     billing: per_roll
+    resolution:
+      not_published: "GelForm style name only (Standard, Hi-C, Noir, ...); no resolution published"
     scanner: noritsu-hs-1800
     price: 38
 

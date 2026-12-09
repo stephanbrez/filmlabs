@@ -71,12 +71,14 @@ roll_scans:
     processes: [c41, bw]
     includes_dev: false
     billing: per_roll
+    resolution: { dpi: 1200 }
     price: 10
   - label: Hi-res scan (2400 DPI)
     formats: ["120"]
     processes: [c41, bw]
     includes_dev: false
     billing: per_roll
+    resolution: { dpi: 2400 }
     price: 15
 
 sheet_film:

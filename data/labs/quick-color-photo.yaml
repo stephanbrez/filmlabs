@@ -25,6 +25,8 @@ roll_scans:
   processes: [c41]
   includes_dev: true
   billing: per_roll
+  resolution:
+    not_published: "hi-res scans; no dimensions published (price list is an image)"
   price:
   - amount: 18
     date: 2026-12-08
@@ -37,6 +39,8 @@ roll_scans:
   processes: [c41]
   includes_dev: true
   billing: per_roll
+  resolution:
+    not_published: "hi-res scans; no dimensions published (price list is an image)"
   price: 28
 notes: >-
   Print-focused custom lab (second phone 917-608-9724). Film services are

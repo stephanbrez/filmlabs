@@ -229,12 +229,21 @@ def _check_variants(scan: RollScan, ctx: str, report: Report) -> None:
 
 def _size_signature(scan: RollScan) -> tuple[object, ...]:
     """The published size of an option, for the split-option check."""
-    pixels: list[tuple[int, int] | None] = []
+    signatures: list[tuple[object, ...]] = []
     for spec in [scan.resolution, *(v.resolution for v in scan.variants or [])]:
         if spec is not None:
-            pixels.append(spec.pixels)
+            signatures.append(
+                (
+                    spec.pixels,
+                    spec.megapixels,
+                    spec.short_side_px,
+                    spec.long_side_px,
+                    spec.dpi,
+                    spec.file_size_mb,
+                )
+            )
     file_size = scan.resolution.file_size_mb if scan.resolution else None
-    return (scan.file_type, scan.bit_depth, file_size, tuple(sorted(pixels, key=str)))
+    return (scan.file_type, scan.bit_depth, file_size, tuple(sorted(signatures, key=str)))
 
 
 def _check_split_options(lab: Lab, ctx: str, report: Report) -> None:
@@ -302,9 +311,9 @@ _SIZE_TOKEN = re.compile(
     re.IGNORECASE,
 )
 
-# 7.1 makes an unrecorded label size an error; the warning stands until
-# the Phase 2c data sweep (step 4) records every label size.
-LABEL_SIZE_CHECKS_ARE_ERRORS = False
+# 7.1 makes an unrecorded label size an error; the warning stood until
+# the Phase 2c data sweep (step 4) recorded every label size.
+LABEL_SIZE_CHECKS_ARE_ERRORS = True
 
 
 def _check_label_size(scan: RollScan, ctx: str, report: Report) -> None:
@@ -378,7 +387,6 @@ def _check_same_pixels_classes(lab: Lab, ctx: str, report: Report) -> None:
 
 def _check_roll_scans(lab: Lab, ctx: str, report: Report) -> None:
     unknown_dev: list[str] = []
-    no_size: list[str] = []
     not_published: list[str] = []
     seen_labels: dict[str, int] = {}
     for scan in lab.roll_scans:
@@ -401,9 +409,9 @@ def _check_roll_scans(lab: Lab, ctx: str, report: Report) -> None:
             _check_variants(scan, ctx, report)
         _check_label_size(scan, ctx, report)
         _check_sample_file(scan, ctx, report)
-        # 7.1 (from Phase 2c step 4): every roll scan needs a resolution
-        # on the option or on every variant. A warning until the sweep
-        # lands; not_published counts as recorded, with its own warning.
+        # 7.1: every roll scan needs a resolution on the option or on
+        # every variant (flipped to an error by the Phase 2c sweep).
+        # not_published counts as recorded, with its own warning.
         if _resolution_measures(scan):
             pass
         elif scan.resolution is not None or any(
@@ -411,7 +419,11 @@ def _check_roll_scans(lab: Lab, ctx: str, report: Report) -> None:
         ):
             not_published.append(scan.label)
         else:
-            no_size.append(scan.label)
+            report.error(
+                ctx,
+                f"scan {scan.label!r} has no resolution (on the option or on "
+                f"every variant; plan 7.1)",
+            )
         # 7.2: D3 bytes-per-pixel outside both bands; same pixels,
         # different class.
         for film_format in scan.formats:
@@ -420,8 +432,6 @@ def _check_roll_scans(lab: Lab, ctx: str, report: Report) -> None:
                 report.warn(ctx, f"scan {scan.label!r} ({film_format}): {resolution.depth_warning}")
     if unknown_dev:
         report.warn(ctx, f"includes_dev unknown for scans: {', '.join(unknown_dev)}")
-    if no_size:
-        report.warn(ctx, f"no resolution for scans: {', '.join(no_size)}")
     if not_published:
         report.warn(
             ctx,

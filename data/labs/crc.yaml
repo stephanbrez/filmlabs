@@ -99,7 +99,7 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     resolution:
-      file_size_mb: 4.5
+      not_published: "file size is per roll (4.5 MB low res), not per frame; scans at 300 dpi"
     scanner: fuji-frontier
     variants:
       - formats:
@@ -139,7 +139,7 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     resolution:
-      file_size_mb: 18
+      not_published: "file size is per roll (18 MB high res), not per frame; scans at 300 dpi"
     scanner: fuji-frontier
     variants:
       - formats:
@@ -159,7 +159,7 @@ roll_scans:
     includes_dev: false
     billing: per_roll
     resolution:
-      file_size_mb: 4.5
+      not_published: "file size is per roll (4.5 MB low res), not per frame; scans at 300 dpi"
     scanner: fuji-frontier
     price: 10
   - label: Scan only, high-res (18 MB)
@@ -173,7 +173,7 @@ roll_scans:
     includes_dev: false
     billing: per_roll
     resolution:
-      file_size_mb: 18
+      not_published: "file size is per roll (18 MB high res), not per frame; scans at 300 dpi"
     scanner: fuji-frontier
     price: 20
 

@@ -63,6 +63,7 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: jpeg
+    resolution: { pixels: [1000, 1500] }
     scanner: noritsu-hs-1800
     variants:
       - processes:
@@ -81,6 +82,7 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
+    resolution: { pixels: [2000, 3000] }
     scanner: noritsu-hs-1800
     variants:
       - processes:
@@ -99,6 +101,7 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
+    resolution: { pixels: [4000, 6000] }
     scanner: noritsu-hs-1800
     variants:
       - processes:
@@ -117,6 +120,7 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     scanner: dslr
+    resolution: { megapixels: 100 }
     variants:
       - processes:
           - c41
@@ -134,6 +138,7 @@ roll_scans:
     includes_dev: false
     billing: per_roll
     file_type: jpeg
+    resolution: { pixels: [1000, 1500] }
     scanner: noritsu-hs-1800
     price: 5.99
   - label: Scan only, medium (2000x3000 px TIFF)
@@ -146,6 +151,7 @@ roll_scans:
     includes_dev: false
     billing: per_roll
     file_type: tiff
+    resolution: { pixels: [2000, 3000] }
     scanner: noritsu-hs-1800
     price: 10.99
   - label: Scan only, high (4000x6000 px TIFF)
@@ -158,6 +164,7 @@ roll_scans:
     includes_dev: false
     billing: per_roll
     file_type: tiff
+    resolution: { pixels: [4000, 6000] }
     scanner: noritsu-hs-1800
     price: 15.99
   - label: Scan only, pro (100 MP camera scan)
@@ -170,6 +177,7 @@ roll_scans:
     includes_dev: false
     billing: per_roll
     scanner: dslr
+    resolution: { megapixels: 100 }
     price: 30.99
 
 specialty_scans:

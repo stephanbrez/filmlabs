@@ -94,6 +94,7 @@ roll_scans:
   billing: per_roll
   file_type: jpeg
   resolution:
+    pixels: [1600, 2400]
     file_size_mb: 4
   scanner: agfa-dlab-1
   variants:
@@ -135,6 +136,7 @@ roll_scans:
   billing: per_roll
   file_type: jpeg
   resolution:
+    pixels: [1600, 2400]
     file_size_mb: 4
   scanner: agfa-dlab-1
   variants:
@@ -173,6 +175,7 @@ roll_scans:
   file_type: tiff
   bit_depth: 8
   resolution:
+    pixels: [2000, 3000]
     file_size_mb: 18
   scanner: noritsu-hs-1800
   variants:
@@ -219,6 +222,7 @@ roll_scans:
   file_type: tiff
   bit_depth: 8
   resolution:
+    pixels: [2000, 3000]
     file_size_mb: 18
   scanner: noritsu-hs-1800
   variants:
@@ -261,6 +265,7 @@ roll_scans:
   file_type: tiff
   bit_depth: 8
   resolution:
+    pixels: [4000, 6000]
     file_size_mb: 87
   scanner: noritsu-hs-1800
   variants:
@@ -309,6 +314,7 @@ roll_scans:
   file_type: tiff
   bit_depth: 8
   resolution:
+    pixels: [4000, 6000]
     file_size_mb: 87
   scanner: noritsu-hs-1800
   variants:

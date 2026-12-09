@@ -97,6 +97,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: jpeg
+    resolution:
+      not_published: "tier name only: Large JPEG"
     scanner: noritsu-hs-1800
     variants:
       - formats:
@@ -133,6 +135,9 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: tiff
+    bit_depth: 16
+    resolution:
+      not_published: "tier name only: X-Large 16-bit TIFF"
     scanner: noritsu-hs-1800
     variants:
       - formats:
@@ -169,6 +174,8 @@ roll_scans:
     includes_dev: false
     billing: per_roll
     file_type: jpeg
+    resolution:
+      not_published: "tier name only: Large JPEG"
     scanner: noritsu-hs-1800
     price: 11
   - label: Scan only, X-Large 16-bit TIFF
@@ -182,6 +189,9 @@ roll_scans:
     includes_dev: false
     billing: per_roll
     file_type: tiff
+    bit_depth: 16
+    resolution:
+      not_published: "tier name only: X-Large 16-bit TIFF"
     scanner: noritsu-hs-1800
     price: 18
 

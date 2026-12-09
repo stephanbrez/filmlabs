@@ -110,7 +110,7 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     resolution:
-      file_size_mb: 18
+      not_published: "full-roll scans only: 18 MB, 24 MB, 48 MB and 80 MB are per roll; no per-frame size published"
     variants:
       - formats:
           - 35mm
@@ -128,7 +128,7 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     resolution:
-      file_size_mb: 24
+      not_published: "full-roll scans only: 18 MB, 24 MB, 48 MB and 80 MB are per roll; no per-frame size published"
     variants:
       - formats:
           - 35mm
@@ -146,7 +146,7 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     resolution:
-      file_size_mb: 48
+      not_published: "full-roll scans only: 18 MB, 24 MB, 48 MB and 80 MB are per roll; no per-frame size published"
     variants:
       - formats:
           - 35mm
@@ -164,7 +164,7 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     resolution:
-      file_size_mb: 80
+      not_published: "full-roll scans only: 18 MB, 24 MB, 48 MB and 80 MB are per roll; no per-frame size published"
     variants:
       - formats:
           - 35mm

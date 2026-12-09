@@ -29,6 +29,8 @@ roll_scans:
       - bw
     includes_dev: unknown
     billing: per_roll
+    resolution:
+      not_published: "no resolution info published (site pricing page under construction)"
     variants:
       - formats:
           - 35mm
@@ -44,6 +46,8 @@ roll_scans:
       - bw
     includes_dev: unknown
     billing: per_roll
+    resolution:
+      not_published: "no resolution info published (site pricing page under construction)"
     variants:
       - processes:
           - c41
