@@ -14,6 +14,8 @@ import {
   priceChangeInfo,
   resolutionFor,
   resolutionLabel,
+  jobPagePaths,
+  parseJobPagePath,
   quoteForUse,
   scanCandidates,
   scanPriceFor,
@@ -647,5 +649,26 @@ describe("120 detail grouping (plan 2.1)", () => {
     const m = matchJob(groupLab, job120, 1);
     expect(m.total).toBe(22);
     expect(m.scan?.scan.label).toBe("Large");
+  });
+});
+
+describe("static job pages (plan 2.6)", () => {
+  it("every path parses back into its job and use", () => {
+    const paths = jobPagePaths();
+    // 35mm: 3 processes; 120: 3 processes x (any + 4 frames); 7 uses
+    // each, minus the online segment the bare path covers.
+    expect(paths.length).toBe((3 + 3 * 5) * 7);
+    for (const path of paths) {
+      const parsed = parseJobPagePath(path);
+      expect(parsed, path).not.toBeNull();
+      expect(path.startsWith(`/prices/${parsed!.format}-${parsed!.process}`)).toBe(true);
+    }
+    expect(parseJobPagePath("/prices/35mm-c41")).toMatchObject({ use: "online", frameSize: null });
+    expect(parseJobPagePath("/prices/120-c41-6x7/full-detail")).toMatchObject({
+      format: "120",
+      frameSize: "6x7",
+      use: "full-detail",
+    });
+    expect(parseJobPagePath("/labs/crc")).toBeNull();
   });
 });
