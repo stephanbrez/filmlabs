@@ -31,42 +31,52 @@ developing:
   process: bw
   price: 9
 roll_scans:
-- label: Low
-  formats:
-  - 35mm
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price: 6
-- label: Low
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - bw
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price: 9
-- label: Medium
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 10
-- label: Medium
-  formats:
-  - 35mm
-  processes:
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 13
+  - label: Low
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+    includes_dev: unknown
+    billing: per_roll
+    variants:
+      - formats:
+          - 35mm
+        processes:
+          - c41
+        price: 6
+      - formats:
+          - 35mm
+        processes:
+          - bw
+        price: 9
+      - formats:
+          - '120'
+        price: 9
+  - label: Medium
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+    includes_dev: unknown
+    billing: per_roll
+    variants:
+      - formats:
+          - 35mm
+        processes:
+          - c41
+        price: 10
+      - formats:
+          - '120'
+        price: 10
+      - formats:
+          - 35mm
+        processes:
+          - bw
+        price: 13
 notes: Unknown TIFF size
 prices_as_of:
   date: 2024-10-19

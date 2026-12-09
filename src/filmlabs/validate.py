@@ -147,10 +147,10 @@ def _check_readings(readings: list[PriceReading], ctx: str, report: Report) -> N
         )
 
 
-# Phase 2b step 2 lands the new menu-modelling checks (6.6, 7.1) as
+# Phase 2b step 2 landed the new menu-modelling checks (6.6, 7.1) as
 # warnings; step 3 (data cleanup) flips them to errors once every lab
 # file is merged. Plan decision 2026-12-08.
-MENU_CHECKS_ARE_ERRORS = False
+MENU_CHECKS_ARE_ERRORS = True
 
 
 def _flag_menu_check(report: Report, ctx: str, message: str) -> None:
@@ -226,8 +226,10 @@ def _check_variants(scan: RollScan, ctx: str, report: Report) -> None:
                 )
 
 
-def _size_signature(scan: RollScan) -> tuple[float | None, tuple[tuple[int, int], ...]]:
+def _size_signature(scan: RollScan) -> tuple[object, ...]:
     return (
+        scan.file_type,
+        scan.bit_depth,
         scan.file_size_mb,
         tuple(sorted(v.pixels for v in scan.variants or [] if v.pixels is not None)),
     )
@@ -242,8 +244,8 @@ def _check_split_options(lab: Lab, ctx: str, report: Report) -> None:
     for a, b in [(a, b) for i, a in enumerate(lab.roll_scans) for b in lab.roll_scans[i + 1 :]]:
         if a.includes_dev != b.includes_dev or _size_signature(a) != _size_signature(b):
             continue
-        if _size_signature(a) == (None, ()):
-            continue
+        if a.file_size_mb is None and not any(v.pixels for v in a.variants or []):
+            continue  # no published size: not evidence of "the same size"
         shared = sorted(set(a.formats) & set(b.formats))
         shared_processes = sorted(set(a.processes) & set(b.processes))
         if not shared or not shared_processes:
@@ -289,16 +291,10 @@ def _check_roll_scans(lab: Lab, ctx: str, report: Report) -> None:
             )
         else:
             seen_labels[scan.label] = len(seen_labels)
-        seen_frames: dict[str, str] = {}
-        for i, variant in enumerate(scan.variants or []):
-            for frame in variant.frame_sizes:
-                if frame in seen_frames:
-                    report.error(
-                        ctx,
-                        f"scan {scan.label!r}: frame size {frame} appears in two variants "
-                        f"({seen_frames[frame]} and {i})",
-                    )
-                seen_frames[frame] = str(i)
+        # Variant overlap is checked per format x process x frame size in
+        # _check_variants (plan 7.1 "more generally"); a bare frame-size
+        # check would false-positive on variants that narrow formats or
+        # processes instead.
         if scan.variants is not None:
             _check_variants(scan, ctx, report)
         if not any(derive.resolution_for(scan, f) for f in scan.formats):

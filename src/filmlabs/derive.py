@@ -223,14 +223,18 @@ def job_total(
 
 
 def scan_reading_for(
-    scan: RollScan, frame_size: str | None = None, film_format: str | None = None
+    scan: RollScan,
+    frame_size: str | None = None,
+    film_format: str | None = None,
+    process: str | None = None,
 ) -> PriceReading | None:
     """Current price reading for one frame size, or the cheapest across variants.
 
     ``frame_size=None`` means "any": the minimum current price across
     variants. Option-level prices apply to all frame sizes. Variants
-    that narrow ``formats`` are skipped when ``film_format`` is given.
-    None when no variant covers the job.
+    that narrow ``formats`` or ``processes`` are skipped unless they
+    cover the given format and process. None when no variant covers
+    the job.
     """
     if scan.price:
         return current_price(scan.price)
@@ -238,6 +242,7 @@ def scan_reading_for(
         current_price(variant.price)
         for variant in scan.variants or []
         if (film_format is None or variant.formats is None or film_format in variant.formats)
+        and (process is None or variant.processes is None or process in variant.processes)
         and (
             frame_size is None or frame_size in variant.frame_sizes or "all" in variant.frame_sizes
         )
@@ -246,10 +251,13 @@ def scan_reading_for(
 
 
 def scan_price_for(
-    scan: RollScan, frame_size: str | None = None, film_format: str | None = None
+    scan: RollScan,
+    frame_size: str | None = None,
+    film_format: str | None = None,
+    process: str | None = None,
 ) -> float | None:
     """Current price for one frame size, or the cheapest across variants."""
-    reading = scan_reading_for(scan, frame_size, film_format)
+    reading = scan_reading_for(scan, frame_size, film_format, process)
     return reading.amount if reading else None
 
 
@@ -335,13 +343,14 @@ class Quote:
 def _option_quote(
     scan: RollScan,
     film_format: str,
+    process: str,
     frame_size: str | None,
     resolution: Resolution | None,
     dev_reading: PriceReading | None,
     turnaround: str | None,
 ) -> Quote | None:
     """Quote for one scan option under one purchase path (plan 6.5.1)."""
-    reading = scan_reading_for(scan, frame_size, film_format)
+    reading = scan_reading_for(scan, frame_size, film_format, process)
     if reading is None:
         return None
     dev_amount = dev_reading.amount if dev_reading else None
@@ -425,7 +434,9 @@ def scan_candidates(
     candidates: list[Quote] = []
     for scan in roll_scans_for(lab, film_format, process):
         resolution = resolution_for(scan, film_format, frame_size)
-        quote = _option_quote(scan, film_format, frame_size, resolution, dev_reading, turnaround)
+        quote = _option_quote(
+            scan, film_format, process, frame_size, resolution, dev_reading, turnaround
+        )
         if quote is not None:
             candidates.append(quote)
     return candidates

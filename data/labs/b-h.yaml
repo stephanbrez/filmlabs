@@ -31,89 +31,78 @@ developing:
   process: bw
   price: 9.99
 roll_scans:
-- label: Low
-  formats:
-  - 35mm
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price: 19.99
-  file_type: jpeg
-  add_ons:
-  - label: TIFF instead of JPEG
-    price: 5
-- label: Low
-  formats:
-  - 35mm
-  processes:
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 24.99
-  file_type: jpeg
-  add_ons:
-  - label: TIFF instead of JPEG
-    price: 5
-- label: Low
-  formats:
-  - '120'
-  processes:
-  - c41
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 21.99
-  file_type: jpeg
-  add_ons:
-  - label: TIFF instead of JPEG
-    price: 5
-- label: Medium
-  formats:
-  - 35mm
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price: 37.99
-  file_type: jpeg
-- label: Medium
-  formats:
-  - 35mm
-  processes:
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 51.99
-  file_type: jpeg
-- label: High
-  formats:
-  - 35mm
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price: 51.99
-  file_type: jpeg
-- label: High
-  formats:
-  - 35mm
-  processes:
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 72.99
-  file_type: jpeg
-- label: High
-  formats:
-  - '120'
-  processes:
-  - c41
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 36.99
-  file_type: jpeg
+  - label: Low
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+    includes_dev: unknown
+    billing: per_roll
+    file_type: jpeg
+    add_ons:
+      - label: TIFF instead of JPEG
+        price:
+          - amount: 5.0
+            date: 2024-10-28
+            source:
+              type: snapshot
+              ref: notion-labs-2024
+    variants:
+      - formats:
+          - 35mm
+        processes:
+          - c41
+        price: 19.99
+      - formats:
+          - 35mm
+        processes:
+          - bw
+        price: 24.99
+      - formats:
+          - '120'
+        price: 21.99
+  - label: Medium
+    formats:
+      - 35mm
+    processes:
+      - c41
+      - bw
+    includes_dev: unknown
+    billing: per_roll
+    file_type: jpeg
+    variants:
+      - processes:
+          - c41
+        price: 37.99
+      - processes:
+          - bw
+        price: 51.99
+  - label: High
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+    includes_dev: unknown
+    billing: per_roll
+    file_type: jpeg
+    variants:
+      - formats:
+          - 35mm
+        processes:
+          - c41
+        price: 51.99
+      - formats:
+          - 35mm
+        processes:
+          - bw
+        price: 72.99
+      - formats:
+          - '120'
+        price: 36.99
 notes: >-
   Film-lab prices are posted in store, not online; confirm by visiting the
   SuperStore (film services were previously on imaging-services pages that

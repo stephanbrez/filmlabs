@@ -134,23 +134,27 @@ export function scanReadingFor(
   scan: RollScan,
   frameSize: string | null = null,
   format: string | null = null,
+  process: Process | null = null,
 ): PriceReading | null {
-  const readings = scanReadingsFor(scan, frameSize, format);
+  const readings = scanReadingsFor(scan, frameSize, format, process);
   return readings.length ? readings.reduce((a, b) => (a.amount <= b.amount ? a : b)) : null;
 }
 
 /** Current readings for one frame size; null frame size = "any" (all variants).
- * Variants that narrow `formats` are skipped when `format` is given. */
+ * Variants that narrow `formats` or `processes` are skipped unless they
+ * cover the given format and process. */
 export function scanReadingsFor(
   scan: RollScan,
   frameSize: string | null = null,
   format: string | null = null,
+  process: Process | null = null,
 ): PriceReading[] {
   if (scan.price && scan.price.length) return [currentPrice(scan.price)];
   return (scan.variants ?? [])
     .filter(
       (v) =>
         (format === null || v.formats == null || v.formats.includes(format as RollFormat)) &&
+        (process === null || v.processes == null || v.processes.includes(process)) &&
         (frameSize === null ||
           v.frame_sizes.includes(frameSize as FrameSizeValue) ||
           v.frame_sizes.includes("all")),
@@ -234,12 +238,13 @@ export interface Quote {
 function optionQuote(
   scan: RollScan,
   format: string,
+  process: Process,
   frameSize: string | null,
   resolution: ScanResolution | null,
   devReading: PriceReading | null,
   turnaround: string | null,
 ): Quote | null {
-  const reading = scanReadingFor(scan, frameSize, format);
+  const reading = scanReadingFor(scan, frameSize, format, process);
   if (!reading) return null;
   const devAmount = devReading?.amount ?? null;
   const devFrom = devReading != null && devReading.kind === "from";
@@ -326,7 +331,15 @@ export function scanCandidates(
   const candidates: Quote[] = [];
   for (const scan of rollScansFor(lab, format, process)) {
     const resolution = resolutionFor(scan, format, frameSize);
-    const quote = optionQuote(scan, format, frameSize, resolution, devReading, turnaround);
+    const quote = optionQuote(
+      scan,
+      format,
+      process,
+      frameSize,
+      resolution,
+      devReading,
+      turnaround,
+    );
     if (quote) candidates.push(quote);
   }
   return candidates;

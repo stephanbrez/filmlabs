@@ -101,58 +101,70 @@ sheet_film:
 
 roll_scans:
   - label: Process + 18 MB full-roll scan
-    formats: [35mm]
-    processes: [c41, bw]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
     includes_dev: true
     billing: per_roll
     file_size_mb: 18
-    price: 20
+    variants:
+      - formats:
+          - 35mm
+        price: 20
+      - formats:
+          - '120'
+        price: 24
   - label: Process + 24 MB full-roll scan
-    formats: [35mm]
-    processes: [c41, bw]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
     includes_dev: true
     billing: per_roll
     file_size_mb: 24
-    price: 25
+    variants:
+      - formats:
+          - 35mm
+        price: 25
+      - formats:
+          - '120'
+        price: 29
   - label: Process + 48 MB full-roll scan
-    formats: [35mm]
-    processes: [c41, bw]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
     includes_dev: true
     billing: per_roll
     file_size_mb: 48
-    price: 35
+    variants:
+      - formats:
+          - 35mm
+        price: 35
+      - formats:
+          - '120'
+        price: 39
   - label: Process + 80 MB full-roll scan
-    formats: [35mm]
-    processes: [c41, bw]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
     includes_dev: true
     billing: per_roll
     file_size_mb: 80
-    price: 45
-  - label: Process + 18 MB full-roll scan
-    formats: ["120"]
-    processes: [c41, bw]
-    includes_dev: true
-    billing: per_roll
-    file_size_mb: 18
-    price: 24
-  - label: Process + 24 MB full-roll scan
-    formats: ["120"]
-    processes: [c41, bw]
-    includes_dev: true
-    billing: per_roll
-    file_size_mb: 24
-    price: 29
-  - label: Process + 48 MB full-roll scan
-    formats: ["120"]
-    processes: [c41, bw]
-    includes_dev: true
-    billing: per_roll
-    file_size_mb: 48
-    price: 39
-  - label: Process + 80 MB full-roll scan
-    formats: ["120"]
-    processes: [c41, bw]
-    includes_dev: true
-    billing: per_roll
-    file_size_mb: 80
-    price: 49
+    variants:
+      - formats:
+          - 35mm
+        price: 45
+      - formats:
+          - '120'
+        price: 49

@@ -89,60 +89,84 @@ developing:
 
 roll_scans:
   - label: Process + low-res scan (4.5 MB)
-    formats: [35mm]
-    processes: [c41, bw, e6]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_size_mb: 4.5
     scanner: fuji-frontier
-    price:
-      - amount: 18.9
-        date: 2026-12-08
-        source: { type: website, url: https://www.colorresourcecenter.com/all-film-services }
-      - amount: 18.9
-        date: 2024-10-28
-        source: { type: snapshot, ref: notion-labs-2024 }
-  - label: Process + low-res scan (4.5 MB)
-    formats: ["120"]
-    processes: [c41, bw, e6]
-    includes_dev: true
-    billing: per_roll
-    file_size_mb: 4.5
-    scanner: fuji-frontier
-    price:
-      - amount: 15.75
-        date: 2026-12-08
-        source: { type: website, url: https://www.colorresourcecenter.com/all-film-services }
-      - amount: 15.75
-        date: 2024-10-28
-        source: { type: snapshot, ref: notion-labs-2024 }
+    variants:
+      - formats:
+          - 35mm
+        price:
+          - amount: 18.9
+            date: 2026-12-08
+            source:
+              type: website
+              url: https://www.colorresourcecenter.com/all-film-services
+          - amount: 18.9
+            date: 2024-10-28
+            source:
+              type: snapshot
+              ref: notion-labs-2024
+      - formats:
+          - '120'
+        price:
+          - amount: 15.75
+            date: 2026-12-08
+            source:
+              type: website
+              url: https://www.colorresourcecenter.com/all-film-services
+          - amount: 15.75
+            date: 2024-10-28
+            source:
+              type: snapshot
+              ref: notion-labs-2024
   - label: Process + high-res scan (18 MB)
-    formats: [35mm]
-    processes: [c41, bw, e6]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_size_mb: 18
     scanner: fuji-frontier
-    price: 29.4
-  - label: Process + high-res scan (18 MB)
-    formats: ["120"]
-    processes: [c41, bw, e6]
-    includes_dev: true
-    billing: per_roll
-    file_size_mb: 18
-    scanner: fuji-frontier
-    price: 27.75
+    variants:
+      - formats:
+          - 35mm
+        price: 29.4
+      - formats:
+          - '120'
+        price: 27.75
   - label: Scan only, low-res (4.5 MB)
-    formats: [35mm, "120"]
-    processes: [c41, bw, e6]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: false
     billing: per_roll
     file_size_mb: 4.5
     scanner: fuji-frontier
     price: 10
   - label: Scan only, high-res (18 MB)
-    formats: [35mm, "120"]
-    processes: [c41, bw, e6]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: false
     billing: per_roll
     file_size_mb: 18

@@ -20,40 +20,37 @@ locations:
   hours: "Mo-Su 10:00-20:00"
   hours_verified: 2026-12-08
 roll_scans:
-- label: Low
-  formats:
-  - 35mm
-  processes:
-  - c41
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 19.99
-- label: Low
-  formats:
-  - '120'
-  processes:
-  - c41
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 29.99
-- label: High
-  formats:
-  - 35mm
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price: 24.99
-- label: High
-  formats:
-  - 35mm
-  processes:
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 29.99
+  - label: Low
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+    includes_dev: unknown
+    billing: per_roll
+    variants:
+      - formats:
+          - 35mm
+        price: 19.99
+      - formats:
+          - '120'
+        price: 29.99
+  - label: High
+    formats:
+      - 35mm
+    processes:
+      - c41
+      - bw
+    includes_dev: unknown
+    billing: per_roll
+    variants:
+      - processes:
+          - c41
+        price: 24.99
+      - processes:
+          - bw
+        price: 29.99
 notes: >-
   Third-floor walk-up: ring buzzer 3R-C. Mail-in pricing by phone; the
   site's pricing page is under construction (checked 2026-12-08). Also

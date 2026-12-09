@@ -86,135 +86,185 @@ sheet_film:
 
 roll_scans:
   - label: Process + Medium High-Res JPEG (2400x3600 px)
-    formats: [35mm]
-    processes: [c41]
+    formats:
+      - 35mm
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_type: jpeg
-    price: 16.99
-  - label: Process + Medium High-Res JPEG (2400x3600 px)
-    formats: [35mm]
-    processes: [bw]
-    includes_dev: true
-    billing: per_roll
-    file_type: jpeg
-    price: 19.99
-  - label: Process + Medium High-Res JPEG (2400x3600 px)
-    formats: [35mm]
-    processes: [e6]
-    includes_dev: true
-    billing: per_roll
-    file_type: jpeg
-    price: 21.99
+    variants:
+      - processes:
+          - c41
+        price: 16.99
+      - processes:
+          - bw
+        price: 19.99
+      - processes:
+          - e6
+        price: 21.99
   - label: Process + High Resolution 25 MB TIFF
-    formats: [35mm]
-    processes: [c41, bw]
+    formats:
+      - 35mm
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_type: tiff
     file_size_mb: 25
-    price: 21.99
-  - label: Process + High Resolution 25 MB TIFF
-    formats: [35mm]
-    processes: [e6]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    file_size_mb: 25
-    price: 26.99
+    variants:
+      - formats:
+          - 35mm
+        processes:
+          - bw
+        price: 21.99
+      - formats:
+          - 35mm
+        processes:
+          - c41
+        price: 21.99
+      - processes:
+          - e6
+        price: 26.99
   - label: Process + High Resolution 45 MB TIFF
-    formats: [35mm]
-    processes: [c41, bw, e6]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_type: tiff
     file_size_mb: 45
-    price: 36.99
+    variants:
+      - formats:
+          - 35mm
+        price: 36.99
+      - formats:
+          - '120'
+        processes:
+          - e6
+        price: 36.99
+      - formats:
+          - '120'
+        processes:
+          - bw
+        price: 34.99
+      - formats:
+          - '120'
+        processes:
+          - c41
+        price: 34.99
   - label: Process + Supreme Resolution 55 MB TIFF
-    formats: [35mm]
-    processes: [c41, bw, e6]
+    formats:
+      - 35mm
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_type: tiff
     file_size_mb: 55
     price: 41.99
   - label: Process + Extreme Resolution 80 MB TIFF
-    formats: [35mm]
-    processes: [c41, bw, e6]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_type: tiff
     file_size_mb: 80
-    price: 61.99
+    variants:
+      - formats:
+          - 35mm
+        price: 61.99
+      - formats:
+          - '120'
+        price: 64.99
   - label: Process + Medium High-Res JPEG
-    formats: ["120"]
-    processes: [c41, bw]
+    formats:
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_type: jpeg
-    price: 19.99
-  - label: Process + Medium High-Res JPEG
-    formats: ["120"]
-    processes: [e6]
-    includes_dev: true
-    billing: per_roll
-    file_type: jpeg
-    price: 21.99
+    variants:
+      - formats:
+          - '120'
+        processes:
+          - bw
+        price: 19.99
+      - formats:
+          - '120'
+        processes:
+          - c41
+        price: 19.99
+      - processes:
+          - e6
+        price: 21.99
   - label: Process + High Resolution 27 MB TIFF
-    formats: ["120"]
-    processes: [c41, bw]
+    formats:
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_type: tiff
     file_size_mb: 27
-    price: 21.99
-  - label: Process + High Resolution 27 MB TIFF
-    formats: ["120"]
-    processes: [e6]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    file_size_mb: 27
-    price: 26.99
-  - label: Process + High Resolution 45 MB TIFF
-    formats: ["120"]
-    processes: [c41, bw]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    file_size_mb: 45
-    price: 34.99
-  - label: Process + High Resolution 45 MB TIFF
-    formats: ["120"]
-    processes: [e6]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    file_size_mb: 45
-    price: 36.99
+    variants:
+      - formats:
+          - '120'
+        processes:
+          - bw
+        price: 21.99
+      - formats:
+          - '120'
+        processes:
+          - c41
+        price: 21.99
+      - processes:
+          - e6
+        price: 26.99
   - label: Process + Supreme Resolution 60 MB TIFF
-    formats: ["120"]
-    processes: [c41, bw]
+    formats:
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_type: tiff
     file_size_mb: 60
-    price: 39.99
-  - label: Process + Supreme Resolution 60 MB TIFF
-    formats: ["120"]
-    processes: [e6]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    file_size_mb: 60
-    price: 41.99
-  - label: Process + Extreme Resolution 80 MB TIFF
-    formats: ["120"]
-    processes: [c41, bw, e6]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    file_size_mb: 80
-    price: 64.99
+    variants:
+      - formats:
+          - '120'
+        processes:
+          - bw
+        price: 39.99
+      - formats:
+          - '120'
+        processes:
+          - c41
+        price: 39.99
+      - processes:
+          - e6
+        price: 41.99
 
 processing_equipment: [refrema-dip-dunk]

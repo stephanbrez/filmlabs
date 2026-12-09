@@ -107,97 +107,115 @@ sheet_film:
 
 roll_scans:
   - label: Process + 10 MB scan
-    formats: [35mm, "120"]
-    processes: [c41]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
     includes_dev: true
     billing: per_roll
     file_size_mb: 10
     file_type: jpeg
-    price:
-      - amount: 21
-        date: 2026-12-08
-        source: { type: website, url: https://phtsdr.com/services/film-processing/ }
-      - amount: 21
-        date: 2024-10-28
-        source: { type: snapshot, ref: notion-labs-2024 }
-  - label: Process + 10 MB scan
-    formats: [35mm, "120"]
-    processes: [bw]
-    includes_dev: true
-    billing: per_roll
-    file_size_mb: 10
-    file_type: jpeg
-    price:
-      - amount: 25
-        date: 2026-12-08
-        source: { type: website, url: https://phtsdr.com/services/film-processing/ }
-      - amount: 25
-        date: 2024-10-28
-        source: { type: snapshot, ref: notion-labs-2024 }
+    variants:
+      - processes:
+          - c41
+        price:
+          - amount: 21
+            date: 2026-12-08
+            source:
+              type: website
+              url: https://phtsdr.com/services/film-processing/
+          - amount: 21
+            date: 2024-10-28
+            source:
+              type: snapshot
+              ref: notion-labs-2024
+      - processes:
+          - bw
+        price:
+          - amount: 25
+            date: 2026-12-08
+            source:
+              type: website
+              url: https://phtsdr.com/services/film-processing/
+          - amount: 25
+            date: 2024-10-28
+            source:
+              type: snapshot
+              ref: notion-labs-2024
   - label: Process + 20 MB scan
-    formats: [35mm, "120"]
-    processes: [c41]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
     includes_dev: true
     billing: per_roll
     file_size_mb: 20
     file_type: tiff
-    price: 23
-  - label: Process + 20 MB scan
-    formats: [35mm, "120"]
-    processes: [bw]
-    includes_dev: true
-    billing: per_roll
-    file_size_mb: 20
-    file_type: tiff
-    price: 27
+    variants:
+      - processes:
+          - c41
+        price: 23
+      - processes:
+          - bw
+        price: 27
   - label: Process + 30 MB scan
-    formats: [35mm, "120"]
-    processes: [c41]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
     includes_dev: true
     billing: per_roll
     file_size_mb: 30
     file_type: tiff
-    price: 33
-  - label: Process + 30 MB scan
-    formats: [35mm, "120"]
-    processes: [bw]
-    includes_dev: true
-    billing: per_roll
-    file_size_mb: 30
-    file_type: tiff
-    price: 37
+    variants:
+      - processes:
+          - c41
+        price: 33
+      - processes:
+          - bw
+        price: 37
   - label: Process + 40 MB scan
-    formats: [35mm, "120"]
-    processes: [c41]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
     includes_dev: true
     billing: per_roll
     file_size_mb: 40
     file_type: tiff
-    price: 38
-  - label: Process + 40 MB scan
-    formats: [35mm, "120"]
-    processes: [bw]
-    includes_dev: true
-    billing: per_roll
-    file_size_mb: 40
-    file_type: tiff
-    price: 42
+    variants:
+      - processes:
+          - c41
+        price: 38
+      - processes:
+          - bw
+        price: 42
   - label: Process + 50 MB scan
-    formats: [35mm, "120"]
-    processes: [c41]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
     includes_dev: true
     billing: per_roll
     file_size_mb: 50
     file_type: tiff
-    price: 43
-  - label: Process + 50 MB scan
-    formats: [35mm, "120"]
-    processes: [bw]
-    includes_dev: true
-    billing: per_roll
-    file_size_mb: 50
-    file_type: tiff
-    price: 47
+    variants:
+      - processes:
+          - c41
+        price: 43
+      - processes:
+          - bw
+        price: 47
 
 specialty_scans:
   - type: other
