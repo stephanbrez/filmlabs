@@ -66,12 +66,26 @@ export interface AddOn {
   price: PriceReading[];
 }
 
+export interface ResolutionSpec {
+  // The size exactly as the lab publishes it, in the lab's own units
+  // (plan 6.2); derive applies the 6.5.2 rules.
+  pixels?: [number, number] | null;
+  megapixels?: number | null;
+  short_side_px?: number | null;
+  long_side_px?: number | null;
+  dpi?: number | null;
+  file_size_mb?: number | null;
+  not_published?: string | null;
+  source?: Source | null;
+}
+
 export interface ScanVariant {
   formats?: RollFormat[] | null; // None = all of the option's formats
   processes?: Process[] | null; // None = all of the option's processes
   frame_sizes: FrameSize[]; // defaults to ["all"] when the lab omits it
-  pixels?: [number, number] | null;
-  file_size_mb?: number | null;
+  pixels?: [number, number] | null; // legacy until the Phase 2c migration
+  file_size_mb?: number | null; // legacy until the Phase 2c migration
+  resolution?: ResolutionSpec | null;
   price: PriceReading[];
 }
 
@@ -82,8 +96,9 @@ export interface RollScan {
   includes_dev: boolean | "unknown";
   billing: "per_roll" | "per_frame";
   file_type?: "jpeg" | "tiff" | "raw" | null;
-  file_size_mb?: number | null;
-  bit_depth?: 16 | 24 | 32 | 48 | null;
+  file_size_mb?: number | null; // legacy until the Phase 2c migration
+  bit_depth?: 8 | 16 | 24 | 32 | 48 | null; // per channel after the 2c migration
+  resolution?: ResolutionSpec | null;
   scanner?: string | null;
   price?: PriceReading[] | null;
   variants?: ScanVariant[] | null;

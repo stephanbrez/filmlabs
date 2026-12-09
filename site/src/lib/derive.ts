@@ -8,6 +8,7 @@ import type {
   PriceKind,
   PriceReading,
   Process,
+  ResolutionSpec,
   RollFormat,
   RollScan,
   ScanVariant,
@@ -39,18 +40,47 @@ export function priceKind(...readings: (PriceReading[] | undefined)[]): PriceKin
   return readings.some((r) => r && currentPrice(r).kind === "from") ? "from" : "exact";
 }
 
-export function megapixels(
-  pixels: [number, number] | null | undefined,
-  fileSizeMb: number | null | undefined,
-  bitDepth: number | null | undefined,
-  fileType: string | null | undefined,
-): { mp: number; estimated: boolean } | null {
-  if (pixels) return { mp: (pixels[0] * pixels[1]) / 1_000_000, estimated: false };
-  if (fileSizeMb == null) return null;
-  if (bitDepth != null) return { mp: (fileSizeMb * 8) / bitDepth, estimated: false };
-  const depth = fileType === "tiff" ? 48 : 24;
-  return { mp: (fileSizeMb * 8) / depth, estimated: true };
+// Nominal image area per frame in mm (short side, long side); plan 6.5.2.
+export const FRAME_MM: Record<string, [number, number]> = {
+  "35mm": [24, 36],
+  "645": [41.5, 56],
+  "6x6": [56, 56],
+  "6x7": [56, 69.5],
+  "6x8": [56, 76],
+  "6x9": [56, 84],
+  "6x12": [56, 112],
+  "6x17": [56, 168],
+};
+
+/** The FRAME_MM key for a format and frame size; null without geometry.
+ * 120 without a frame size uses 6x6 (smallest MP for a short side). */
+function frameKey(format: string, frameSize: string | null): string | null {
+  if (format === "120") return frameSize && frameSize in FRAME_MM ? frameSize : "6x6";
+  return format in FRAME_MM ? format : null;
 }
+
+function frameAspect(key: string): number {
+  const [short, long] = FRAME_MM[key];
+  return long / short;
+}
+
+function aspectMatches(published: number, frame: number): boolean {
+  return Math.abs(published - frame) / frame <= 0.05;
+}
+
+/** Normalise a stored bit depth to bits per channel (plan 6.2); the
+ * total-bit values stay readable until the Phase 2c data migration. */
+export function bitsPerChannel(bitDepth: number | null | undefined): number | null {
+  if (bitDepth == null) return null;
+  return bitDepth === 24 ? 8 : bitDepth === 48 ? 16 : bitDepth;
+}
+
+/** Depth levels for display and the depth filter, lowest to highest
+ * (plan 6.5.2); "TIFF, depth unknown" counts as 8-bit TIFF for filters. */
+export const DEPTH_LEVELS = ["8-bit JPEG", "8-bit TIFF", "16-bit TIFF / raw"] as const;
+
+export const CONFIDENCES = ["exact", "converted", "estimated", "range", "unknown"] as const;
+export type Confidence = (typeof CONFIDENCES)[number];
 
 export function sizeClass(mp: number, format: string): SizeClass | null {
   const bounds = CLASS_BOUNDS[format as RollFormat];
@@ -62,10 +92,165 @@ export function sizeClass(mp: number, format: string): SizeClass | null {
 }
 
 export interface ScanResolution {
-  mp: number;
-  estimated: boolean;
+  mp: number | null; // lower reading; the one that decides (plan 6.5.2)
+  mp_high: number | null; // upper reading of a range, else null
+  confidence: Confidence;
+  rule: string | null; // the S-rule used, "S1".."S8"; null without a spec
+  depth: string | null; // "8-bit JPEG", "16-bit TIFF", "raw", ...
+  depth_level: number | null; // index into DEPTH_LEVELS; null = unknown
+  depth_warning: string | null; // D3 bytes-per-pixel outside both bands
   pixels: [number, number] | null;
-  size_class: SizeClass | null;
+  size_class: SizeClass | null; // class of the lower reading
+  size_class_high: SizeClass | null; // class of the upper reading, ranges only
+}
+
+type SizeParts = [number | null, number | null, Confidence, string | null, [number, number] | null];
+
+/** Size rules S1-S8, first match wins (plan 6.5.2). */
+function sizeFromSpec(
+  spec: ResolutionSpec,
+  frameKey_: string | null,
+  includes35mm: boolean,
+  fileType: string | null,
+  depthBits: number | null,
+): SizeParts {
+  if (frameKey_ == null) return [null, null, "unknown", null, null];
+  const aspect = frameAspect(frameKey_);
+  if (spec.pixels != null) {
+    // S1, then S4 for a different shape.
+    const [w, h] = spec.pixels;
+    const publishedAspect = Math.max(w, h) / Math.min(w, h);
+    const mp = (w * h) / 1_000_000;
+    if (aspectMatches(publishedAspect, aspect)) return [mp, null, "exact", "S1", spec.pixels];
+    // S4: keep the published short side, apply this frame's aspect.
+    const short = Math.min(w, h);
+    return [(short * (short * aspect)) / 1_000_000, null, "estimated", "S4", null];
+  }
+  if (spec.megapixels != null) {
+    // S1: a bare megapixels value is read as 35mm-shaped (3:2).
+    const short = Math.sqrt((spec.megapixels * 1_000_000) / 1.5);
+    if (aspectMatches(1.5, aspect))
+      return [spec.megapixels, null, "exact", "S1", [Math.round(short), Math.round(short * 1.5)]];
+    return [(short * (short * aspect)) / 1_000_000, null, "estimated", "S4", null];
+  }
+  if (spec.short_side_px != null) {
+    // S2: applies to every frame size; the short side is shared.
+    const long = spec.short_side_px * aspect;
+    return [
+      (spec.short_side_px * long) / 1_000_000,
+      null,
+      "converted",
+      "S2",
+      [spec.short_side_px, Math.round(long)],
+    ];
+  }
+  if (spec.long_side_px != null) {
+    // S5: converted for the shape the lab describes, else estimated (S4).
+    const long = spec.long_side_px;
+    const [shortMm, longMm] = FRAME_MM[frameKey_];
+    if (aspectMatches(aspect, 1.5)) {
+      const short = (long * shortMm) / longMm;
+      return [(short * long) / 1_000_000, null, "converted", "S5", [Math.round(long), Math.round(short)]];
+    }
+    if (includes35mm) {
+      const short35 = long / 1.5;
+      return [(short35 * (short35 * aspect)) / 1_000_000, null, "estimated", "S5", null];
+    }
+    const short = (long * shortMm) / longMm;
+    return [(short * long) / 1_000_000, null, "converted", "S5", [Math.round(short), Math.round(long)]];
+  }
+  if (spec.dpi != null) {
+    // S3: each side = DPI x mm / 25.4.
+    const [shortMm, longMm] = FRAME_MM[frameKey_];
+    const w = (spec.dpi * longMm) / 25.4;
+    const h = (spec.dpi * shortMm) / 25.4;
+    return [(w * h) / 1_000_000, null, "converted", "S3", [Math.round(w), Math.round(h)]];
+  }
+  if (spec.file_size_mb != null) {
+    if (fileType === "tiff") {
+      // S6: uncompressed TIFF; depth known gives one estimated reading,
+      // unknown depth a range of both readings (the lower decides).
+      if (depthBits != null) {
+        const bpp = depthBits === 8 ? 3 : 6;
+        return [spec.file_size_mb / bpp, null, "estimated", "S6", null];
+      }
+      return [spec.file_size_mb / 6, spec.file_size_mb / 3, "range", "S6", null];
+    }
+    // S7: JPEG or raw file size never sets size (compression varies).
+    return [null, null, "unknown", "S7", null];
+  }
+  return [null, null, "unknown", "S8", null]; // S8: nothing measurable
+}
+
+/** Depth rules D1-D5 (plan 6.5.2). */
+function depthOf(
+  fileType: string | null,
+  depthBits: number | null,
+  mpExact: number | null,
+  fileSizeMb: number | null,
+): [string | null, number | null, string | null] {
+  if (fileType === "jpeg") return ["8-bit JPEG", 0, null]; // D1
+  if (depthBits != null) {
+    // D2
+    if (fileType === "tiff") return [`${depthBits}-bit TIFF`, depthBits === 8 ? 1 : 2, null];
+    return [`${depthBits}-bit`, depthBits === 8 ? 1 : 2, null];
+  }
+  if (fileType === "raw") return ["raw", 2, null]; // D4
+  if (fileType === "tiff") {
+    if (mpExact != null && fileSizeMb != null) {
+      // D3: bytes per pixel, ±15% covers MB vs MiB and file headers.
+      const bpp = fileSizeMb / mpExact;
+      if (bpp >= 2.55 && bpp <= 3.45) return ["8-bit TIFF", 1, null];
+      if (bpp >= 5.1 && bpp <= 6.9) return ["16-bit TIFF", 2, null];
+      return [
+        null,
+        null,
+        `TIFF bytes per pixel ${bpp.toFixed(2)} fits neither 8- nor 16-bit (likely a compressed TIFF or a data error)`,
+      ];
+    }
+    return ["TIFF, depth unknown", 1, null]; // D5; lower reading for filters
+  }
+  return [null, null, null]; // no file_type: depth unknown
+}
+
+export function deriveResolution(
+  spec: ResolutionSpec | null,
+  format: string,
+  scopeFormats: string[],
+  fileType: string | null,
+  bitDepth: number | null | undefined,
+  frameSize: string | null = null,
+): ScanResolution {
+  const depthBits = bitsPerChannel(bitDepth);
+  const includes35mm = scopeFormats.includes("35mm");
+  const [mpLow, mpHigh, confidence, rule, pixels] = sizeFromSpec(
+    spec ?? { not_published: "n/a" },
+    frameKey(format, frameSize),
+    includes35mm,
+    fileType,
+    depthBits,
+  );
+  const effConfidence = spec == null ? "unknown" : confidence;
+  const effRule = spec == null ? null : rule;
+  const mpExact = effConfidence === "exact" ? mpLow : null;
+  const [depth, depthLevel, depthWarning] = depthOf(
+    fileType,
+    depthBits,
+    mpExact,
+    spec?.file_size_mb ?? null,
+  );
+  return {
+    mp: mpLow,
+    mp_high: mpHigh,
+    confidence: effConfidence,
+    rule: effRule,
+    depth,
+    depth_level: depthLevel,
+    depth_warning: depthWarning,
+    pixels,
+    size_class: mpLow != null ? sizeClass(mpLow, format) : null,
+    size_class_high: mpHigh != null ? sizeClass(mpHigh, format) : null,
+  };
 }
 
 /** A variant covers the format and frame size (plan 6.2). */
@@ -74,49 +259,72 @@ function variantMatches(v: ScanVariant, format: string, frameSize: string | null
   return frameSize === null || v.frame_sizes.includes(frameSize as FrameSizeValue) || v.frame_sizes.includes("all");
 }
 
+/** The resolution spec for a job: a matching variant's spec replaces the
+ * option's (plan 6.2). Without a frame size, the option's spec wins,
+ * else the variant reading with the smallest MP (never overstates). */
+function specFor(
+  scan: RollScan,
+  format: string,
+  frameSize: string | null,
+): [ResolutionSpec | null, string[]] {
+  const matching: [ResolutionSpec, string[]][] = [];
+  for (const v of scan.variants ?? []) {
+    if (v.resolution != null && variantMatches(v, format, frameSize)) {
+      matching.push([v.resolution, v.formats ?? scan.formats]);
+    }
+  }
+  if (frameSize != null && matching.length) return matching[0];
+  if (scan.resolution != null) return [scan.resolution, scan.formats];
+  if (matching.length) {
+    const key = frameKey(format, frameSize);
+    const bits = bitsPerChannel(scan.bit_depth);
+    return matching.reduce((a, b) =>
+      (sizeFromSpec(b[0], key, b[1].includes("35mm"), scan.file_type ?? null, bits)[0] ?? 0) <
+      (sizeFromSpec(a[0], key, a[1].includes("35mm"), scan.file_type ?? null, bits)[0] ?? 0)
+        ? b
+        : a,
+    );
+  }
+  return [null, scan.formats];
+}
+
+/** The pre-2c `pixels` / `file_size_mb` fields as a spec. Temporary:
+ * the Phase 2c data migration (step 3) moves them into `resolution`. */
+function legacySpec(
+  scan: RollScan,
+  format: string,
+  frameSize: string | null,
+): ResolutionSpec | null {
+  if (frameSize != null) {
+    for (const v of scan.variants ?? []) {
+      if (!variantMatches(v, format, frameSize)) continue;
+      if (v.pixels != null) return { pixels: v.pixels };
+      if (v.file_size_mb != null) return { file_size_mb: v.file_size_mb };
+    }
+  }
+  if (scan.file_size_mb != null) return { file_size_mb: scan.file_size_mb };
+  const candidates = (scan.variants ?? [])
+    .map((v) => v.pixels)
+    .filter((p): p is [number, number] => p != null);
+  if (candidates.length) {
+    return { pixels: candidates.reduce((a, b) => (a[0] * a[1] <= b[0] * b[1] ? a : b)) };
+  }
+  return null;
+}
+
 export function resolutionFor(
   scan: RollScan,
   format: string,
   frameSize: string | null = null,
-): ScanResolution | null {
-  const variantPixels = (scan.variants ?? [])
-    .map((v) => v.pixels)
-    .filter((p): p is [number, number] => p != null);
-  // A matching variant's published pixel dimensions or file-size
-  // override win when the lab publishes them per frame size (plan 6.2).
-  if (frameSize != null) {
-    for (const v of scan.variants ?? []) {
-      if (!variantMatches(v, format, frameSize)) continue;
-      if (v.pixels != null) {
-        const mp = (v.pixels[0] * v.pixels[1]) / 1_000_000;
-        return { mp, estimated: false, pixels: v.pixels, size_class: sizeClass(mp, format) };
-      }
-      if (v.file_size_mb != null) {
-        const mp = megapixels(null, v.file_size_mb, scan.bit_depth, scan.file_type);
-        if (mp) return { mp: mp.mp, estimated: mp.estimated, pixels: null, size_class: sizeClass(mp.mp, format) };
-      }
-    }
+): ScanResolution {
+  // Never null: an option with no size information comes back with
+  // confidence "unknown" (and whatever depth the file type gives).
+  let [spec, scope] = specFor(scan, format, frameSize);
+  if (spec == null) {
+    spec = legacySpec(scan, format, frameSize);
+    if (spec != null) scope = scan.formats;
   }
-  const mp = megapixels(null, scan.file_size_mb, scan.bit_depth, scan.file_type);
-  const resolved =
-    mp ??
-    (variantPixels.length
-      ? {
-          mp: smallest(variantPixels).reduce((a, b) => a * b) / 1_000_000,
-          estimated: false,
-        }
-      : null);
-  if (!resolved) return null;
-  return {
-    mp: resolved.mp,
-    estimated: resolved.estimated,
-    pixels: variantPixels.length ? smallest(variantPixels) : null,
-    size_class: sizeClass(resolved.mp, format),
-  };
-}
-
-function smallest(pixels: [number, number][]): [number, number] {
-  return pixels.reduce((a, b) => (a[0] * a[1] <= b[0] * b[1] ? a : b));
+  return deriveResolution(spec, format, scope, scan.file_type ?? null, scan.bit_depth, frameSize);
 }
 
 export function rollScansFor(lab: Lab, format: string, process: Process): RollScan[] {
@@ -176,6 +384,109 @@ export function scanPriceRange(scan: RollScan): [number, number] | null {
   }
   const values = (scan.variants ?? []).map((v) => currentPrice(v.price).amount);
   return values.length ? [Math.min(...values), Math.max(...values)] : null;
+}
+
+/** Current price per megapixel (plan 6.5); the lower reading of a range.
+ * None when the size is unknown. Replaces price per MB (plan 6.5.2). */
+export function pricePerMp(price: number, resolution: ScanResolution | null): number | null {
+  if (!resolution || resolution.mp == null || resolution.mp <= 0) return null;
+  return price / resolution.mp;
+}
+
+/** Size marker per confidence (plan 2.2): "M · 6.1 MP", "≈M", "M–L",
+ * or null when the size is unknown. */
+export function resolutionLabel(res: ScanResolution): string | null {
+  if (res.size_class == null) return null;
+  if (res.confidence === "range") {
+    return res.size_class_high ? `${res.size_class}–${res.size_class_high}` : res.size_class;
+  }
+  if (res.confidence === "estimated") return `≈${res.size_class}`;
+  const mp = res.mp != null ? res.mp.toFixed(1).replace(/\.0$/, "") : null;
+  return mp ? `${res.size_class} · ${mp} MP` : res.size_class;
+}
+
+// --- Resolution calculator (plan 2.3) ----------------------------------------
+
+// Standard print sizes in inches, smallest first (plan 2.3 outputs).
+export const PRINT_SIZES_IN: [number, number][] = [
+  [4, 6],
+  [5, 7],
+  [8, 10],
+  [11, 14],
+  [16, 20],
+  [20, 24],
+  [24, 36],
+];
+
+export function printAtDpi(pixels: [number, number], dpi: number): [number, number] {
+  return [pixels[0] / dpi, pixels[1] / dpi];
+}
+
+/** Largest standard print size that fits, orientation-insensitive; a
+ * 0.1 inch tolerance absorbs rounding at common resolutions. */
+export function largestStandardPrint(pixels: [number, number], dpi: number): [number, number] | null {
+  const [w, h] = printAtDpi(pixels, dpi);
+  const lo = Math.min(w, h);
+  const hi = Math.max(w, h);
+  let best: [number, number] | null = null;
+  for (const size of PRINT_SIZES_IN) {
+    const short = Math.min(...size);
+    const long = Math.max(...size);
+    if (short <= lo + 0.1 && long <= hi + 0.1) best = size;
+  }
+  return best;
+}
+
+export interface PrintAtDpi {
+  inches: [number, number];
+  standard: [number, number] | null;
+}
+
+export interface CalculatorReport {
+  megapixels: number | null;
+  megapixels_high: number | null;
+  confidence: Confidence;
+  rule: string | null;
+  size_class: SizeClass | null;
+  size_class_high: SizeClass | null;
+  depth: string | null;
+  depth_level: number | null;
+  pixels: [number, number] | null;
+  print_300dpi?: PrintAtDpi;
+  print_200dpi?: PrintAtDpi;
+}
+
+/** Everything the scan guide's calculator shows for one input set
+ * (plan 2.3); the same S/D rules that classify lab scans, so the guide
+ * and the site cannot disagree. Mirrors calculator_report in Python. */
+export function calculatorReport(
+  spec: ResolutionSpec,
+  bitDepth: number | null,
+  fileType: string | null,
+  format: string,
+): CalculatorReport {
+  const resolution = deriveResolution(spec, format, [format], fileType, bitDepth);
+  const report: CalculatorReport = {
+    megapixels: resolution.mp,
+    megapixels_high: resolution.mp_high,
+    confidence: resolution.confidence,
+    rule: resolution.rule,
+    size_class: resolution.size_class,
+    size_class_high: resolution.size_class_high,
+    depth: resolution.depth,
+    depth_level: resolution.depth_level,
+    pixels: resolution.pixels,
+  };
+  if (resolution.pixels != null) {
+    const px = resolution.pixels;
+    const toPrint = (dpi: 300 | 200): PrintAtDpi => {
+      const [w, h] = printAtDpi(px, dpi);
+      return { inches: [Math.round(w * 10) / 10, Math.round(h * 10) / 10], standard: largestStandardPrint(px, dpi) };
+    };
+    report.print_300dpi = toPrint(300);
+    report.print_200dpi = toPrint(200);
+  }
+  return report;
 }
 
 export function devPriceFor(lab: Lab, format: string, process: string): Developing | undefined {
@@ -487,15 +798,18 @@ export function matchJob(lab: Lab, job: Job): JobMatch {
         q.resolution?.size_class != null && CLASS_RANK[q.resolution.size_class] >= minRank,
     );
   } else {
-    // best: the highest size class the lab offers (then the larger pixel
-    // count or file size); price only breaks ties (plan 2.1). Options
-    // with no size information are never best if a sized option exists.
+    // best: the highest size class the lab offers (lower reading), then
+    // the larger megapixels, then the higher depth level; price only
+    // breaks ties (plan 2.1, 6.5). Options with no size information are
+    // never best if a sized option exists.
     const sized = candidates.filter((q) => q.resolution?.size_class != null);
     if (sized.length) {
       const top = Math.max(...sized.map((q) => CLASS_RANK[q.resolution!.size_class!]));
       const topPool = sized.filter((q) => CLASS_RANK[q.resolution!.size_class!] === top);
-      const largest = Math.max(...topPool.map((q) => q.resolution!.mp));
-      pool = topPool.filter((q) => q.resolution!.mp === largest);
+      const largest = Math.max(...topPool.map((q) => q.resolution!.mp ?? 0));
+      const withMp = topPool.filter((q) => (q.resolution!.mp ?? 0) === largest);
+      const deepest = Math.max(...withMp.map((q) => q.resolution!.depth_level ?? -1));
+      pool = withMp.filter((q) => (q.resolution!.depth_level ?? -1) === deepest);
     } else {
       pool = candidates;
     }

@@ -234,6 +234,118 @@
       "title": "PricesAsOf",
       "type": "object"
     },
+    "ResolutionSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "pixels": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pixels"
+        },
+        "megapixels": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Megapixels"
+        },
+        "short_side_px": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Short Side Px"
+        },
+        "long_side_px": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Long Side Px"
+        },
+        "dpi": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dpi"
+        },
+        "file_size_mb": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File Size Mb"
+        },
+        "not_published": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Not Published"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "ResolutionSpec",
+      "type": "object"
+    },
     "RollScan": {
       "additionalProperties": false,
       "properties": {
@@ -321,6 +433,7 @@
           "anyOf": [
             {
               "enum": [
+                8,
                 16,
                 24,
                 32,
@@ -334,6 +447,17 @@
           ],
           "default": null,
           "title": "Bit Depth"
+        },
+        "resolution": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ResolutionSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "scanner": {
           "anyOf": [
@@ -444,6 +568,9 @@
           "title": "Processes"
         },
         "frame_sizes": {
+          "default": [
+            "all"
+          ],
           "items": {
             "enum": [
               "645",
@@ -494,6 +621,17 @@
           ],
           "default": null,
           "title": "File Size Mb"
+        },
+        "resolution": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ResolutionSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "price": {
           "items": {
@@ -586,7 +724,8 @@
             "in_person",
             "phone",
             "lab_staff",
-            "snapshot"
+            "snapshot",
+            "sample_file"
           ],
           "title": "Type",
           "type": "string"
