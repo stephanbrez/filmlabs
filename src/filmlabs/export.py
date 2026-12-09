@@ -119,3 +119,16 @@ def export_quotes(data_dir: Path, out: Path) -> None:
     data = build_quotes_json(data_dir)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def build_json_schema() -> dict[str, object]:
+    """The JSON Schema of a lab file (plan 7): editor autocomplete."""
+    schema: dict[str, object] = Lab.model_json_schema()
+    schema["title"] = "filmlabs lab file"
+    return schema
+
+
+def export_schema(out: Path) -> None:
+    """Write the JSON Schema to ``out``."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(build_json_schema(), indent=2) + "\n", encoding="utf-8")

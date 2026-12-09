@@ -1,12 +1,15 @@
 """Validator tests against fixture labs, valid and invalid (plan 7)."""
 
+import copy
 import shutil
 from datetime import date
 from pathlib import Path
 from typing import cast
 
+import pytest
 import yaml
 
+from filmlabs import validate
 from filmlabs.validate import validate_all
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "city"
@@ -313,3 +316,112 @@ def test_higher_class_cheaper_warns(tmp_path: Path) -> None:
     report = validate_all(data_dir)
     assert report.ok
     assert any("costs less" in w for w in report.warnings)
+
+
+# --- Menu modelling (plan 6.6, 7.1, 7.2; Phase 2b step 2) ---------------------
+#
+# These land as warnings in step 2 and become errors in step 3 once
+# every lab file is merged (plan decision 2026-12-08).
+
+
+def _append_scan(lab: dict[str, object], scan: dict[str, object]) -> None:
+    cast(list[dict[str, object]], lab["roll_scans"]).append(scan)
+
+
+def test_duplicate_labels_flagged(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    data_dir = city_copy(tmp_path)
+    lab = load_lab(data_dir)
+    standard = first(lab, "roll_scans")
+    _append_scan(lab, copy.deepcopy(standard))
+    save_lab(data_dir, lab)
+    report = validate_all(data_dir)
+    assert report.ok  # a warning in step 2; an error from step 3 on
+    assert any("two roll-scan options with the label 'Standard'" in w for w in report.warnings)
+    monkeypatch.setattr(validate, "MENU_CHECKS_ARE_ERRORS", True)
+    report = validate_all(data_dir)
+    assert not report.ok
+    assert any("two roll-scan options with the label 'Standard'" in e for e in report.errors)
+
+
+def test_variant_values_must_be_among_the_options(tmp_path: Path) -> None:
+    data_dir = city_copy(tmp_path)
+    lab = load_lab(data_dir)
+    large = cast(dict[str, object], cast(list[object], lab["roll_scans"])[1])
+    variants = cast(list[dict[str, object]], large["variants"])
+    variants[0]["formats"] = ["35mm"]  # the option only covers "120"
+    save_lab(data_dir, lab)
+    report = validate_all(data_dir)
+    assert report.ok
+    assert any("formats ['35mm'] are not among" in w for w in report.warnings)
+
+
+def test_variant_covering_a_combination_twice(tmp_path: Path) -> None:
+    data_dir = city_copy(tmp_path)
+    lab = load_lab(data_dir)
+    large = cast(dict[str, object], cast(list[object], lab["roll_scans"])[1])
+    large["variants"] = [
+        {"frame_sizes": ["all"], "price": 30},
+        {"frame_sizes": ["645"], "price": 28},
+    ]
+    save_lab(data_dir, lab)
+    report = validate_all(data_dir)
+    assert report.ok
+    assert any("matched by variants [0, 1]" in w for w in report.warnings)
+
+
+def test_format_matched_by_no_variant(tmp_path: Path) -> None:
+    data_dir = city_copy(tmp_path)
+    lab = load_lab(data_dir)
+    large = cast(dict[str, object], cast(list[object], lab["roll_scans"])[1])
+    large["formats"] = ["120", "35mm"]
+    large["variants"] = [{"formats": ["35mm"], "frame_sizes": ["all"], "price": 30}]
+    save_lab(data_dir, lab)
+    report = validate_all(data_dir)
+    assert report.ok
+    assert any("120 c41 is matched by no variant" in w for w in report.warnings)
+
+
+def test_split_options_warn(tmp_path: Path) -> None:
+    data_dir = city_copy(tmp_path)
+    lab = load_lab(data_dir)
+    # Standard is a bundle at 18 MB; a second bundle with the same size
+    # and coverage under a different label looks like one product split.
+    _append_scan(
+        lab,
+        {
+            "label": "Standard (B&W)",
+            "formats": ["35mm"],
+            "processes": ["c41"],
+            "includes_dev": True,
+            "file_type": "jpeg",
+            "file_size_mb": 18,
+            "bit_depth": 24,
+            "price": 18,
+        },
+    )
+    save_lab(data_dir, lab)
+    report = validate_all(data_dir)
+    assert report.ok
+    assert any("probably one product split in two" in w for w in report.warnings)
+
+
+def test_bundle_without_developing_entry_warns(tmp_path: Path) -> None:
+    data_dir = city_copy(tmp_path)
+    lab = load_lab(data_dir)
+    # The lab develops only 35mm C-41 and E-6 but sells a 120 E-6 bundle.
+    _append_scan(
+        lab,
+        {
+            "label": "Develop & Scan E-6",
+            "formats": ["120"],
+            "processes": ["e6"],
+            "includes_dev": True,
+            "file_type": "jpeg",
+            "file_size_mb": 18,
+            "price": 20,
+        },
+    )
+    save_lab(data_dir, lab)
+    report = validate_all(data_dir)
+    assert report.ok
+    assert any("bundle 'Develop & Scan E-6' covers [('120', 'e6')]" in w for w in report.warnings)

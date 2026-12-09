@@ -67,8 +67,11 @@ export interface AddOn {
 }
 
 export interface ScanVariant {
-  frame_sizes: FrameSize[];
+  formats?: RollFormat[] | null; // None = all of the option's formats
+  processes?: Process[] | null; // None = all of the option's processes
+  frame_sizes: FrameSize[]; // defaults to ["all"] when the lab omits it
   pixels?: [number, number] | null;
+  file_size_mb?: number | null;
   price: PriceReading[];
 }
 

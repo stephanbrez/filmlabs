@@ -246,3 +246,33 @@ def test_location_paired_fields() -> None:
 def test_minimum_charge_must_be_positive() -> None:
     with pytest.raises(ValidationError):
         Lab.model_validate(lab_dict(minimum_charge=0))
+
+
+def test_variant_may_narrow_formats_processes_and_sizes() -> None:
+    raw = lab_dict(
+        prices_as_of={
+            "date": date(2026, 12, 1),
+            "source": {"type": "website", "url": "https://lab.example.com"},
+        },
+        roll_scans=[
+            {
+                "label": "Process + scan",
+                "formats": ["35mm", "120"],
+                "processes": ["c41", "bw"],
+                "includes_dev": True,
+                "file_size_mb": 18,
+                "price": None,
+                "variants": [
+                    {"formats": ["35mm"], "processes": ["bw"], "price": 19},
+                    {"formats": ["120"], "file_size_mb": 12, "price": 16},
+                ],
+            }
+        ],
+    )
+    lab = Lab.model_validate(expand_lab(raw))
+    variants = lab.roll_scans[0].variants
+    assert variants is not None
+    assert variants[0].formats == ["35mm"]
+    assert variants[0].processes == ["bw"]
+    assert variants[0].frame_sizes == ["all"]  # frame_sizes defaults to all
+    assert variants[1].file_size_mb == 12.0

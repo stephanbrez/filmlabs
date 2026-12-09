@@ -35,6 +35,10 @@ developing:
     process: bw
     price: 9
     turnaround: 1d
+  - format: "120"
+    process: bw
+    price: 11
+    turnaround: 1d
 
 roll_scans:
   - label: Standard
