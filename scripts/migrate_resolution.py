@@ -43,7 +43,7 @@ def migrate_text(text: str) -> str:
     while i < len(lines):
         line = lines[i]
         indent = len(line) - len(line.lstrip())
-        if (match := FILE_TYPE.match(line)) :
+        if match := FILE_TYPE.match(line):
             block_file_type = match.group(2)
             out.append(line)
             i += 1
