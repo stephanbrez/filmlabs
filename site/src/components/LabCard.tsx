@@ -1,6 +1,6 @@
 // Lab frame card in the finder list (plan 4.3): one link to the lab page.
 import type { JobMatch } from "../lib/derive";
-import { classMarker, lastVerified } from "../lib/derive";
+import { classMarker, lastVerified, publishedText, resolutionSpecFor } from "../lib/derive";
 import { ageText, distanceKm, distanceText, freshness, money, priceText } from "../lib/format";
 import type { City } from "../lib/types";
 import type { Job } from "../lib/derive";
@@ -61,6 +61,9 @@ export default function LabCard({ match, job, city, now, position, selected, use
     : null;
   const detail = resolution?.detail ?? null;
   const depth = resolution?.depth ?? null;
+  const listed = match.scan
+    ? publishedText(resolutionSpecFor(match.scan.scan, job.format, job.frameSize))
+    : null;
 
   return (
     <article class={`frame lab-frame${selected ? " selected" : ""}${off ? " off" : ""}`} aria-current={selected ? "true" : undefined}>
@@ -113,8 +116,10 @@ export default function LabCard({ match, job, city, now, position, selected, use
                 <span aria-hidden="true"> ⓘ</span>
               </a>
             ) : match.scan ? (
-              <span class="mono" title={marker?.title ?? "Size not published"}>
-                —<span aria-hidden="true"> ⓘ</span>
+              <span class="mono">
+                {`Size not published${
+                  listed ? ` (lab lists: ${listed})` : ""
+                }`}
               </span>
             ) : null}
             {detail ? <span class="mono">{detail}</span> : null}

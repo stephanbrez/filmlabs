@@ -852,12 +852,37 @@ class JobMatch:
     turnaround: str | None
 
 
+def quote_for_use(
+    lab: Lab,
+    film_format: str,
+    process: str,
+    frame_size: str | None,
+    use: str,
+    min_detail_rank: int = 0,
+) -> Quote | None:
+    """The quote for a use among scans that also reach a detail level
+    (plan 2.1's 120 grouping): the finder's "Keeps 120's extra detail"
+    group shows each lab's cheapest scan that fills the print *and* is
+    at least "Beyond 35mm" (rank >= 1). Same purchase-path rules as
+    standard_quotes (6.5.1)."""
+    candidates = [
+        q
+        for q in scan_candidates(lab, film_format, process, frame_size)
+        if _qualifies(q, use)
+        and q.resolution is not None
+        and q.resolution.detail is not None
+        and DETAIL_RANK[q.resolution.detail] >= min_detail_rank
+    ]
+    return _best_quote(candidates, biggest=use == "biggest")
+
+
 def match_job(
     lab: Lab,
     film_format: str,
     process: str,
     frame_size: str | None = None,
     use: str = "online",
+    min_detail_rank: int = 0,
 ) -> JobMatch:
     """The Python reference for the site's ``matchJob`` (plan 2.1, 6.5.1).
 
@@ -880,7 +905,11 @@ def match_job(
         )
     if use not in quotes:
         raise ValueError(f"unknown scan use {use!r}")
-    quote = quotes[use]
+    quote = (
+        quotes[use]
+        if min_detail_rank == 0
+        else quote_for_use(lab, film_format, process, frame_size, use, min_detail_rank)
+    )
     if quote is None:
         return no_match()
     if quote.total is None:

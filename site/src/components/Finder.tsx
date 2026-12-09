@@ -9,6 +9,7 @@ import {
   matchJob,
   pricePerMp,
   resolutionLabel,
+  scanCandidates,
   type Job,
   type JobMatch,
   type ScanChoice,
@@ -25,13 +26,24 @@ const PROCESSES: { value: Process; label: string }[] = [
   { value: "e6", label: "E-6" },
 ];
 
-const SCAN_CHOICES: { value: ScanChoice; label: string }[] = [
-  { value: "none", label: "None" },
-  { value: "online", label: "Online" },
+// Scan uses (plan 2.1): what the scan is for. "Prints up to" is a
+// separate select (PRINT_SIZES below) that sets scan to "prints-<w>x<h>".
+const USE_CHOICES: { value: ScanChoice; label: string }[] = [
+  { value: "none", label: "Develop only" },
+  { value: "online", label: "Posting online" },
   { value: "cheapest", label: "Cheapest, any size" },
   { value: "full-detail", label: "Full detail" },
-  { value: "biggest", label: "Biggest" },
-  { value: "prints-8x10", label: "Prints 8×10" },
+  { value: "biggest", label: "Biggest scan" },
+];
+
+const PRINT_SIZES: { value: string; label: string }[] = [
+  { value: "4x6", label: "4×6" },
+  { value: "5x7", label: "5×7" },
+  { value: "8x10", label: "8×10" },
+  { value: "11x14", label: "11×14" },
+  { value: "16x20", label: "16×20" },
+  { value: "20x24", label: "20×24" },
+  { value: "24x36", label: "24×36" },
 ];
 
 const FRAME_SIZES = ["645", "6x6", "6x7", "6x9"] as const;
@@ -67,6 +79,7 @@ interface State {
   job: Job;
   sort: "total" | "per-mp" | "distance";
   depth: string | null; // "tiff" = TIFF or better, "16" = 16-bit only
+  detailOnly: boolean; // 120: "Keeps 120's extra detail only" (plan 2.1)
   area: string | null;
   openNow: boolean;
   turnaround: string | null;
@@ -81,7 +94,10 @@ function parseState(search: string): State {
   const format = (p.get("f") === "120" ? "120" : "35mm") as RollFormat;
   const scanRaw = p.get("s") ?? "online";
   const scan = (
-    SCAN_CHOICES.some((c) => c.value === scanRaw) ? scanRaw : "online"
+    USE_CHOICES.some((c) => c.value === scanRaw) ||
+    /^prints-\d+x\d+$/.test(scanRaw)
+      ? scanRaw
+      : "online"
   ) as ScanChoice;
   const process = (PROCESSES.some((c) => c.value === p.get("p")) ? p.get("p") : "c41") as Process;
   const view = (["list", "map", "table"].includes(p.get("view") ?? "") ? p.get("view") : "list") as State["view"];
@@ -94,6 +110,7 @@ function parseState(search: string): State {
     },
     sort: (["total", "per-mp", "distance"].includes(p.get("sort") ?? "") ? p.get("sort") : "total") as State["sort"],
     depth: p.get("depth"),
+    detailOnly: p.get("detail") === "1",
     area: p.get("area"),
     openNow: p.get("open") === "1",
     turnaround: p.get("ta"),
@@ -112,6 +129,7 @@ function stateToQuery(state: State): string {
   p.set("s", state.job.scan);
   p.set("sort", state.sort);
   if (state.depth) p.set("depth", state.depth);
+  if (state.detailOnly) p.set("detail", "1");
   if (state.area) p.set("area", state.area);
   if (state.openNow) p.set("open", "1");
   if (state.turnaround) p.set("ta", state.turnaround);
@@ -129,6 +147,7 @@ const DEFAULT_STATE: State = {
   job: { format: "35mm", frameSize: null, process: "c41", scan: "online" },
   sort: "total",
   depth: null,
+  detailOnly: false,
   area: null,
   openNow: false,
   turnaround: null,
@@ -179,10 +198,28 @@ export default function Finder({ data }: { data: SiteData }) {
     );
   }, [state.sort, userPos, geoNote]);
 
-  const { shown, offMatches } = useMemo(() => {
-    const matches = data.labs.map((lab) => matchJob(lab, state.job));
-    const canDo = matches.filter((m) => m.canDo);
-    const filtered = canDo.filter((m) => {
+  // 120 detail grouping (plan 2.1): 120 with *Prints up to* or *Biggest
+  // scan* splits the list by whether a scan that does the job also
+  // keeps at least "Beyond 35mm" detail.
+  const is120DetailJob =
+    state.job.format === "120" &&
+    state.job.scan !== "none" &&
+    state.job.scan !== "cheapest" &&
+    (state.job.scan.startsWith("prints-") || state.job.scan === "biggest");
+
+  const { keeps, less, plain, unsized, offMatches } = useMemo(() => {
+    const results = data.labs.map((lab) => {
+      const match = matchJob(lab, state.job);
+      // Group 1 shows the lab's cheapest scan that does the job *and*
+      // keeps at least "Beyond 35mm" detail (plan 2.1).
+      const strict = is120DetailJob ? matchJob(lab, state.job, 1) : null;
+      return { lab, match, strict };
+    });
+    const displayed = (r: (typeof results)[number]): JobMatch =>
+      r.strict && r.strict.canDo ? r.strict : r.match;
+    const canDo = results.filter((r) => r.match.canDo);
+    const filtered = canDo.filter((r) => {
+      const m = displayed(r);
       const lab = m.lab;
       if (state.area && !lab.locations.some((l) => l.area === state.area)) return false;
       if (state.openNow) {
@@ -238,12 +275,48 @@ export default function Finder({ data }: { data: SiteData }) {
       }
       return m.total ?? Number.POSITIVE_INFINITY;
     };
-    const shown = [...filtered].sort(
-      (a, b) => sortValue(a) - sortValue(b) || a.lab.name.localeCompare(b.lab.name),
-    );
-    const offMatches = state.hideOff ? [] : matches.filter((m) => !m.canDo);
-    return { matches, shown, offMatches };
-  }, [data, state, userPos, now, city.timezone, equipmentCategories]);
+    const sorted = (matches: JobMatch[]): JobMatch[] =>
+      [...matches].sort((a, b) => sortValue(a) - sortValue(b) || a.lab.name.localeCompare(b.lab.name));
+    const keeps: JobMatch[] = [];
+    const less: JobMatch[] = [];
+    const plain: JobMatch[] = [];
+    if (is120DetailJob) {
+      for (const r of filtered) {
+        if (r.strict && r.strict.canDo) keeps.push(r.strict);
+        else less.push(r.match);
+      }
+    } else {
+      plain.push(...filtered.map(displayed));
+    }
+    // "Size not published" (plan 2.1): a lab whose scans for the job all
+    // have unknown size is never hidden, for any scan use except
+    // *Cheapest scan, any size* (where it is a normal result).
+    const unsized: JobMatch[] = [];
+    if (state.job.scan !== "none" && state.job.scan !== "cheapest") {
+      for (const r of results) {
+        if (r.match.canDo) continue;
+        const candidates = scanCandidates(
+          r.lab,
+          state.job.format,
+          state.job.process,
+          state.job.frameSize,
+        );
+        if (candidates.length && candidates.every((q) => q.resolution?.mp == null)) {
+          unsized.push(matchJob(r.lab, { ...state.job, scan: "cheapest" }));
+        }
+      }
+    }
+    const unsizedSlugs = new Set(unsized.map((m) => m.lab.slug));
+    const offMatches = state.hideOff
+      ? []
+      : results.filter((r) => !r.match.canDo && !unsizedSlugs.has(r.lab.slug)).map((r) => r.match);
+    return { keeps: sorted(keeps), less: sorted(less), plain: sorted(plain), unsized, offMatches };
+  }, [data, state, userPos, now, city.timezone, equipmentCategories, is120DetailJob]);
+
+  const shown = useMemo(
+    () => [...keeps, ...(state.detailOnly ? [] : less), ...plain],
+    [keeps, less, plain, state.detailOnly],
+  );
 
   const selectLab = (slug: string) => {
     setSelected(slug);
@@ -276,7 +349,7 @@ export default function Finder({ data }: { data: SiteData }) {
     state.job.frameSize ?? null,
     PROCESSES.find((p) => p.value === state.job.process)?.label,
     state.job.scan === "none"
-      ? "no scan"
+      ? "develop only"
       : state.job.scan === "cheapest"
         ? "cheapest scan, any size"
         : state.job.scan === "online"
@@ -289,6 +362,10 @@ export default function Finder({ data }: { data: SiteData }) {
   ]
     .filter(Boolean)
     .join(" · ");
+
+  const printSize = state.job.scan.startsWith("prints-")
+    ? state.job.scan.slice("prints-".length)
+    : "";
 
   return (
     <div class="finder">
@@ -346,14 +423,32 @@ export default function Finder({ data }: { data: SiteData }) {
               </div>
             </div>
             <div class="picker-group">
-              <span class="picker-label">Scan</span>
-              <div class="segmented" role="group" aria-label="Scan">
-                {SCAN_CHOICES.map((s) => (
+              <span class="picker-label">What&rsquo;s it for?</span>
+              <div class="segmented" role="group" aria-label="What the scan is for">
+                {USE_CHOICES.map((s) => (
                   <button key={s.value} aria-pressed={state.job.scan === s.value} onClick={() => setJob({ scan: s.value })}>
                     {s.label}
                   </button>
                 ))}
               </div>
+              <label class="select-label">
+                <span class="picker-label">Prints up to</span>
+                <select
+                  class="select"
+                  value={printSize}
+                  onChange={(e) => {
+                    const v = (e.target as HTMLSelectElement).value;
+                    setJob({ scan: v ? (`prints-${v}` as ScanChoice) : "online" });
+                  }}
+                >
+                  <option value="">—</option>
+                  {PRINT_SIZES.map((s) => (
+                    <option key={s.value} value={s.value}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
             <div class="picker-group">
               <label class="picker-label" for="sort">
@@ -396,6 +491,15 @@ export default function Finder({ data }: { data: SiteData }) {
             >
               16-bit only
             </button>
+            {is120DetailJob ? (
+              <button
+                class="chip"
+                aria-pressed={state.detailOnly}
+                onClick={() => set({ detailOnly: !state.detailOnly })}
+              >
+                Keeps 120&rsquo;s extra detail only
+              </button>
+            ) : null}
             <label class="select-label">
               <span class="picker-label">Turnaround</span>
               <select class="select" value={state.turnaround ?? ""} onChange={(e) => set({ turnaround: (e.target as HTMLSelectElement).value || null })}>
@@ -450,9 +554,9 @@ export default function Finder({ data }: { data: SiteData }) {
 
         <div class="result-bar">
           <p class="result-count" aria-live="polite">
-            {shown.length + (state.hideOff ? 0 : offMatches.length)} labs
+            {shown.length} labs can do this job
             {!state.hideOff && offMatches.length
-              ? ` · ${offMatches.length} can't do this job`
+              ? ` · ${offMatches.length} can't`
               : ""}
           </p>
           <div class="segmented view-switch" role="group" aria-label="View">
@@ -463,6 +567,12 @@ export default function Finder({ data }: { data: SiteData }) {
             ))}
           </div>
         </div>
+        {state.job.scan === "online" ? (
+          <p class="meta">
+            Any scan that reaches the online level is enough for social media and
+            screens.
+          </p>
+        ) : null}
 
         <div class={`finder-grid view-${state.view}`}>
           <div class="finder-list" role={state.view === "list" ? undefined : "none"}>
@@ -470,7 +580,54 @@ export default function Finder({ data }: { data: SiteData }) {
               <TableView matches={shown} city={city} />
             ) : (
               <>
-                {shown.map((m, i) => (
+                {keeps.length ? (
+                  <section>
+                    <h2 class="group-heading">
+                      Keeps 120&rsquo;s extra detail{" "}
+                      <span class="meta">({keeps.length} labs)</span>
+                    </h2>
+                    {keeps.map((m, i) => (
+                      <div id={`lab-${m.lab.slug}`} key={m.lab.slug} class="list-item">
+                        <LabCard
+                          match={m}
+                          job={state.job}
+                          city={city}
+                          now={now}
+                          position={i + 1}
+                          selected={selected === m.lab.slug}
+                          userPos={userPos}
+                        />
+                      </div>
+                    ))}
+                  </section>
+                ) : null}
+                {less.length && !state.detailOnly ? (
+                  <section>
+                    <h2 class="group-heading">
+                      Less detail than a 35mm scan{" "}
+                      <span class="meta">({less.length} labs)</span>
+                    </h2>
+                    <p class="meta">
+                      These scans hold less detail than a full 35mm scan of the same
+                      roll, so you lose what 120 offers.{" "}
+                      <a href="/guides/scans/">Why →</a>
+                    </p>
+                    {less.map((m, i) => (
+                      <div id={`lab-${m.lab.slug}`} key={m.lab.slug} class="list-item">
+                        <LabCard
+                          match={m}
+                          job={state.job}
+                          city={city}
+                          now={now}
+                          position={i + 1}
+                          selected={selected === m.lab.slug}
+                          userPos={userPos}
+                        />
+                      </div>
+                    ))}
+                  </section>
+                ) : null}
+                {plain.map((m, i) => (
                   <div id={`lab-${m.lab.slug}`} key={m.lab.slug} class="list-item">
                     <LabCard
                       match={m}
@@ -483,6 +640,35 @@ export default function Finder({ data }: { data: SiteData }) {
                     />
                   </div>
                 ))}
+                {unsized.length ? (
+                  <section>
+                    <h2 class="group-heading">
+                      Size not published <span class="meta">({unsized.length} labs)</span>
+                    </h2>
+                    <p class="meta">
+                      This lab doesn&rsquo;t publish scan sizes, so we can&rsquo;t say
+                      if it&rsquo;s enough.{" "}
+                      {city.form ? (
+                        <a href={`https://tally.so/r/${city.form.tally_id}`}>
+                          Report outdated info or send a sample scan
+                        </a>
+                      ) : null}
+                    </p>
+                    {unsized.map((m, i) => (
+                      <div id={`lab-${m.lab.slug}`} key={m.lab.slug} class="list-item">
+                        <LabCard
+                          match={m}
+                          job={{ ...state.job, scan: "cheapest" }}
+                          city={city}
+                          now={now}
+                          position={i + 1}
+                          selected={selected === m.lab.slug}
+                          userPos={userPos}
+                        />
+                      </div>
+                    ))}
+                  </section>
+                ) : null}
                 {!state.hideOff &&
                   offMatches.map((m) => (
                     <div id={`lab-${m.lab.slug}`} key={m.lab.slug} class="list-item off">
@@ -498,8 +684,8 @@ export default function Finder({ data }: { data: SiteData }) {
                       />
                     </div>
                   ))}
-                {!shown.length && !offMatches.length ? (
-                  <p class="meta">No lab can do this job. Loosen a filter or pick another scan.</p>
+                {!shown.length && !unsized.length && !offMatches.length ? (
+                  <p class="meta">No lab can do this job. Loosen a filter or pick another use.</p>
                 ) : null}
               </>
             )}
