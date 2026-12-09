@@ -36,6 +36,7 @@ def build_site_json(data_dir: Path) -> dict[str, object]:
         "labs": [{"slug": slug, **lab.model_dump(mode="json")} for slug, lab in labs],
     }
 
+
 def export_site(data_dir: Path, out: Path) -> None:
     """Write the site JSON to ``out``."""
     data = build_site_json(data_dir)
