@@ -98,7 +98,8 @@ roll_scans:
       - e6
     includes_dev: true
     billing: per_roll
-    file_size_mb: 4.5
+    resolution:
+      file_size_mb: 4.5
     scanner: fuji-frontier
     variants:
       - formats:
@@ -137,7 +138,8 @@ roll_scans:
       - e6
     includes_dev: true
     billing: per_roll
-    file_size_mb: 18
+    resolution:
+      file_size_mb: 18
     scanner: fuji-frontier
     variants:
       - formats:
@@ -156,7 +158,8 @@ roll_scans:
       - e6
     includes_dev: false
     billing: per_roll
-    file_size_mb: 4.5
+    resolution:
+      file_size_mb: 4.5
     scanner: fuji-frontier
     price: 10
   - label: Scan only, high-res (18 MB)
@@ -169,7 +172,8 @@ roll_scans:
       - e6
     includes_dev: false
     billing: per_roll
-    file_size_mb: 18
+    resolution:
+      file_size_mb: 18
     scanner: fuji-frontier
     price: 20
 

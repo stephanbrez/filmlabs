@@ -68,7 +68,8 @@ roll_scans:
       - bw
     includes_dev: unknown
     billing: per_roll
-    file_size_mb: 25
+    resolution:
+      file_size_mb: 25
     variants:
       - formats:
           - 35mm

@@ -239,22 +239,12 @@ class ResolutionSpec(StrictModel):
 class ScanVariant(StrictModel):
     # A variant may narrow any of the option's dimensions (plan 6.2); a
     # key left out means "all of the option's values", frame_sizes
-    # defaults to all. It may also override file_size_mb, pixels and
-    # resolution (6.2).
+    # defaults to all. It may also override the option's resolution (6.2).
     formats: list[RollFormat] | None = None
     processes: list[Process] | None = None
     frame_sizes: list[FrameSize] = Field(default=["all"])
-    pixels: Pixels | None = None  # legacy until the Phase 2c migration: use resolution
-    file_size_mb: Money | None = None  # legacy until the Phase 2c migration: use resolution
     resolution: ResolutionSpec | None = None
     price: list[PriceReading]
-
-    @field_validator("file_size_mb")
-    @classmethod
-    def _positive(cls, value: float | None) -> float | None:
-        if value is not None and value <= 0:
-            raise ValueError("file_size_mb must be greater than 0")
-        return value
 
 
 class RollScan(StrictModel):
@@ -264,20 +254,12 @@ class RollScan(StrictModel):
     includes_dev: bool | Literal["unknown"] = "unknown"
     billing: Literal["per_roll", "per_frame"] = "per_roll"
     file_type: Literal["jpeg", "tiff", "raw"] | None = None
-    file_size_mb: Money | None = None  # legacy until the Phase 2c migration: use resolution
-    bit_depth: Literal[8, 16, 24, 32, 48] | None = None  # per channel after the 2c migration
+    bit_depth: Literal[8, 16] | None = None  # bits per channel (plan 6.2)
     resolution: ResolutionSpec | None = None
     scanner: str | None = None
     price: list[PriceReading] | None = None
     variants: list[ScanVariant] | None = None
     add_ons: list[AddOn] | None = None
-
-    @field_validator("file_size_mb")
-    @classmethod
-    def _positive(cls, value: float | None) -> float | None:
-        if value is not None and value <= 0:
-            raise ValueError("file_size_mb must be greater than 0")
-        return value
 
     @model_validator(mode="after")
     def _price_or_variants(self) -> RollScan:
@@ -287,11 +269,10 @@ class RollScan(StrictModel):
 
     @model_validator(mode="after")
     def _depth_fields(self) -> RollScan:
-        # 7.1: 16 bits per channel on a JPEG does not exist. Labs saying
-        # "24-bit"/"48-bit" mean 8/16 per channel (6.2); the old total-bit
-        # values stay readable until the Phase 2c data migration converts
-        # them (step 3), which also drops the redundant bit_depth on JPEG
-        # options (D1 makes it 8-bit anyway) and tightens this to 8 | 16.
+        # 7.1: 16 bits per channel on a JPEG does not exist; baseline
+        # JPEG is 8-bit, so the field is redundant there.
+        if self.bit_depth is not None and self.file_type == "jpeg":
+            raise ValueError("bit_depth on a JPEG: baseline JPEG is 8-bit (plan 7.1)")
         return self
 
 

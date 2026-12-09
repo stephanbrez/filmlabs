@@ -56,7 +56,7 @@ const lab: Lab = {
       includes_dev: true,
       billing: "per_roll",
       file_type: "jpeg",
-      file_size_mb: 18,
+      resolution: { file_size_mb: 18 },
       price: [reading(18, "2026-12-01")],
     },
     {
@@ -66,8 +66,8 @@ const lab: Lab = {
       includes_dev: false,
       billing: "per_roll",
       file_type: "tiff",
-      bit_depth: 48,
-      file_size_mb: 50,
+      bit_depth: 16,
+      resolution: { file_size_mb: 50 },
       variants: [
         { frame_sizes: ["645", "6x6"], price: [reading(30, "2026-12-01")] },
         { frame_sizes: ["6x7", "6x9"], price: [reading(34, "2026-12-01")] },
@@ -382,8 +382,8 @@ describe("resolution for scans", () => {
     const scan: RollScan = {
       ...lab.roll_scans[1],
       variants: [
-        { frame_sizes: ["645"], pixels: [2344, 3200] as [number, number], price: [reading(16, "2026-12-01")] },
-        { frame_sizes: ["6x6"], pixels: [3152, 3200] as [number, number], price: [reading(16, "2026-12-01")] },
+        { frame_sizes: ["645"], resolution: { pixels: [2344, 3200] as [number, number] }, price: [reading(16, "2026-12-01")] },
+        { frame_sizes: ["6x6"], resolution: { pixels: [3152, 3200] as [number, number] }, price: [reading(16, "2026-12-01")] },
       ],
     };
     const six45 = resolutionFor(scan, "120", "645");
@@ -420,7 +420,7 @@ const crcLab: Lab = {
       includes_dev: true,
       billing: "per_roll",
       file_type: "jpeg",
-      file_size_mb: 4.5,
+      resolution: { file_size_mb: 4.5 },
       price: [reading(18.9, "2026-12-08")],
     },
     {
@@ -430,7 +430,7 @@ const crcLab: Lab = {
       includes_dev: false,
       billing: "per_roll",
       file_type: "jpeg",
-      file_size_mb: 4.5,
+      resolution: { file_size_mb: 4.5 },
       price: [reading(10, "2026-12-08")],
     },
   ],
@@ -482,7 +482,7 @@ describe("standard quotes", () => {
           billing: "per_roll",
           file_type: "tiff",
           bit_depth: 8,
-          file_size_mb: 9, // 3 MP -> S
+          resolution: { file_size_mb: 9 }, // 3 MP -> S
           price: [reading(10, "2026-12-08")],
         },
         {
@@ -493,7 +493,7 @@ describe("standard quotes", () => {
           billing: "per_roll",
           file_type: "tiff",
           bit_depth: 8,
-          file_size_mb: 48, // 16 MP -> M
+          resolution: { file_size_mb: 48 }, // 16 MP -> M
           price: [reading(20, "2026-12-08")],
         },
       ],
@@ -515,7 +515,7 @@ describe("standard quotes", () => {
           billing: "per_roll",
           file_type: "tiff",
           bit_depth: 8,
-          file_size_mb: 33, // 11 MP -> M
+          resolution: { file_size_mb: 33 }, // 11 MP -> M
           price: [reading(20, "2026-12-08")],
         },
         {
@@ -526,7 +526,7 @@ describe("standard quotes", () => {
           billing: "per_roll",
           file_type: "tiff",
           bit_depth: 8,
-          file_size_mb: 96, // 32 MP -> L
+          resolution: { file_size_mb: 96 }, // 32 MP -> L
           price: [reading(18, "2026-12-08")],
         },
       ],

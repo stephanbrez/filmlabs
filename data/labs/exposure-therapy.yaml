@@ -93,11 +93,13 @@ roll_scans:
   includes_dev: true
   billing: per_roll
   file_type: jpeg
-  file_size_mb: 4
+  resolution:
+    file_size_mb: 4
   scanner: agfa-dlab-1
   variants:
   - frame_sizes: ["645"]
-    pixels: [1640, 2239]
+    resolution:
+      pixels: [1640, 2239]
     price: &basic_price
     - amount: 10.99
       date: 2026-12-05
@@ -110,13 +112,16 @@ roll_scans:
         type: snapshot
         ref: notion-labs-2024
   - frame_sizes: [6x6]
-    pixels: [1640, 1665]
+    resolution:
+      pixels: [1640, 1665]
     price: *basic_price
   - frame_sizes: [6x7]
-    pixels: [1640, 2010]
+    resolution:
+      pixels: [1640, 2010]
     price: *basic_price
   - frame_sizes: [6x9]
-    pixels: [1640, 2388]
+    resolution:
+      pixels: [1640, 2388]
     price: *basic_price
   add_ons:
   - label: 35mm Overscan
@@ -129,11 +134,13 @@ roll_scans:
   includes_dev: true
   billing: per_roll
   file_type: jpeg
-  file_size_mb: 4
+  resolution:
+    file_size_mb: 4
   scanner: agfa-dlab-1
   variants:
   - frame_sizes: ["645"]
-    pixels: [1640, 2239]
+    resolution:
+      pixels: [1640, 2239]
     price: &basic_e6_price
     - amount: 20.99
       date: 2026-12-05
@@ -141,13 +148,16 @@ roll_scans:
         type: website
         url: https://www.exposuretherapy.nyc/services/film-processing
   - frame_sizes: [6x6]
-    pixels: [1640, 1665]
+    resolution:
+      pixels: [1640, 1665]
     price: *basic_e6_price
   - frame_sizes: [6x7]
-    pixels: [1640, 2010]
+    resolution:
+      pixels: [1640, 2010]
     price: *basic_e6_price
   - frame_sizes: [6x9]
-    pixels: [1640, 2388]
+    resolution:
+      pixels: [1640, 2388]
     price: *basic_e6_price
   add_ons:
   - label: 35mm Overscan
@@ -161,12 +171,14 @@ roll_scans:
   includes_dev: true
   billing: per_roll
   file_type: tiff
-  file_size_mb: 18
-  bit_depth: 24
+  bit_depth: 8
+  resolution:
+    file_size_mb: 18
   scanner: noritsu-hs-1800
   variants:
   - frame_sizes: ["645"]
-    pixels: [2344, 3200]
+    resolution:
+      pixels: [2344, 3200]
     price: &premium_price
     - amount: 15.99
       date: 2026-12-05
@@ -179,13 +191,16 @@ roll_scans:
         type: snapshot
         ref: notion-labs-2024
   - frame_sizes: [6x6]
-    pixels: [3152, 3200]
+    resolution:
+      pixels: [3152, 3200]
     price: *premium_price
   - frame_sizes: [6x7]
-    pixels: [2611, 3200]
+    resolution:
+      pixels: [2611, 3200]
     price: *premium_price
   - frame_sizes: [6x9]
-    pixels: [2198, 3200]
+    resolution:
+      pixels: [2198, 3200]
     price: *premium_price
   add_ons:
   - label: 35mm Overscan
@@ -202,12 +217,14 @@ roll_scans:
   includes_dev: true
   billing: per_roll
   file_type: tiff
-  file_size_mb: 18
-  bit_depth: 24
+  bit_depth: 8
+  resolution:
+    file_size_mb: 18
   scanner: noritsu-hs-1800
   variants:
   - frame_sizes: ["645"]
-    pixels: [2344, 3200]
+    resolution:
+      pixels: [2344, 3200]
     price: &premium_e6_price
     - amount: 25.99
       date: 2026-12-05
@@ -215,13 +232,16 @@ roll_scans:
         type: website
         url: https://www.exposuretherapy.nyc/services/film-processing
   - frame_sizes: [6x6]
-    pixels: [3152, 3200]
+    resolution:
+      pixels: [3152, 3200]
     price: *premium_e6_price
   - frame_sizes: [6x7]
-    pixels: [2611, 3200]
+    resolution:
+      pixels: [2611, 3200]
     price: *premium_e6_price
   - frame_sizes: [6x9]
-    pixels: [2198, 3200]
+    resolution:
+      pixels: [2198, 3200]
     price: *premium_e6_price
   add_ons:
   - label: 35mm Overscan
@@ -239,12 +259,14 @@ roll_scans:
   includes_dev: true
   billing: per_roll
   file_type: tiff
-  file_size_mb: 87
-  bit_depth: 24
+  bit_depth: 8
+  resolution:
+    file_size_mb: 87
   scanner: noritsu-hs-1800
   variants:
   - frame_sizes: ["645"]
-    pixels: [4824, 3533]
+    resolution:
+      pixels: [4824, 3533]
     price: &pro_price
     - amount: 20.99
       date: 2026-12-05
@@ -257,13 +279,16 @@ roll_scans:
         type: snapshot
         ref: notion-labs-2024
   - frame_sizes: [6x6]
-    pixels: [4832, 4760]
+    resolution:
+      pixels: [4832, 4760]
     price: *pro_price
   - frame_sizes: [6x7]
-    pixels: [4815, 5902]
+    resolution:
+      pixels: [4815, 5902]
     price: *pro_price
   - frame_sizes: [6x9]
-    pixels: [4903, 7139]
+    resolution:
+      pixels: [4903, 7139]
     price: *pro_price
   add_ons:
   - label: 35mm Overscan
@@ -282,12 +307,14 @@ roll_scans:
   includes_dev: true
   billing: per_roll
   file_type: tiff
-  file_size_mb: 87
-  bit_depth: 24
+  bit_depth: 8
+  resolution:
+    file_size_mb: 87
   scanner: noritsu-hs-1800
   variants:
   - frame_sizes: ["645"]
-    pixels: [4824, 3533]
+    resolution:
+      pixels: [4824, 3533]
     price: &pro_e6_price
     - amount: 30.99
       date: 2026-12-05
@@ -295,13 +322,16 @@ roll_scans:
         type: website
         url: https://www.exposuretherapy.nyc/services/film-processing
   - frame_sizes: [6x6]
-    pixels: [4832, 4760]
+    resolution:
+      pixels: [4832, 4760]
     price: *pro_e6_price
   - frame_sizes: [6x7]
-    pixels: [4815, 5902]
+    resolution:
+      pixels: [4815, 5902]
     price: *pro_e6_price
   - frame_sizes: [6x9]
-    pixels: [4903, 7139]
+    resolution:
+      pixels: [4903, 7139]
     price: *pro_e6_price
   add_ons:
   - label: 35mm Overscan

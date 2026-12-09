@@ -83,9 +83,8 @@ roll_scans:
           - c41
         frame_sizes:
           - all
-        pixels:
-          - 3000
-          - 2000
+        resolution:
+          pixels: [3000, 2000]
         price:
           - amount: 18
             date: 2026-12-08
@@ -96,9 +95,8 @@ roll_scans:
           - bw
         frame_sizes:
           - all
-        pixels:
-          - 3000
-          - 2000
+        resolution:
+          pixels: [3000, 2000]
         price:
           - amount: 18
             date: 2026-12-08
@@ -109,9 +107,8 @@ roll_scans:
           - e6
         frame_sizes:
           - all
-        pixels:
-          - 3000
-          - 2000
+        resolution:
+          pixels: [3000, 2000]
         price:
           - amount: 23.5
             date: 2026-12-08
@@ -134,9 +131,8 @@ roll_scans:
           - c41
         frame_sizes:
           - all
-        pixels:
-          - 6000
-          - 4000
+        resolution:
+          pixels: [6000, 4000]
         price:
           - amount: 23
             date: 2026-12-08
@@ -147,9 +143,8 @@ roll_scans:
           - bw
         frame_sizes:
           - all
-        pixels:
-          - 6000
-          - 4000
+        resolution:
+          pixels: [6000, 4000]
         price:
           - amount: 23
             date: 2026-12-08
@@ -160,9 +155,8 @@ roll_scans:
           - e6
         frame_sizes:
           - all
-        pixels:
-          - 6000
-          - 4000
+        resolution:
+          pixels: [6000, 4000]
         price:
           - amount: 28.5
             date: 2026-12-08
@@ -185,9 +179,8 @@ roll_scans:
           - c41
         frame_sizes:
           - all
-        pixels:
-          - 6000
-          - 4000
+        resolution:
+          pixels: [6000, 4000]
         price:
           - amount: 24
             date: 2026-12-08
@@ -198,9 +191,8 @@ roll_scans:
           - bw
         frame_sizes:
           - all
-        pixels:
-          - 6000
-          - 4000
+        resolution:
+          pixels: [6000, 4000]
         price:
           - amount: 24
             date: 2026-12-08
@@ -211,9 +203,8 @@ roll_scans:
           - e6
         frame_sizes:
           - all
-        pixels:
-          - 6000
-          - 4000
+        resolution:
+          pixels: [6000, 4000]
         price:
           - amount: 29.5
             date: 2026-12-08

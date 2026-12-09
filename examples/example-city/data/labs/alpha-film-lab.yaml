@@ -47,8 +47,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     file_type: jpeg
-    file_size_mb: 18
-    bit_depth: 24
+    resolution:
+      file_size_mb: 18
     scanner: example-minilab-scanner
     price: 18
     add_ons:

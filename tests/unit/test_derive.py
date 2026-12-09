@@ -88,13 +88,13 @@ def test_resolution_uses_variant_pixels_for_frame_size() -> None:
     reading16 = [reading(16, date(2026, 12, 1))]
     scan_120 = scan(
         formats=["120"],
-        file_size_mb=18,
-        bit_depth=24,
         file_type="tiff",
+        bit_depth=8,
+        resolution={"file_size_mb": 18},
         price=None,
         variants=[
-            {"frame_sizes": ["645"], "pixels": [2344, 3200], "price": reading16},
-            {"frame_sizes": ["6x6"], "pixels": [3152, 3200], "price": reading16},
+            {"frame_sizes": ["645"], "resolution": {"pixels": [2344, 3200]}, "price": reading16},
+            {"frame_sizes": ["6x6"], "resolution": {"pixels": [3152, 3200]}, "price": reading16},
         ],
     )
     six45 = derive.resolution_for(scan_120, "120", "645")
@@ -257,7 +257,6 @@ def test_west_lab_three_3024x2005_options_are_class_m() -> None:
     def west(file_type: str, file_size_mb: float) -> RollScan:
         return scan(
             file_type=file_type,
-            file_size_mb=file_size_mb,
             resolution={"pixels": [3024, 2005], "file_size_mb": file_size_mb},
         )
 
@@ -362,12 +361,12 @@ def test_scan_price_for_variants() -> None:
         variants=[
             {
                 "frame_sizes": ["645", "6x6"],
-                "pixels": [4000, 4000],
+                "resolution": {"pixels": [4000, 4000]},
                 "price": [reading(30, date(2026, 12, 1))],
             },
             {
                 "frame_sizes": ["6x7", "6x9"],
-                "pixels": [5000, 4000],
+                "resolution": {"pixels": [5000, 4000]},
                 "price": [reading(34, date(2026, 12, 1))],
             },
         ],
@@ -481,7 +480,7 @@ def crc_lab() -> Lab:
                     "processes": ["c41"],
                     "includes_dev": True,
                     "file_type": "jpeg",
-                    "file_size_mb": 4.5,
+                    "resolution": {"file_size_mb": 4.5},
                     "price": [reading(18.9, date(2026, 12, 8))],
                 },
                 {
@@ -490,7 +489,7 @@ def crc_lab() -> Lab:
                     "processes": ["c41"],
                     "includes_dev": False,
                     "file_type": "jpeg",
-                    "file_size_mb": 4.5,
+                    "resolution": {"file_size_mb": 4.5},
                     "price": [reading(10, date(2026, 12, 8))],
                 },
             ],
@@ -541,7 +540,7 @@ def test_match_job_cheapest_uses_totals_not_scan_prices() -> None:
                     "processes": ["c41"],
                     "includes_dev": True,
                     "file_type": "jpeg",
-                    "file_size_mb": 4.5,
+                    "resolution": {"file_size_mb": 4.5},
                     "price": [reading(12, date(2026, 12, 8))],
                 },
                 {
@@ -550,7 +549,7 @@ def test_match_job_cheapest_uses_totals_not_scan_prices() -> None:
                     "processes": ["c41"],
                     "includes_dev": False,
                     "file_type": "jpeg",
-                    "file_size_mb": 4.5,
+                    "resolution": {"file_size_mb": 4.5},
                     "price": [reading(10, date(2026, 12, 8))],
                 },
             ],
@@ -574,7 +573,7 @@ def test_match_job_best_prefers_size_class_over_price() -> None:
                     "includes_dev": True,
                     "file_type": "tiff",
                     "bit_depth": 8,
-                    "file_size_mb": 9,  # 3 MP -> S
+                    "resolution": {"file_size_mb": 9},  # 3 MP -> S
                     "price": [reading(10, date(2026, 12, 8))],
                 },
                 {
@@ -584,7 +583,7 @@ def test_match_job_best_prefers_size_class_over_price() -> None:
                     "includes_dev": True,
                     "file_type": "tiff",
                     "bit_depth": 8,
-                    "file_size_mb": 48,  # 16 MP -> M
+                    "resolution": {"file_size_mb": 48},  # 16 MP -> M
                     "price": [reading(20, date(2026, 12, 8))],
                 },
             ],
@@ -611,7 +610,7 @@ def test_match_job_best_larger_pixels_breaks_class_ties() -> None:
                     "includes_dev": True,
                     "file_type": "tiff",
                     "bit_depth": 8,
-                    "file_size_mb": 25,  # 8.33 MP -> M
+                    "resolution": {"file_size_mb": 25},  # 8.33 MP -> M
                     "price": [reading(20, date(2026, 12, 8))],
                 },
                 {
@@ -621,7 +620,7 @@ def test_match_job_best_larger_pixels_breaks_class_ties() -> None:
                     "includes_dev": True,
                     "file_type": "tiff",
                     "bit_depth": 8,
-                    "file_size_mb": 30,  # 10 MP -> M
+                    "resolution": {"file_size_mb": 30},  # 10 MP -> M
                     "price": [reading(22, date(2026, 12, 8))],
                 },
             ],
@@ -646,7 +645,7 @@ def test_match_job_at_least_class_takes_lowest_total() -> None:
                     "includes_dev": True,
                     "file_type": "tiff",
                     "bit_depth": 8,
-                    "file_size_mb": 33,  # 11 MP -> M
+                    "resolution": {"file_size_mb": 33},  # 11 MP -> M
                     "price": [reading(20, date(2026, 12, 8))],
                 },
                 {
@@ -656,7 +655,7 @@ def test_match_job_at_least_class_takes_lowest_total() -> None:
                     "includes_dev": True,
                     "file_type": "tiff",
                     "bit_depth": 8,
-                    "file_size_mb": 96,  # 32 MP -> L
+                    "resolution": {"file_size_mb": 96},  # 32 MP -> L
                     "price": [reading(18, date(2026, 12, 8))],
                 },
             ],
@@ -678,7 +677,7 @@ def test_match_job_develop_only_needs_a_dev_price() -> None:
                     "processes": ["c41"],
                     "includes_dev": False,
                     "file_type": "jpeg",
-                    "file_size_mb": 12,
+                    "resolution": {"file_size_mb": 12},
                     "price": [reading(10, date(2026, 12, 8))],
                 }
             ],
@@ -702,7 +701,7 @@ def test_match_job_unknown_includes_dev_without_dev_price() -> None:
                     "processes": ["c41"],
                     "includes_dev": "unknown",
                     "file_type": "jpeg",
-                    "file_size_mb": 12,
+                    "resolution": {"file_size_mb": 12},
                     "price": [reading(10, date(2026, 12, 8))],
                 }
             ],
@@ -766,7 +765,7 @@ def test_match_job_from_price_propagates() -> None:
                     "processes": ["c41"],
                     "includes_dev": False,
                     "file_type": "jpeg",
-                    "file_size_mb": 12,
+                    "resolution": {"file_size_mb": 12},
                     "price": [reading(10, date(2026, 12, 8))],
                 }
             ],
@@ -792,8 +791,8 @@ def test_match_job_frame_size_selects_variant() -> None:
                     "processes": ["c41"],
                     "includes_dev": False,
                     "file_type": "tiff",
-                    "bit_depth": 48,
-                    "file_size_mb": 50,
+                    "bit_depth": 16,
+                    "resolution": {"file_size_mb": 50},
                     "price": None,
                     "variants": [
                         {"frame_sizes": ["645", "6x6"], "price": [reading(30, date(2026, 12, 8))]},

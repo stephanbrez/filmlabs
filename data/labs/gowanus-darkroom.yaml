@@ -54,7 +54,8 @@ roll_scans:
     includes_dev: false
     billing: per_roll
     file_type: jpeg
-    file_size_mb: 2.5
+    resolution:
+      file_size_mb: 2.5
     price: 5
   - label: Hi-res scan (~5 MB JPEG)
     formats: [35mm]
@@ -62,7 +63,8 @@ roll_scans:
     includes_dev: false
     billing: per_roll
     file_type: jpeg
-    file_size_mb: 5
+    resolution:
+      file_size_mb: 5
     price: 10
   - label: Scan (1200 DPI)
     formats: ["120"]

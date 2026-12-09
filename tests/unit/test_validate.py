@@ -409,7 +409,7 @@ def test_bundle_without_developing_entry_warns(tmp_path: Path) -> None:
             "processes": ["e6"],
             "includes_dev": True,
             "file_type": "jpeg",
-            "file_size_mb": 18,
+            "resolution": {"file_size_mb": 18},
             "price": 20,
         },
     )
