@@ -117,6 +117,13 @@ export function rollScansFor(lab: Lab, format: string, process: Process): RollSc
   );
 }
 
+/** Current reading for one frame size, cheapest across variants; null
+ * frame size = "any". Mirrors Python's scan_reading_for. */
+export function scanReadingFor(scan: RollScan, frameSize: string | null = null): PriceReading | null {
+  const readings = scanReadingsFor(scan, frameSize);
+  return readings.length ? readings.reduce((a, b) => (a.amount <= b.amount ? a : b)) : null;
+}
+
 /** Current readings for one frame size; null frame size = "any" (all variants). */
 export function scanReadingsFor(scan: RollScan, frameSize: string | null = null): PriceReading[] {
   if (scan.price && scan.price.length) return [currentPrice(scan.price)];
@@ -178,6 +185,190 @@ export function priceChangeInfo(
   return change === 0 ? null : { change, since: readings[1].date };
 }
 
+// --- Standard quotes (plan 6.5.1) ---------------------------------------------
+//
+// A standard quote prices one job at one lab the same way for every lab,
+// whatever shape the lab's menu is. It is the only input to the finder,
+// the price grid and the compare page. Ported from src/filmlabs/derive.py;
+// the vitest parity test checks this file against the Python reference's
+// output over every lab and job.
+
+export type QuotePath = "dev_only" | "bundle" | "separate" | "unknown";
+
+export interface Quote {
+  path: QuotePath;
+  total: number | null; // null only for unknown includes_dev without a dev price
+  devPart: number | null; // published dev price, or the bundle's implied one
+  scanPart: number | null; // published scan price, or implied (bundle minus dev)
+  implied: boolean; // scanPart is calculated, not published
+  kind: PriceKind; // "from" when any contributing reading is a minimum
+  devUnknown: boolean; // includes_dev: unknown; total "may exclude developing"
+  otherTotal: number | null; // the pricier path at the same level, when both exist
+  option: RollScan | null; // null for dev_only
+  resolution: ScanResolution | null;
+  date: string | null; // newest contributing reading date
+  turnaround: string | null; // the developing entry's turnaround for the job
+}
+
+function optionQuote(
+  scan: RollScan,
+  frameSize: string | null,
+  resolution: ScanResolution | null,
+  devReading: PriceReading | null,
+  turnaround: string | null,
+): Quote | null {
+  const reading = scanReadingFor(scan, frameSize);
+  if (!reading) return null;
+  const devAmount = devReading?.amount ?? null;
+  const devFrom = devReading != null && devReading.kind === "from";
+  const kind: PriceKind = devFrom || reading.kind === "from" ? "from" : "exact";
+  const date =
+    devReading && devReading.date > reading.date ? devReading.date : reading.date;
+  if (scan.includes_dev === true) {
+    if (devAmount != null) {
+      return {
+        path: "bundle",
+        total: reading.amount,
+        devPart: devAmount,
+        scanPart: reading.amount - devAmount,
+        implied: true,
+        kind,
+        devUnknown: false,
+        otherTotal: null,
+        option: scan,
+        resolution,
+        date,
+        turnaround,
+      };
+    }
+    // bundle $18.90 · dev not sold separately
+    return {
+      path: "bundle",
+      total: reading.amount,
+      devPart: null,
+      scanPart: null,
+      implied: false,
+      kind: reading.kind,
+      devUnknown: false,
+      otherTotal: null,
+      option: scan,
+      resolution,
+      date,
+      turnaround,
+    };
+  }
+  if (scan.includes_dev === false) {
+    if (devAmount == null) return null; // sold separately but the lab has no dev price
+    return {
+      path: "separate",
+      total: devAmount + reading.amount,
+      devPart: devAmount,
+      scanPart: reading.amount,
+      implied: false,
+      kind,
+      devUnknown: false,
+      otherTotal: null,
+      option: scan,
+      resolution,
+      date,
+      turnaround,
+    };
+  }
+  // includes_dev unknown: developing + option price, marked (plan 2.2).
+  return {
+    path: "unknown",
+    total: devAmount != null ? devAmount + reading.amount : null,
+    devPart: devAmount,
+    scanPart: reading.amount,
+    implied: false,
+    kind,
+    devUnknown: true,
+    otherTotal: null,
+    option: scan,
+    resolution,
+    date,
+    turnaround,
+  };
+}
+
+/** One quote per per-roll scan option that can do the job. */
+export function scanCandidates(
+  lab: Lab,
+  format: string,
+  process: Process,
+  frameSize: string | null = null,
+): Quote[] {
+  const dev = devPriceFor(lab, format, process);
+  const devReading = dev?.price.length ? currentPrice(dev.price) : null;
+  const turnaround = dev?.turnaround ?? null;
+  const candidates: Quote[] = [];
+  for (const scan of rollScansFor(lab, format, process)) {
+    const resolution = resolutionFor(scan, format, frameSize);
+    const quote = optionQuote(scan, frameSize, resolution, devReading, turnaround);
+    if (quote) candidates.push(quote);
+  }
+  return candidates;
+}
+
+export const QUOTE_LEVELS = ["S", "M", "L", "XL", "unknown"] as const;
+
+/** The quote for every scan level of a job (plan 6.5.1). The quote for a
+ * level is the cheapest purchase path among the options at that level;
+ * when both a bundle and a separate path exist, the cheaper one wins and
+ * `otherTotal` keeps the other's total (plan 2.2). */
+export function standardQuotes(
+  lab: Lab,
+  format: string,
+  process: Process,
+  frameSize: string | null = null,
+): Record<string, Quote | null> {
+  const quotes: Record<string, Quote | null> = { dev_only: null };
+  for (const level of QUOTE_LEVELS) quotes[level] = null;
+  const dev = devPriceFor(lab, format, process);
+  const devReading = dev?.price.length ? currentPrice(dev.price) : null;
+  if (devReading) {
+    quotes.dev_only = {
+      path: "dev_only",
+      total: devReading.amount,
+      devPart: devReading.amount,
+      scanPart: null,
+      implied: false,
+      kind: devReading.kind,
+      devUnknown: false,
+      otherTotal: null,
+      option: null,
+      resolution: null,
+      date: devReading.date,
+      turnaround: dev?.turnaround ?? null,
+    };
+  }
+  const byLevel: Record<string, Quote[]> = {};
+  for (const level of QUOTE_LEVELS) byLevel[level] = [];
+  for (const quote of scanCandidates(lab, format, process, frameSize)) {
+    const level = quote.resolution?.size_class ?? "unknown";
+    byLevel[level].push(quote);
+  }
+  for (const level of QUOTE_LEVELS) {
+    const priced = byLevel[level].filter((q) => q.total != null);
+    if (!priced.length) {
+      quotes[level] = byLevel[level][0] ?? null; // unknown dev, no total
+      continue;
+    }
+    const best = priced.reduce((a, b) => (cmpQuote(b, a) < 0 ? b : a));
+    const others = priced.filter((q) => q.path !== best.path);
+    quotes[level] = {
+      ...best,
+      otherTotal: others.length ? Math.min(...others.map((q) => q.total!)) : null,
+    };
+  }
+  return quotes;
+}
+
+/** Cheapest wins; label breaks exact ties (matches the Python reference). */
+function cmpQuote(a: Quote, b: Quote): number {
+  return a.total! - b.total! || (a.option?.label ?? "").localeCompare(b.option?.label ?? "");
+}
+
 // --- Job matching (plan 2.1) -------------------------------------------------
 
 export type ScanChoice = "none" | "cheapest" | "best" | `>=${SizeClass}`;
@@ -191,9 +382,14 @@ export interface Job {
 
 export interface ScanMatch {
   scan: RollScan;
-  price: number;
+  price: number | null; // published or implied scan part of the total
   kind: PriceKind;
   resolution: ScanResolution | null;
+  path: QuotePath;
+  devPart: number | null;
+  scanPart: number | null;
+  implied: boolean;
+  otherTotal: number | null;
 }
 
 export interface JobMatch {
@@ -209,93 +405,13 @@ export interface JobMatch {
 }
 
 export function matchJob(lab: Lab, job: Job): JobMatch {
-  const dev = devPriceFor(lab, job.format, job.process);
-  const devReading = dev?.price.length ? currentPrice(dev.price) : null;
-  const devPrice = devReading?.amount ?? null;
-  const devKind: PriceKind = devReading?.kind ?? "exact";
-  const turnaround = dev?.turnaround ?? null;
+  const quotes = standardQuotes(lab, job.format, job.process, job.frameSize);
+  const devQuote = quotes.dev_only;
+  const dev = devQuote?.total ?? null;
+  const devKind: PriceKind = devQuote?.kind ?? "exact";
+  const turnaround = devQuote?.turnaround ?? null;
 
-  const candidates = rollScansFor(lab, job.format, job.process);
-  const frameSize = job.format === "120" ? job.frameSize : null;
-  let chosen: RollScan | null = null;
-  if (job.scan !== "none") {
-    const priced = candidates
-      .map((s) => ({ s, price: scanPriceFor(s, job.format === "120" ? job.frameSize : null) }))
-      .filter((c): c is { s: RollScan; price: number } => c.price !== null);
-    if (job.scan === "cheapest" || job.scan.startsWith(">=")) {
-      const minClass = job.scan.startsWith(">=") ? (job.scan.slice(2) as SizeClass) : null;
-      const eligible = minClass
-        ? priced.filter((c) => {
-            const res = resolutionFor(c.s, job.format, frameSize);
-            return res?.size_class != null && CLASS_RANK[res.size_class] >= CLASS_RANK[minClass];
-          })
-        : priced;
-      if (!eligible.length) {
-        return noMatch(lab, devPrice, devKind, turnaround);
-      }
-      eligible.sort((a, b) => a.price - b.price);
-      chosen = eligible[0].s;
-    } else {
-      // best
-      if (!priced.length) return noMatch(lab, devPrice, devKind, turnaround);
-      priced.sort((a, b) => b.price - a.price);
-      chosen = priced[0].s;
-    }
-  }
-
-  let scanPrice = 0;
-  if (chosen) {
-    const price = scanPriceFor(chosen, frameSize);
-    if (price == null) return noMatch(lab, devPrice, devKind, turnaround);
-    scanPrice = price;
-  }
-  const scanKind: PriceKind =
-    chosen && scanReadingsFor(chosen, frameSize).some((r) => r.kind === "from") ? "from" : "exact";
-
-  // Developing is part of every job unless the scan says it includes it.
-  let total: number | null = null;
-  let devUnknown = false;
-  if (job.scan === "none") {
-    if (devPrice === null) return noMatch(lab, devPrice, devKind, turnaround);
-    total = devPrice;
-  } else if (chosen) {
-    const includesDev = chosen.includes_dev;
-    if (includesDev === true) {
-      total = scanPrice;
-    } else if (includesDev === false) {
-      if (devPrice === null) return noMatch(lab, devPrice, devKind, turnaround);
-      total = devPrice + scanPrice;
-    } else {
-      // unknown: the scan may or may not include developing (plan 2.2).
-      total = devPrice === null ? null : devPrice + scanPrice;
-      devUnknown = true;
-    }
-  }
-
-  const scanMatch: ScanMatch | null = chosen
-    ? {
-        scan: chosen,
-        price: scanPrice,
-        kind: scanKind,
-        resolution: resolutionFor(chosen, job.format, frameSize),
-      }
-    : null;
-
-  return {
-    lab,
-    canDo: true,
-    total,
-    kind: scanMatch && scanMatch.kind === "from" ? "from" : devKind,
-    devUnknown,
-    dev: devPrice,
-    devKind,
-    scan: scanMatch,
-    turnaround,
-  };
-}
-
-function noMatch(lab: Lab, dev: number | null, devKind: PriceKind, turnaround: string | null): JobMatch {
-  return {
+  const noMatch = (): JobMatch => ({
     lab,
     canDo: false,
     total: null,
@@ -305,6 +421,88 @@ function noMatch(lab: Lab, dev: number | null, devKind: PriceKind, turnaround: s
     devKind,
     scan: null,
     turnaround,
+  });
+
+  if (job.scan === "none") {
+    if (!devQuote) return noMatch();
+    return {
+      lab,
+      canDo: true,
+      total: devQuote.total,
+      kind: devQuote.kind,
+      devUnknown: false,
+      dev,
+      devKind,
+      scan: null,
+      turnaround,
+    };
+  }
+
+  const candidates = scanCandidates(lab, job.format, job.process, job.frameSize);
+  let pool: Quote[];
+  if (job.scan === "cheapest") {
+    pool = candidates;
+  } else if (job.scan.startsWith(">=")) {
+    const minRank = CLASS_RANK[job.scan.slice(2) as SizeClass];
+    pool = candidates.filter(
+      (q) =>
+        q.resolution?.size_class != null && CLASS_RANK[q.resolution.size_class] >= minRank,
+    );
+  } else {
+    // best: the highest size class the lab offers (then the larger pixel
+    // count or file size); price only breaks ties (plan 2.1). Options
+    // with no size information are never best if a sized option exists.
+    const sized = candidates.filter((q) => q.resolution?.size_class != null);
+    if (sized.length) {
+      const top = Math.max(...sized.map((q) => CLASS_RANK[q.resolution!.size_class!]));
+      const topPool = sized.filter((q) => CLASS_RANK[q.resolution!.size_class!] === top);
+      const largest = Math.max(...topPool.map((q) => q.resolution!.mp));
+      pool = topPool.filter((q) => q.resolution!.mp === largest);
+    } else {
+      pool = candidates;
+    }
+  }
+  if (!pool.length) return noMatch();
+  const priced = pool.filter((q) => q.total != null);
+  if (!priced.length) {
+    // Only unknown-dev options with no dev price: can do it, no total.
+    return {
+      lab,
+      canDo: true,
+      total: null,
+      kind: "exact",
+      devUnknown: true,
+      dev,
+      devKind,
+      scan: toScanMatch(pool[0]),
+      turnaround,
+    };
+  }
+  const best = priced.reduce((a, b) => (cmpQuote(b, a) < 0 ? b : a));
+  return {
+    lab,
+    canDo: true,
+    total: best.total,
+    kind: best.kind,
+    devUnknown: best.devUnknown,
+    dev,
+    devKind,
+    scan: toScanMatch(best),
+    turnaround,
+  };
+}
+
+function toScanMatch(q: Quote): ScanMatch {
+  return {
+    scan: q.option!,
+    price: q.scanPart,
+    kind: q.kind,
+    resolution: q.resolution,
+    path: q.path,
+    devPart: q.devPart,
+    scanPart: q.scanPart,
+    implied: q.implied,
+    otherTotal: q.otherTotal,
   };
 }
 

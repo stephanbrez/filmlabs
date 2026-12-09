@@ -214,7 +214,11 @@ export default function Finder({ data }: { data: SiteData }) {
       }
       if (state.sort === "per-mb") {
         const scan = m.scan?.scan;
-        if (scan?.file_size_mb && m.scan) return m.scan.price / scan.file_size_mb;
+        if (scan?.file_size_mb && m.scan) {
+          // the scan part of the total; a bundle without a separate dev
+          // price falls back to the bundle total
+          return (m.scan.scanPart ?? m.total ?? Number.POSITIVE_INFINITY) / scan.file_size_mb;
+        }
         return Number.POSITIVE_INFINITY;
       }
       return m.total ?? Number.POSITIVE_INFINITY;

@@ -4,7 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from .export import export_site
+from .export import export_quotes, export_site
 from .validate import validate_all
 
 
@@ -18,6 +18,12 @@ def main(argv: list[str] | None = None) -> int:
         "export", help="export validated data as the site JSON", parents=[common]
     )
     export.add_argument("--out", type=Path, default=Path("site/src/data/site.json"))
+    quotes = subparsers.add_parser(
+        "quotes",
+        help="write the Python reference's quote totals for every lab and job",
+        parents=[common],
+    )
+    quotes.add_argument("--out", type=Path, default=Path("site/src/data/quotes.json"))
     args = parser.parse_args(argv)
 
     if args.command == "validate":
@@ -31,6 +37,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if report.ok else 1
     if args.command == "export":
         export_site(args.data_dir, args.out)
+        print(f"wrote {args.out}")
+        return 0
+    if args.command == "quotes":
+        export_quotes(args.data_dir, args.out)
         print(f"wrote {args.out}")
         return 0
     return 2  # argparse makes this unreachable

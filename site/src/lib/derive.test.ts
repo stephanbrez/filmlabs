@@ -7,13 +7,15 @@ import {
   megapixels,
   priceChangeInfo,
   resolutionFor,
+  scanCandidates,
   scanPriceFor,
   sizeClass,
+  standardQuotes,
   type Job,
 } from "./derive";
 import { ageText, freshness, money, phoneText, priceText } from "./format";
 import { hoursRows, isOpenNow } from "./hours";
-import type { Lab } from "./types";
+import type { Lab, RollScan } from "./types";
 
 // Mirrors the Python-side fixtures in tests/unit/test_derive.py; the
 // two implementations must agree (plan 6.5).
@@ -258,7 +260,7 @@ describe("resolution for scans", () => {
     expect(res?.size_class).toBe("M");
   });
   it("uses the chosen frame size's published pixels", () => {
-    const scan = {
+    const scan: RollScan = {
       ...lab.roll_scans[1],
       variants: [
         { frame_sizes: ["645"], pixels: [2344, 3200] as [number, number], price: [reading(16, "2026-12-01")] },
@@ -274,5 +276,132 @@ describe("resolution for scans", () => {
   });
   it("ranks classes", () => {
     expect(CLASS_RANK).toEqual({ S: 0, M: 1, L: 2, XL: 3 });
+  });
+});
+
+// --- Standard quotes (plan 6.5.1) --------------------------------------------
+//
+// CRC (data/labs/crc.yaml) is the plan's worked example: with developing
+// at $8.50, the 35mm C-41 low-res quote is the separate path, $18.50,
+// with a note that the bundle ($18.90) is $0.40 more (plan 6.6).
+
+const crcLab: Lab = {
+  slug: "crc",
+  name: "CRC",
+  status: "open",
+  locations: [{ address: "73 Ludlow St", area: "manhattan" }],
+  delivery: [],
+  developing: [{ format: "35mm", process: "c41", price: [reading(8.5, "2026-12-08")] }],
+  roll_scans: [
+    {
+      label: "Process + low-res scan (4.5 MB)",
+      formats: ["35mm"],
+      processes: ["c41"],
+      includes_dev: true,
+      billing: "per_roll",
+      file_type: "jpeg",
+      file_size_mb: 4.5,
+      price: [reading(18.9, "2026-12-08")],
+    },
+    {
+      label: "Scan only, low-res (4.5 MB)",
+      formats: ["35mm"],
+      processes: ["c41"],
+      includes_dev: false,
+      billing: "per_roll",
+      file_type: "jpeg",
+      file_size_mb: 4.5,
+      price: [reading(10, "2026-12-08")],
+    },
+  ],
+  specialty_scans: [],
+  processing_equipment: [],
+};
+
+describe("standard quotes", () => {
+  it("prices the CRC worked example via the separate path", () => {
+    const quotes = standardQuotes(crcLab, "35mm", "c41");
+    const quote = quotes.S;
+    expect(quote?.total).toBe(18.5); // 4.5 MB JPEG ≈ 1.5 MP → S for 35mm
+    expect(quote?.path).toBe("separate");
+    expect(quote?.devPart).toBe(8.5);
+    expect(quote?.scanPart).toBe(10);
+    expect(quote?.implied).toBe(false);
+    expect(quote?.otherTotal).toBe(18.9); // the bundle, kept for the note
+  });
+  it("marks the bundle's scan part as implied", () => {
+    const bundle = scanCandidates(crcLab, "35mm", "c41").find((q) => q.path === "bundle");
+    expect(bundle?.total).toBe(18.9);
+    expect(bundle?.scanPart).toBeCloseTo(10.4, 10);
+    expect(bundle?.implied).toBe(true);
+  });
+  it("ranks candidates by total, not by scan price", () => {
+    // The bundle at $12 beats dev $8.50 + scan-only $10.
+    const lab2: Lab = {
+      ...crcLab,
+      roll_scans: [
+        { ...crcLab.roll_scans[0], price: [reading(12, "2026-12-08")] },
+        { ...crcLab.roll_scans[1] },
+      ],
+    };
+    const m = matchJob(lab2, job());
+    expect(m.total).toBe(12);
+    expect(m.scan?.path).toBe("bundle");
+  });
+  it("best picks the highest size class, not the most expensive option", () => {
+    const lab2: Lab = {
+      ...crcLab,
+      roll_scans: [
+        {
+          label: "Cheap small",
+          formats: ["35mm"],
+          processes: ["c41"],
+          includes_dev: true,
+          billing: "per_roll",
+          file_type: "jpeg",
+          file_size_mb: 12, // 4 MP → S
+          price: [reading(10, "2026-12-08")],
+        },
+        {
+          label: "Pricier large",
+          formats: ["35mm"],
+          processes: ["c41"],
+          includes_dev: true,
+          billing: "per_roll",
+          file_type: "jpeg",
+          file_size_mb: 48, // 16 MP → M
+          price: [reading(20, "2026-12-08")],
+        },
+      ],
+    };
+    expect(matchJob(lab2, job()).total).toBe(10);
+    const best = matchJob(lab2, job({ scan: "best" }));
+    expect(best.scan?.scan.label).toBe("Pricier large");
+    expect(best.total).toBe(20);
+  });
+  it("at least class M takes the lowest total among M and up", () => {
+    const m = matchJob(crcLab, job({ scan: ">=S" }));
+    expect(m.total).toBe(18.5);
+  });
+  it("develop-only job needs a developing price", () => {
+    expect(matchJob(crcLab, job({ scan: "none" })).total).toBe(8.5);
+    // Without a dev price a dev-only job and a separate scan cannot be
+    // quoted; the bundle can still be bought.
+    const noDev: Lab = { ...crcLab, developing: [], roll_scans: [crcLab.roll_scans[1]] };
+    expect(matchJob(noDev, job({ scan: "none" })).canDo).toBe(false);
+    expect(matchJob(noDev, job()).canDo).toBe(false);
+    const bundleOnly: Lab = { ...crcLab, developing: [] };
+    expect(matchJob(bundleOnly, job()).total).toBe(18.9);
+  });
+  it("unknown includes_dev without a dev price still can do the job", () => {
+    const lab2: Lab = {
+      ...crcLab,
+      developing: [],
+      roll_scans: [{ ...crcLab.roll_scans[0], includes_dev: "unknown" as const }],
+    };
+    const m = matchJob(lab2, job());
+    expect(m.canDo).toBe(true);
+    expect(m.total).toBeNull();
+    expect(m.devUnknown).toBe(true);
   });
 });
