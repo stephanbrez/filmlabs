@@ -7,14 +7,18 @@ import SectionFrame from "../../components/SectionFrame.astro";
 import MiniMap from "../../components/MiniMap";
 import { siteData } from "../../data";
 import {
-  ALL_SCAN_USES,
   CONCRETE_FRAME_SIZES,
+  PRINT_ORDER,
   classMarker,
   lastVerified,
+  optionQuoteFor,
   priceChangeInfo,
+  printLabel,
+  publishedText,
   resolutionFor,
   resolutionLabel,
-  standardQuotes,
+  resolutionSpecFor,
+  scanReadingFor,
   type Quote,
 } from "../../lib/derive";
 import type { PriceReading, Process, RollFormat, ResolutionSpec, ScanVariant } from "../../lib/types";
@@ -61,44 +65,24 @@ const SOURCE_LABEL: Record<string, string> = {
 
 const equipmentName = (id: string) => equipment.find((e) => e.id === id)?.name ?? id;
 
-function turn(T: string | null | undefined): string {
-  if (!T) return "—";
-  return T === "same-day" ? "same-day" : `${T.slice(0, -1)}-day`;
-}
-
-function changeCell(readings: PriceReading[]): string {
-  const info = priceChangeInfo(readings);
-  if (!info) return "";
-  const abs = money(Math.abs(info.change), city.locale, city.currency);
-  const sign = info.change > 0 ? "+" : "−";
-  return `${sign}${abs} since ${monthYear(info.since, city.locale)}`;
-}
-
-const devRows = lab.developing.map((d) => ({
-  format: d.format,
-  process: PROCESS_LABEL[d.process],
-  price: d.price[0],
-  change: changeCell(d.price),
-  turnaround: turn(d.turnaround),
-}));
-
 function sourceTitle(readings: PriceReading[]): string | undefined {
   const r = readings[0];
   const label = SOURCE_LABEL[r.source.type] ?? r.source.type;
   return `${label}, checked ${dateText(r.date, city.locale)}`;
 }
 
-// --- Standard price grid (plan 2.4) -------------------------------------------
+// --- Prices by job (plan 2.4) -------------------------------------------------
+//
+// One table per job (format x process, for 120 per frame size), in the
+// static HTML under its own heading; the switcher only shows one at a
+// time and works without JavaScript (all tables are shown then).
 
-interface GridRow {
-  label: string;
+interface JobSection {
+  key: string;
+  tabLabel: string;
   format: RollFormat;
-  frameSize: string | null;
-  cells: Record<string, Quote | null>;
-}
-
-function quoteSig(quotes: Record<string, Quote | null>): string {
-  return ALL_SCAN_USES.map((use) => quotes[use]?.total ?? null).join(",");
+  process: Process;
+  frameSizes: string[] | null; // 120 with several covered sizes: one table each
 }
 
 const develops = (format: RollFormat, process: Process): boolean =>
@@ -107,16 +91,16 @@ const develops = (format: RollFormat, process: Process): boolean =>
     (s) => s.billing === "per_roll" && s.formats.includes(format) && s.processes.includes(process),
   );
 
-const gridRows: GridRow[] = [];
+const jobSections: JobSection[] = [];
 for (const format of ["35mm", "120"] as const) {
   for (const process of ["c41", "bw", "e6"] as const) {
     if (!develops(format, process)) continue;
-    const rowLabel = `${format} ${PROCESS_LABEL[process]}`;
+    const tabLabel = `${format} ${PROCESS_LABEL[process]}`;
     if (format === "35mm") {
-      gridRows.push({ label: rowLabel, format, frameSize: null, cells: standardQuotes(lab, format, process) });
+      jobSections.push({ key: tabLabel, tabLabel, format, process, frameSizes: null });
       continue;
     }
-    // 120: one row per frame size if prices differ, else one row (2.4).
+    // 120: the frame sizes the lab's scans for this process cover.
     const sizes = new Set<string>();
     for (const scan of lab.roll_scans) {
       if (!scan.formats.includes("120") || !scan.processes.includes(process)) continue;
@@ -128,192 +112,192 @@ for (const format of ["35mm", "120"] as const) {
       }
     }
     const ordered = CONCRETE_FRAME_SIZES.filter((s) => sizes.has(s));
-    const sigs = new Set(
-      ordered.map((size) => quoteSig(standardQuotes(lab, "120", process, size))),
-    );
-    if (ordered.length > 1 && sigs.size > 1) {
-      for (const size of ordered) {
-        gridRows.push({
-          label: `${rowLabel} · ${size}`,
-          format,
-          frameSize: size,
-          cells: standardQuotes(lab, "120", process, size),
-        });
-      }
-    } else {
-      gridRows.push({
-        label: ordered.length ? `${rowLabel} · all frame sizes` : rowLabel,
-        format,
-        frameSize: null,
-        cells: standardQuotes(lab, "120", process, null),
-      });
-    }
+    jobSections.push({
+      key: tabLabel,
+      tabLabel,
+      format,
+      process,
+      frameSizes: ordered.length > 1 ? [...ordered] : null,
+    });
   }
 }
 
-// Interim columns (plan 2.4 rebuilds this as one row per scan option in
-// the next step): dev only plus the scan uses of 6.5.1.
-const gridLevels = ["dev_only", "online", "prints-8x10", "full-detail", "biggest"] as const;
-const gridLevelLabel: Record<string, string> = {
-  dev_only: "Dev only",
-  online: "Online",
-  "prints-8x10": "Prints 8×10",
-  "full-detail": "Full detail",
-  biggest: "Biggest",
+interface PriceRow {
+  label: string;
+  optionNote: string | null;
+  total: string | null;
+  totalNote: string | null;
+  breakdown: string | null;
+  print: string;
+  detail: string;
+  file: string;
+  details: string[];
+  sort: number;
+}
+
+const readingsFor = (
+  scan: (typeof lab.roll_scans)[number],
+  frameSize: string | null,
+  format: RollFormat,
+  process: Process,
+): PriceReading[] => {
+  if (scan.price?.length) return scan.price;
+  for (const variant of scan.variants ?? []) {
+    if (
+      variant.formats && !variant.formats.includes(format)
+    )
+      continue;
+    if (variant.processes && !variant.processes.includes(process)) continue;
+    if (frameSize && !variant.frame_sizes.includes(frameSize as never) && !variant.frame_sizes.includes("all"))
+      continue;
+    if (!frameSize || variant.frame_sizes.includes(frameSize as never) || variant.frame_sizes.includes("all"))
+      return variant.price;
+  }
+  return [];
 };
 
-function cellBreakdown(q: Quote, locale: string, currency: string): string {
-  if (q.path === "dev_only") return "dev only";
-  if (q.path === "bundle" && q.devPart == null) return "bundle · dev not sold separately";
-  const dev = q.devPart != null ? `dev ${money(q.devPart, locale, currency)}` : null;
-  const scan =
-    q.scanPart != null
-      ? `scan ${money(q.scanPart, locale, currency)}${q.implied ? "*" : ""}`
-      : null;
-  return [dev, scan].filter(Boolean).join(" + ");
-}
+function buildRows(format: RollFormat, process: Process, frameSize: string | null): PriceRow[] {
+  const dev = lab.developing.find((d) => d.format === format && d.process === process);
+  const devReading = dev?.price.length ? dev.price[0] : null;
+  const rows: PriceRow[] = [
+    {
+      label: "Develop only",
+      optionNote: null,
+      total: devReading
+        ? priceText(devReading.amount, devReading.kind, city.locale, city.currency)
+        : null,
+      totalNote: devReading ? null : "the lab publishes no developing price",
+      breakdown: null,
+      print: "—",
+      detail: "—",
+      file: "—",
+      details: devReading
+        ? [
+            `Price: ${SOURCE_LABEL[devReading.source.type] ?? devReading.source.type}, checked ${dateText(devReading.date, city.locale)}`,
+            ...(() => {
+              const change = priceChangeInfo(dev!.price);
+              return change
+                ? [
+                    `${change.change > 0 ? "+" : "−"}${money(Math.abs(change.change), city.locale, city.currency)} since ${monthYear(change.since, city.locale)}`,
+                  ]
+                : [];
+            })(),
+          ]
+        : [],
+      sort: -1,
+    },
+  ];
+  for (const scan of lab.roll_scans) {
+    if (scan.billing !== "per_roll") continue;
+    if (!scan.formats.includes(format) || !scan.processes.includes(process)) continue;
+    const quote: Quote | null = optionQuoteFor(lab, scan, format, process, frameSize);
+    const res = resolutionFor(scan, format, frameSize);
+    const spec = resolutionSpecFor(scan, format, frameSize);
+    const reading = scanReadingFor(scan, frameSize, format, process);
+    if (!reading) continue;
+    const readings = readingsFor(scan, frameSize, format, process);
+    const change = priceChangeInfo(readings);
 
-function cellTitle(
-  q: Quote,
-  locale: string,
-  currency: string,
-  format: RollFormat,
-  frameSize: string | null,
-): string | undefined {
-  const bits: string[] = [];
-  if (q.option) {
-    bits.push(`The lab calls it: ${q.option.label}`);
-    // "We measure it" (plan 2.4): the conversion, from the same rules
-    // that classify every lab.
-    const res = q.resolution;
-    if (res?.online != null) {
-      const mp = res.mp != null ? res.mp.toFixed(1).replace(/\.0$/, "") : null;
-      bits.push(`We measure it: ${resolutionLabel(res)}${mp ? ` (${mp} MP)` : ""}`);
-      if (res.detail) bits.push(`Detail: ${res.detail}`);
+    const total =
+      quote?.total != null
+        ? priceText(quote.total, quote.kind, city.locale, city.currency)
+        : null;
+    const parts: string[] = [];
+    if (quote?.path === "bundle" && quote.devPart == null) {
+      parts.push("bundle · dev not sold separately");
+    } else {
+      if (quote?.devPart != null) parts.push(`dev ${money(quote.devPart, city.locale, city.currency)}`);
+      if (quote?.scanPart != null)
+        parts.push(`scan ${money(quote.scanPart, city.locale, city.currency)}${quote.implied ? "*" : ""}`);
     }
-  }
-  if (q.implied) bits.push("scan price implied: bundle minus the lab's developing price");
-  if (q.devUnknown)
-    bits.push("may exclude developing: the lab doesn't say whether the scan price includes it");
-  if (q.otherTotal != null)
-    bits.push(`the other way of buying this: ${money(q.otherTotal, locale, currency)}`);
-  return bits.length ? bits.join(" · ") : undefined;
-}
+    const breakdown = parts.length ? `${parts.join(" + ")} = ${total ?? "?"}` : null;
 
-// The size line under each grid cell (plan 2.4): the file depth, with
-// the ≈/range markers of 2.2 when the class is not a confident single
-// class. A range sits in its lower class's column, marked with the range.
-function cellSize(q: Quote, format: RollFormat, frameSize: string | null): string {
-  const res = q.resolution;
-  if (!res) return "—";
-  const marker = resolutionLabel(res);
-  if (res.confidence === "range") return `${marker} · 8- or 16-bit`;
-  if (res.confidence === "estimated") return `${marker} · ${res.depth ?? "depth unknown"}`;
-  return res.depth ?? "size not published";
-}
+    // Largest print (plan 2.2), with the below-online warning.
+    let print: string;
+    if (res.print_size != null) {
+      print = resolutionLabel(res) ?? "—";
+    } else if (res.online === true) {
+      print = "Online only";
+    } else if (res.online === false) {
+      print = "Below online size: may look soft on social media";
+    } else {
+      const listed = publishedText(spec);
+      print = listed ? `Size not published (lab lists: ${listed})` : "Size not published";
+    }
+    const detail =
+      res.detail != null
+        ? `${res.confidence === "estimated" ? "≈ " : ""}${res.detail}`
+        : "—";
+    const file =
+      res.confidence === "range" ? "8- or 16-bit" : (res.depth ?? "depth unknown");
 
-function cellSizeHref(q: Quote, format: RollFormat, frameSize: string | null): string {
-  return classMarker(q.option!, format, frameSize).href;
-}
+    const where: string[] = [];
+    if (spec) {
+      const listed = publishedText(spec);
+      if (listed) where.push(`Lab lists: ${listed}`);
+    }
+    const conversion = res.mp != null ? `${res.mp.toFixed(1).replace(/\.0$/, "")} MP` : null;
+    if (conversion) where.push(`We convert: ${conversion}, ${res.confidence}`);
+    if (res.rule) where.push(`Rule: ${res.rule}`);
+    where.push(
+      `Price: ${SOURCE_LABEL[reading.source.type] ?? reading.source.type}, checked ${dateText(reading.date, city.locale)}`,
+    );
+    if (change)
+      where.push(
+        `${change.change > 0 ? "+" : "−"}${money(Math.abs(change.change), city.locale, city.currency)} since ${monthYear(change.since, city.locale)}`,
+      );
+    if (quote?.path === "bundle" && quote.devPart != null)
+      where.push("scan price implied: bundle minus the lab's developing price");
+    if (quote?.devUnknown)
+      where.push("may exclude developing: the lab doesn't say whether the scan price includes it");
+    if (quote?.otherTotal != null && quote.total != null && quote.otherTotal < quote.total)
+      where.push(
+        `the other way of buying this is ${money(quote.otherTotal, city.locale, city.currency)} cheaper`,
+      );
 
-const hasImplied = gridRows.some((row) =>
-  gridLevels.some((level) => row.cells[level]?.implied),
-);
-const hasDevUnknown = gridRows.some((row) =>
-  gridLevels.some((level) => row.cells[level]?.devUnknown),
-);
-
-// --- "As listed by the lab" tables (plan 2.4, 4.4) -----------------------------
-
-interface ScanRow {
-  frame: string | null;
-  size: string;
-  cls: string | null;
-  href: string | null;
-  title: string | null;
-  detail: string | null;
-  depth: string | null;
-  price: PriceReading[];
-  change: string;
-}
-
-interface ScanGroup {
-  label: string;
-  film: string;
-  bundle: string;
-  rowspan: number;
-  addons: string | null;
-  rows: ScanRow[];
-}
-
-/** The size exactly as the lab publishes it, from `resolution` (plan 6.2). */
-function publishedSizeText(spec: ResolutionSpec | null | undefined): string {
-  if (!spec) return "—";
-  if (spec.pixels) return `${spec.pixels[0]}×${spec.pixels[1]} px`;
-  if (spec.megapixels != null) return `${spec.megapixels} MP`;
-  if (spec.short_side_px != null) return `${spec.short_side_px} px short side`;
-  if (spec.long_side_px != null) return `${spec.long_side_px} px long side`;
-  if (spec.dpi != null) return `${spec.dpi} DPI`;
-  if (spec.file_size_mb != null) return `${spec.file_size_mb} MB`;
-  if (spec.not_published) return "not published";
-  return "—";
-}
-
-/** The spec a row shows: a variant's own resolution, else the option's. */
-function rowSpec(
-  scan: (typeof lab.roll_scans)[number],
-  variant?: ScanVariant,
-): ResolutionSpec | null {
-  if (variant?.resolution) return variant.resolution;
-  if (scan.resolution) return scan.resolution;
-  return (scan.variants ?? []).find((v) => v.resolution)?.resolution ?? null;
-}
-
-const scanGroups: ScanGroup[] = lab.roll_scans.map((scan) => {
-  const film = `${scan.formats.join(", ")} · ${scan.processes.map((p) => PROCESS_LABEL[p]).join(", ")}`;
-  const bundle =
-    scan.includes_dev === true ? "yes" : scan.includes_dev === false ? "no" : "not said";
-  const addons = scan.add_ons?.length
-    ? scan.add_ons
-        .map((a) => `${a.label} +${money(a.price[0].amount, city.locale, city.currency)}`)
-        .join(" · ")
-    : null;
-  const rows: ScanRow[] = [];
-  if (scan.price?.length) {
-    // One price for every frame size: show the format the class table
-    // covers first; the standard grid has the per-job view.
-    const marker = classMarker(scan, scan.formats[0]);
     rows.push({
-      frame: null,
-      size: publishedSizeText(rowSpec(scan)),
-      cls: marker.text,
-      href: marker.href,
-      title: marker.title,
-      detail: resolutionFor(scan, scan.formats[0]).detail,
-      depth: resolutionFor(scan, scan.formats[0]).depth,
-      price: scan.price,
-      change: changeCell(scan.price),
+      label: scan.label,
+      optionNote: scan.add_ons?.length
+        ? `Add-ons: ${scan.add_ons.map((a) => `${a.label} +${money(a.price[0].amount, city.locale, city.currency)}`).join(" · ")}`
+        : null,
+      total,
+      totalNote:
+        quote?.devUnknown
+          ? "may exclude developing"
+          : quote?.kind === "from"
+            ? "lab publishes only a minimum"
+            : quote == null
+              ? "sold separately, but the lab publishes no developing price"
+              : null,
+      breakdown,
+      print,
+      detail,
+      file,
+      details: where,
+      sort: res.print_size != null ? PRINT_ORDER.get(printLabel(res.print_size))! : 99,
     });
-  } else {
-    for (const variant of scan.variants ?? []) {
-      const frameSize =
-        variant.frame_sizes.find((f) => f !== "all" && f !== "unknown") ?? null;
-      const marker = classMarker(scan, scan.formats[0], frameSize);
-      rows.push({
-        frame: variant.frame_sizes.map((f) => (f === "all" ? "all frame sizes" : f)).join(", "),
-        size: publishedSizeText(rowSpec(scan, variant)),
-        cls: marker.text,
-        href: marker.href,
-        title: marker.title,
-        detail: resolutionFor(scan, scan.formats[0], frameSize).detail,
-        depth: resolutionFor(scan, scan.formats[0], frameSize).depth,
-        price: variant.price,
-        change: changeCell(variant.price),
-      });
-    }
   }
-  return { label: scan.label, film, bundle, rowspan: rows.length, addons, rows };
-});
+  rows.sort((a, b) => a.sort - b.sort);
+  return rows;
+}
+
+// The rows per job section, precomputed for the static build.
+const jobRows = new Map<string, { frameSize: string | null; rows: PriceRow[] }[]>();
+for (const section of jobSections) {
+  const tables: { frameSize: string | null; rows: PriceRow[] }[] = [];
+  if (section.frameSizes) {
+    for (const fs of section.frameSizes) {
+      tables.push({ frameSize: fs, rows: buildRows(section.format, section.process, fs) });
+    }
+  } else {
+    tables.push({ frameSize: null, rows: buildRows(section.format, section.process, null) });
+  }
+  jobRows.set(section.key, tables);
+}
+
+const hasAnyRows = [...jobRows.values()].some((tables) =>
+  tables.some((t) => t.rows.some((r) => r.total != null || r.label !== "Develop only")),
+);
 
 const verified = lastVerified(lab);
 // Source label of the newest reading anywhere in the lab file.
@@ -420,154 +404,123 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
     </div>
 
     <SectionFrame index={1} name="Prices">
-      {gridRows.length ? (
+      {hasAnyRows ? (
         <>
-          <div class="table-box">
-            <table class="data price-grid">
-              <thead>
-                <tr>
-                  <th scope="col">Film · Process</th>
-                  {gridLevels.map((level) => (
-                    <th scope="col" class="num">{gridLevelLabel[level]}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {gridRows.map((row) => (
-                  <tr>
-                    <th scope="row">{row.label}</th>
-                    {gridLevels.map((level) => {
-                      const q = row.cells[level] ?? null;
-                      if (!q || q.total == null) {
-                        return (
-                          <td class="num" title={q ? cellTitle(q, city.locale, city.currency, row.format, row.frameSize) : undefined}>
-                            <span class="meta">—</span>
-                            {q?.devUnknown ? <span aria-hidden="true"> ⓘ</span> : null}
-                          </td>
-                        );
-                      }
-                      return (
-                        <td class="num" title={cellTitle(q, city.locale, city.currency, row.format, row.frameSize)}>
-                          <span class="price mono">
-                            {priceText(q.total, q.kind, city.locale, city.currency)}
-                            {q.devUnknown ? <span aria-hidden="true"> ⓘ</span> : null}
-                          </span>
-                          <span class="cell-breakdown mono">{cellBreakdown(q, city.locale, city.currency)}</span>
-                          <span class="cell-breakdown mono"><a href={q.option ? cellSizeHref(q, row.format, row.frameSize) : "/guides/scans/"}>{cellSize(q, row.format, row.frameSize)}</a></span>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div class="job-switcher" role="group" aria-label="Job">
+            {jobSections.map((section) => (
+              <button
+                class="chip job-tab"
+                data-job={section.key}
+                aria-pressed={section === jobSections[0]}
+              >
+                {section.tabLabel}
+              </button>
+            ))}
           </div>
-          {hasImplied || hasDevUnknown ? (
-            <p class="meta grid-note">
-              {hasImplied ? "* scan price implied: bundle minus the lab's developing price. " : ""}
-              {hasDevUnknown ? "ⓘ may exclude developing: the lab doesn't say whether the scan price includes it." : ""}
-            </p>
-          ) : null}
+          {jobSections.map((section) => (
+            <div class="job-block" data-job-block={section.key}>
+              {section.frameSizes ? (
+                <div class="job-switcher frame-switch" role="group" aria-label="Frame size">
+                  {section.frameSizes.map((fs) => (
+                    <button class="chip frame-tab" data-frame={section.key} data-value={fs} aria-pressed={fs === section.frameSizes![0]}>
+                      {fs}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+              {jobRows.get(section.key)!.map((table) => (
+                <div
+                  class="job-table"
+                  data-job-table={section.key}
+                  data-frame={table.frameSize ?? ""}
+                >
+                  <h3 class="job-heading">
+                    {section.tabLabel}
+                    {table.frameSize ? ` · ${table.frameSize}` : ""}
+                  </h3>
+                  <div class="table-box">
+                    <table class="data price-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Option</th>
+                          <th scope="col" class="num">Total</th>
+                          <th scope="col">Largest print</th>
+                          <th scope="col">Detail</th>
+                          <th scope="col">File</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {table.rows.map((row) => (
+                          <tr>
+                            <th scope="row" data-label="Option">
+                              {row.label}
+                              {row.optionNote ? <div class="meta">{row.optionNote}</div> : null}
+                            </th>
+                            <td class="num" data-label="Total">
+                              {row.total ? (
+                                <>
+                                  <span class="price mono">{row.total}</span>
+                                  {row.totalNote ? <div class="meta">{row.totalNote}</div> : null}
+                                </>
+                              ) : (
+                                <>
+                                  <span class="meta">—</span>
+                                  {row.totalNote ? <div class="meta">{row.totalNote}</div> : null}
+                                </>
+                              )}
+                              {row.breakdown ? <div class="cell-breakdown mono">{row.breakdown}</div> : null}
+                            </td>
+                            <td data-label="Largest print">
+                              {row.print}
+                              {row.print !== "—" && row.print !== "Size not published" && !row.print.startsWith("Size not published") ? (
+                                <div class="meta">
+                                  <a href="/guides/scans/size-classes/">what this means →</a>
+                                </div>
+                              ) : null}
+                            </td>
+                            <td data-label="Detail">
+                              {row.detail}
+                              {row.detail === "Less detail than a 35mm scan" ? (
+                                <div class="meta">
+                                  <a href="/guides/scans/size-classes/">why →</a>
+                                </div>
+                              ) : null}
+                            </td>
+                            <td class="mono" data-label="File">
+                              {row.file}
+                            </td>
+                          </tr>
+                        ))}
+                        {table.rows.map((row) =>
+                          row.details.length ? (
+                            <tr class="details-row">
+                              <td colspan={5}>
+                                <details>
+                                  <summary>Where this comes from</summary>
+                                  <ul>
+                                    {row.details.map((item) => (
+                                      <li>{item}</li>
+                                    ))}
+                                  </ul>
+                                </details>
+                              </td>
+                            </tr>
+                          ) : null,
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ))}
+          <p class="meta grid-note">
+            * scan price implied: bundle minus the lab's developing price.
+          </p>
         </>
       ) : (
         <div class="info-card">
           <p class="meta">No prices listed yet. {formHref ? <a href={formHref}>Tell us.</a> : null}</p>
-        </div>
-      )}
-    </SectionFrame>
-
-    <h2 class="as-listed">As listed by the lab</h2>
-
-    {lab.developing.length ? (
-      <SectionFrame index={2} name="Developing">
-        <div class="table-box">
-          <table class="data">
-            <thead>
-              <tr>
-                <th scope="col">Film</th>
-                <th scope="col">Process</th>
-                <th scope="col" class="num">Price</th>
-                <th scope="col">Change</th>
-                <th scope="col">Turnaround</th>
-              </tr>
-            </thead>
-            <tbody>
-              {devRows.map((row) => (
-                <tr>
-                  <td>{row.format}</td>
-                  <td>{row.process}</td>
-                  <td class="num" title={sourceTitle([row.price])}>
-                    {priceText(row.price.amount, row.price.kind, city.locale, city.currency)}
-                  </td>
-                  <td>{row.change ? <span class="change">{row.change}</span> : <span class="meta">—</span>}</td>
-                  <td>{row.turnaround}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </SectionFrame>
-    ) : (
-      <SectionFrame index={2} name="Developing">
-        <div class="info-card">
-          <p class="meta">
-            No developing prices listed. {formHref ? <a href={formHref}>Tell us.</a> : null}
-          </p>
-        </div>
-      </SectionFrame>
-    )}
-
-    <SectionFrame index={3} name="Roll scans">
-      {scanGroups.length ? (
-        <div class="table-box">
-          <table class="data">
-            <thead>
-              <tr>
-                <th scope="col">Option</th>
-                <th scope="col">Bundle?</th>
-                <th scope="col">Film</th>
-                <th scope="col">File size</th>
-                <th scope="col">Largest print</th>
-                <th scope="col" class="num">Price</th>
-                <th scope="col">Change</th>
-              </tr>
-            </thead>
-            <tbody>
-              {scanGroups.map((group) =>
-                group.rows.map((row, i) => (
-                  <tr>
-                    {i === 0 ? (
-                      <td rowspan={group.rowspan}>
-                        {group.label}
-                        {group.addons ? <div class="meta">Add-ons: {group.addons}</div> : null}
-                      </td>
-                      <td rowspan={group.rowspan}>{group.bundle}</td>
-                      <td rowspan={group.rowspan}>{group.film}</td>
-                    ) : null}
-                    <td class="mono">{row.frame ?? "—"}</td>
-                    <td class="mono">{row.size}</td>
-                    <td class="mono">
-                      {row.cls ? (
-                        <a class="size-marker" href={row.href} title={row.title}>{row.cls}<span aria-hidden="true"> ⓘ</span></a>
-                      ) : (
-                        "—"
-                      )}
-                      {row.detail ? <div class="meta">{row.detail}</div> : null}
-                      {row.depth ? <div class="meta">{row.depth}</div> : null}
-                    </td>
-                    <td class="num" title={sourceTitle(row.price)}>
-                      {priceText(row.price[0].amount, row.price[0].kind, city.locale, city.currency)}
-                    </td>
-                    <td>{row.change ? <span class="change">{row.change}</span> : <span class="meta">—</span>}</td>
-                  </tr>
-                )),
-              )}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div class="info-card">
-          <p class="meta">No roll scan options listed. {formHref ? <a href={formHref}>Tell us.</a> : null}</p>
         </div>
       )}
     </SectionFrame>
@@ -731,28 +684,82 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
   .cards > .info-card {
     flex: 1 1 300px;
   }
-  .as-listed {
-    font-size: 22px;
-    font-weight: 700;
-    margin: var(--sp-5) 0 var(--sp-3);
+  .job-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    margin-bottom: var(--sp-3);
   }
-  .price-grid th[scope="row"] {
+  .job-block[hidden] {
+    display: none;
+  }
+  .job-heading {
+    font-size: 16px;
+    font-weight: 700;
+    margin: var(--sp-3) 0 var(--sp-2);
+  }
+  .price-table th[scope="row"] {
     font-weight: 500;
     text-align: left;
-    white-space: nowrap;
   }
-  .price-grid .price {
+  .price-table .price {
     font-weight: 600;
   }
-  .price-grid .cell-breakdown {
+  .price-table .cell-breakdown {
     display: block;
     font-size: 13px;
     font-weight: 400;
     color: var(--ink-3);
-    white-space: nowrap;
+  }
+  .price-table .details-row td {
+    border-top: none;
+    padding-top: 0;
+  }
+  .price-table details ul {
+    margin: var(--sp-2) 0 0;
+    padding-left: var(--sp-4);
+  }
+  .price-table details li {
+    font-size: 13px;
+    color: var(--ink-3);
   }
   .grid-note {
     margin-top: var(--sp-2);
+  }
+  /* Phone (plan 2.4/4.5): every row becomes a card with labelled lines;
+     no sideways scrolling, no tooltips. */
+  @media (max-width: 640px) {
+    .price-table thead {
+      display: none;
+    }
+    .price-table,
+    .price-table tbody,
+    .price-table tr,
+    .price-table th,
+    .price-table td {
+      display: block;
+      width: 100%;
+    }
+    .price-table tr {
+      padding: var(--sp-2) 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .price-table th,
+    .price-table td {
+      border: none;
+      padding: 2px 0;
+    }
+    .price-table td::before,
+    .price-table th::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-3);
+    }
+    .price-table .details-row td::before {
+      content: none;
+    }
   }
   .spec-entry {
     margin-bottom: var(--sp-2);
@@ -795,4 +802,45 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
     el.classList.toggle("badge-open", anyOpen);
     el.classList.toggle("badge-closed", !anyOpen);
   }
+
+  // Job switcher (plan 2.4): one tab per format x process, for 120 a
+  // frame-size choice inside the tab. Every job's table is in the static
+  // HTML; without JavaScript nothing is hidden, so agents and no-JS
+  // readers see all of them.
+  const jobTabs = document.querySelectorAll<HTMLElement>("[data-job]");
+  const frameTabs = document.querySelectorAll<HTMLElement>("[data-frame][data-value]");
+  const jobBlocks = document.querySelectorAll<HTMLElement>("[data-job-block]");
+  const jobTables = document.querySelectorAll<HTMLElement>("[data-job-table]");
+
+  const selectFrame = (key: string, value: string) => {
+    for (const tab of frameTabs) {
+      if (tab.getAttribute("data-frame") !== key) continue;
+      tab.setAttribute("aria-pressed", String(tab.getAttribute("data-value") === value));
+    }
+    for (const table of jobTables) {
+      if (table.getAttribute("data-job-table") !== key) continue;
+      table.toggleAttribute("hidden", table.getAttribute("data-frame") !== value);
+    }
+  };
+
+  const selectJob = (key: string) => {
+    for (const tab of jobTabs) {
+      tab.setAttribute("aria-pressed", String(tab.getAttribute("data-job") === key));
+    }
+    for (const block of jobBlocks) {
+      block.toggleAttribute("hidden", block.getAttribute("data-job-block") !== key);
+    }
+    const frameTab = [...frameTabs].find((t) => t.getAttribute("data-frame") === key);
+    if (frameTab) selectFrame(key, frameTab.getAttribute("data-value")!);
+  };
+
+  for (const tab of jobTabs) {
+    tab.addEventListener("click", () => selectJob(tab.getAttribute("data-job")!));
+  }
+  for (const tab of frameTabs) {
+    tab.addEventListener("click", () =>
+      selectFrame(tab.getAttribute("data-frame")!, tab.getAttribute("data-value")!),
+    );
+  }
+  if (jobTabs.length) selectJob(jobTabs[0].getAttribute("data-job")!);
 </script>
