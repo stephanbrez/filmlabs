@@ -11,7 +11,7 @@ const sixteen = guide.depth_example["16_bit"];
 const bpp = (row: typeof eight): string =>
   row.file_size_mb != null && row.mp != null ? (row.file_size_mb / row.mp).toFixed(2) : "—";
 ---
-<Base title="Bit depth: 8-bit vs 16-bit scans · filmlabs">
+<Base description="Bit depth is separate from scan size: 8-bit JPEG, 8-bit TIFF and 16-bit TIFF, what each is good for, and how to read a TIFF's depth from its file size." title="Bit depth: 8-bit vs 16-bit scans · filmlabs">
   <article class="page guide">
     <p class="back"><a href="/guides/scans/">← Understanding scans</a></p>
     <h1>Bit depth: why it's separate from size</h1>
