@@ -1,0 +1,61 @@
+/* Scan resolution calculator (plan 2.3). */
+.calc {
+  border: 1.5px solid var(--film);
+  border-radius: var(--radius);
+  background: var(--paper-hi);
+  padding: 16px 18px;
+  margin: var(--sp-4) 0;
+}
+
+.calc-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+}
+
+.calc-inputs label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  font-size: 13px;
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.calc-inputs input,
+.calc-inputs select {
+  font: inherit;
+  font-size: 15px;
+  font-family: var(--font-mono);
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 1.5px solid var(--film);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--film);
+  width: 140px;
+}
+
+.calc-output {
+  margin-top: var(--sp-4);
+  border-top: 1px solid var(--rule);
+  padding-top: var(--sp-4);
+}
+
+.calc-output dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4) var(--sp-6);
+  margin: 0;
+}
+
+.calc-output dt {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.calc-output dd {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+}

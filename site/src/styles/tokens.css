@@ -1,0 +1,41 @@
+/* Design tokens (plan section 4.2). Components use only these custom
+   properties, never raw values. Contrast ratios checked in the plan. */
+:root {
+  --paper: #f4f2ec; /* page background */
+  --paper-hi: #fbfaf6; /* inside frames, cards, inputs */
+  --film: #141414; /* film strips, frames, primary text */
+  --ink-2: #3a3732; /* secondary text */
+  --ink-3: #5e5a52; /* labels, captions */
+  --rule: #d8d3c7; /* dividers */
+  --rule-2: #bdb8ad; /* unselected chip borders */
+  --edge: #e8a33d; /* edge-print text on film */
+  --edge-dark: #8b5a12; /* edge-style text on paper */
+  --pencil: #c8202a; /* selection, active filters, report link */
+  --stale: #a4161e; /* "checked 2 yrs ago" */
+  --fresh: #2f6b3a; /* "checked today", "Open now" badge bg */
+  --mid: #6e6a61; /* middle-price markers */
+
+  /* Type */
+  --font-sans: "Archivo", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Spacing (4px base) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 28px;
+  --sp-7: 32px;
+
+  --radius: 4px;
+  --chip-radius: 18px;
+  --page-pad: 32px;
+  --page-max: 1200px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --page-pad: 16px;
+  }
+}

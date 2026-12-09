@@ -1,0 +1,31 @@
+---
+// Section frame (plan 4.3): a lab frame with the section name in the
+// edge print and an h2 inside.
+interface Props {
+  index: number;
+  name: string;
+}
+const { index, name } = Astro.props;
+const num = String(index).padStart(2, "0");
+---
+<section class="frame section-frame">
+  <div class="frame-edge" aria-hidden="true">
+    <span>▸ {num}</span>
+    <span>{name}</span>
+  </div>
+  <div class="frame-inner">
+    <h2 class="section-title">{name}</h2>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .section-frame {
+    margin-bottom: var(--sp-5);
+  }
+  .section-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: var(--sp-3);
+  }
+</style>

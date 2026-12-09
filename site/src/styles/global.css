@@ -1,0 +1,356 @@
+/* Base styles and shared component classes (plan 4.2–4.3).
+   Classes here are unscoped so both Astro components and Preact
+   islands use the same definitions. */
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--film);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.05;
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pencil);
+  outline-offset: 2px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* Edge print: frame numbers and section names (11–12px, mono, spaced). */
+.edge-print {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* Decorative sprocket holes above and below the header. */
+.sprockets {
+  height: 10px;
+  background: var(--film);
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--paper) 0 16px,
+    transparent 16px 30px
+  );
+  background-position: 7px 0;
+}
+
+.page {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--page-pad);
+}
+
+/* --- Film frames (lab cards, lab page sections) --- */
+
+.frame {
+  background: var(--film);
+  border-radius: 2px;
+  padding: 0 10px 10px;
+}
+
+.frame-edge {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: 7px 4px;
+  color: var(--edge);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.frame-inner {
+  background: var(--paper-hi);
+  padding: 14px 16px;
+}
+
+/* Selected frame: grease-pencil mark (plan 4.3). */
+.frame.selected {
+  outline: 3px solid var(--pencil);
+  outline-offset: 6px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .frame.selected {
+    animation: draw-in 150ms ease-out;
+  }
+  @keyframes draw-in {
+    from {
+      outline-color: transparent;
+    }
+  }
+}
+
+/* --- Buttons, chips, segmented controls --- */
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--film);
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.btn-edge {
+  background: var(--edge);
+  border-color: var(--edge);
+  color: var(--film);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1.5px solid var(--rule-2);
+  border-radius: var(--chip-radius);
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.chip[aria-pressed="true"],
+.chip.on {
+  border: 2px solid var(--pencil);
+  color: var(--pencil);
+  padding: 3px 11px;
+}
+
+@media (max-width: 640px) {
+  .chip {
+    min-height: 44px;
+  }
+}
+
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border: 1.5px solid var(--film);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.segmented button {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  border-right: 1px solid var(--rule);
+}
+
+.segmented button:last-child {
+  border-right: none;
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--film);
+  color: var(--paper);
+  font-weight: 700;
+}
+
+/* --- Price display --- */
+
+.price {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* --- Data table (plan 4.3) --- */
+
+.table-box {
+  overflow-x: auto;
+}
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+table.data th {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+  text-align: left;
+  padding: 6px 12px;
+  border-bottom: 1.5px solid var(--film);
+  white-space: nowrap;
+}
+
+table.data td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e2ded4;
+  vertical-align: top;
+}
+
+table.data .num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.change {
+  color: var(--stale);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* --- Info card (plan 4.3) --- */
+
+.info-card {
+  border: 1.5px solid var(--film);
+  border-radius: var(--radius);
+  background: var(--paper-hi);
+  padding: 16px 18px;
+}
+
+.info-card h3 {
+  font-size: 16px;
+  margin-bottom: var(--sp-2);
+}
+
+/* --- Badges --- */
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.badge-open {
+  background: var(--fresh);
+  color: #fff;
+}
+
+.badge-closed {
+  background: var(--film);
+  color: var(--paper);
+}
+
+/* --- Report link (plan 4.3) --- */
+
+.report-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 2px solid var(--pencil);
+  border-radius: 3px;
+  color: var(--pencil);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+/* --- Meta text --- */
+
+.meta {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.meta-sep {
+  color: var(--ink-3);
+  padding: 0 var(--sp-1);
+}
+
+/* Price markers (plan 4.3) — global: both map islands use them. */
+.map-marker {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 1px 2px rgba(20, 20, 20, 0.25);
+}
+
+.map-marker.tone-low {
+  background: var(--film);
+  color: var(--paper);
+}
+
+.map-marker.tone-mid {
+  background: var(--mid);
+  color: #fff;
+}
+
+.map-marker.tone-high {
+  background: var(--paper-hi);
+  color: var(--film);
+  border: 2px solid var(--mid);
+  padding: 2px 6px;
+}
+
+.map-marker.selected {
+  outline: 3px solid var(--pencil);
+  outline-offset: 2px;
+}
+
+/* Visually hidden but readable by screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

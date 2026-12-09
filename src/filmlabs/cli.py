@@ -1,9 +1,10 @@
-"""Command line interface: `filmlabs validate`."""
+"""Command line interface: `filmlabs validate`, `filmlabs export`."""
 
 import argparse
 import sys
 from pathlib import Path
 
+from .export import export_site
 from .validate import validate_all
 
 
@@ -13,6 +14,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="filmlabs", parents=[common])
     subparsers = parser.add_subparsers(dest="command", required=True)
     subparsers.add_parser("validate", help="validate data/ against the schema", parents=[common])
+    export = subparsers.add_parser(
+        "export", help="export validated data as the site JSON", parents=[common]
+    )
+    export.add_argument("--out", type=Path, default=Path("site/src/data/site.json"))
     args = parser.parse_args(argv)
 
     if args.command == "validate":
@@ -24,4 +29,8 @@ def main(argv: list[str] | None = None) -> int:
         if report.ok:
             print("validation passed")
         return 0 if report.ok else 1
+    if args.command == "export":
+        export_site(args.data_dir, args.out)
+        print(f"wrote {args.out}")
+        return 0
     return 2  # argparse makes this unreachable

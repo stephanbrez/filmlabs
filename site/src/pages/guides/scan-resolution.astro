@@ -1,0 +1,91 @@
+---
+// Scan resolution guide (plan section 2.3): the calculator replaces the
+// static Notion tables.
+import Base from "../../layouts/Base.astro";
+import Calculator from "../../components/Calculator";
+---
+
+<Base title="Scan resolution guide · filmlabs">
+  <article class="page guide">
+    <p class="back"><a href="/">← All labs</a></p>
+    <h1>Scan resolution guide</h1>
+    <p class="headline">
+      For any use other than archival, <strong>55 MB or less for 35mm will be
+      fine.</strong>
+    </p>
+    <p>
+      Labs sell scans by file size, but what matters is how much picture you
+      actually get. Enter a file size below and the calculator works out the
+      pixel dimensions, the megapixels, the size class used across this site,
+      and the largest print you can expect at 300 and 200 DPI.
+    </p>
+    <Calculator client:visible />
+    <h2>Size classes</h2>
+    <p>
+      The site groups scan resolutions into classes so a "Large" scan at one
+      lab can be compared with one at another:
+    </p>
+    <div class="frame">
+      <div class="frame-inner table-box">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">Class</th>
+              <th scope="col">35mm (megapixels)</th>
+              <th scope="col">120 (megapixels)</th>
+              <th scope="col">Typical example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">S</td><td class="num">&lt; 4</td><td class="num">&lt; 8</td><td>Frontier/Noritsu basic scan</td></tr>
+            <tr><td class="mono">M</td><td class="num">4–12</td><td class="num">8–25</td><td>Frontier/Noritsu "large" scan</td></tr>
+            <tr><td class="mono">L</td><td class="num">12–30</td><td class="num">25–60</td><td>Noritsu HS-1800 full resolution</td></tr>
+            <tr><td class="mono">XL</td><td class="num">≥ 30</td><td class="num">≥ 60</td><td>Imacon or drum scan</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <h2>How the calculation works</h2>
+    <p>
+      When a lab publishes pixel dimensions we use them directly. Otherwise
+      the pixel count is estimated from the file size: bytes × 8 ÷ bits per
+      pixel. When the bit depth is not published we assume 24-bit for JPEG
+      and 48-bit for TIFF, and mark the result as estimated. The largest
+      print sizes are matched against standard print sizes (4×6 up to 24×36
+      inches) with a small tolerance for rounding.
+    </p>
+    <p class="meta">
+      The old Notion resolution tables are kept as test cases for this
+      calculator, so the numbers match what they showed.
+    </p>
+  </article>
+</Base>
+
+<style>
+  .back {
+    margin: var(--sp-4) 0;
+  }
+  .back a {
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+  .guide {
+    max-width: 820px;
+    padding-bottom: var(--sp-7);
+  }
+  .guide h1 {
+    font-size: 34px;
+    font-weight: 800;
+    margin-bottom: var(--sp-4);
+  }
+  .headline {
+    font-size: 20px;
+    line-height: 1.4;
+    border-left: 4px solid var(--edge);
+    padding-left: var(--sp-4);
+  }
+  .guide h2 {
+    font-size: 22px;
+    margin: var(--sp-6) 0 var(--sp-3);
+  }
+</style>

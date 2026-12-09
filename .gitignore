@@ -13,3 +13,9 @@ dist/
 
 # OS
 .DS_Store
+
+# Generated data export for the site build (uv run filmlabs export)
+site/src/data/site.json
+
+# Verification screenshots (regenerate: build the site and screenshot)
+shots/

@@ -1,17 +1,11 @@
 ---
-// Phase 0 placeholder. The lab finder replaces this in Phase 2 (plan section 2).
+// Lab finder (plan section 2.1). Everything interactive is the Finder
+// island; the data comes from the exported site JSON.
+import Base from "../layouts/Base.astro";
+import Finder from "../components/Finder";
+import { siteData } from "../data";
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>filmlabs</title>
-  </head>
-  <body>
-    <main>
-      <h1>filmlabs</h1>
-      <p>Placeholder page. The lab finder is being built.</p>
-    </main>
-  </body>
-</html>
+<Base>
+  <Finder client:load data={siteData} />
+</Base>

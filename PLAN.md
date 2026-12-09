@@ -5,7 +5,8 @@ where they are, what they charge, what equipment they use, and how their
 prices change over time. Open source (MIT) so anyone can fork it for their
 own city. **New York City is the first instance** (`filmlabs.nyc`).
 
-Status: **Phase 1 (data foundation) implemented**; Phase 0 (setup) done.
+Status: **Phase 2 (site MVP) implemented**; Phase 1 (data foundation) and
+Phase 0 (setup) done.
 This document is the reference for sign-off; change it before changing
 the code.
 
