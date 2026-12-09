@@ -68,6 +68,12 @@ export interface ScanResolution {
   size_class: SizeClass | null;
 }
 
+/** A variant covers the format and frame size (plan 6.2). */
+function variantMatches(v: ScanVariant, format: string, frameSize: string | null): boolean {
+  if (v.formats != null && !v.formats.includes(format as RollFormat)) return false;
+  return frameSize === null || v.frame_sizes.includes(frameSize as FrameSizeValue) || v.frame_sizes.includes("all");
+}
+
 export function resolutionFor(
   scan: RollScan,
   format: string,
@@ -76,13 +82,18 @@ export function resolutionFor(
   const variantPixels = (scan.variants ?? [])
     .map((v) => v.pixels)
     .filter((p): p is [number, number] => p != null);
-  // A variant's published pixel dimensions win when the lab publishes
-  // them per frame size (plan 6.2).
+  // A matching variant's published pixel dimensions or file-size
+  // override win when the lab publishes them per frame size (plan 6.2).
   if (frameSize != null) {
     for (const v of scan.variants ?? []) {
-      if (v.pixels != null && (v.frame_sizes.includes(frameSize as FrameSizeValue) || v.frame_sizes.includes("all"))) {
+      if (!variantMatches(v, format, frameSize)) continue;
+      if (v.pixels != null) {
         const mp = (v.pixels[0] * v.pixels[1]) / 1_000_000;
         return { mp, estimated: false, pixels: v.pixels, size_class: sizeClass(mp, format) };
+      }
+      if (v.file_size_mb != null) {
+        const mp = megapixels(null, v.file_size_mb, scan.bit_depth, scan.file_type);
+        if (mp) return { mp: mp.mp, estimated: mp.estimated, pixels: null, size_class: sizeClass(mp.mp, format) };
       }
     }
   }
@@ -119,20 +130,30 @@ export function rollScansFor(lab: Lab, format: string, process: Process): RollSc
 
 /** Current reading for one frame size, cheapest across variants; null
  * frame size = "any". Mirrors Python's scan_reading_for. */
-export function scanReadingFor(scan: RollScan, frameSize: string | null = null): PriceReading | null {
-  const readings = scanReadingsFor(scan, frameSize);
+export function scanReadingFor(
+  scan: RollScan,
+  frameSize: string | null = null,
+  format: string | null = null,
+): PriceReading | null {
+  const readings = scanReadingsFor(scan, frameSize, format);
   return readings.length ? readings.reduce((a, b) => (a.amount <= b.amount ? a : b)) : null;
 }
 
-/** Current readings for one frame size; null frame size = "any" (all variants). */
-export function scanReadingsFor(scan: RollScan, frameSize: string | null = null): PriceReading[] {
+/** Current readings for one frame size; null frame size = "any" (all variants).
+ * Variants that narrow `formats` are skipped when `format` is given. */
+export function scanReadingsFor(
+  scan: RollScan,
+  frameSize: string | null = null,
+  format: string | null = null,
+): PriceReading[] {
   if (scan.price && scan.price.length) return [currentPrice(scan.price)];
   return (scan.variants ?? [])
     .filter(
       (v) =>
-        frameSize === null ||
-        v.frame_sizes.includes(frameSize as FrameSizeValue) ||
-        v.frame_sizes.includes("all"),
+        (format === null || v.formats == null || v.formats.includes(format as RollFormat)) &&
+        (frameSize === null ||
+          v.frame_sizes.includes(frameSize as FrameSizeValue) ||
+          v.frame_sizes.includes("all")),
     )
     .map((v) => currentPrice(v.price));
 }
@@ -212,12 +233,13 @@ export interface Quote {
 
 function optionQuote(
   scan: RollScan,
+  format: string,
   frameSize: string | null,
   resolution: ScanResolution | null,
   devReading: PriceReading | null,
   turnaround: string | null,
 ): Quote | null {
-  const reading = scanReadingFor(scan, frameSize);
+  const reading = scanReadingFor(scan, frameSize, format);
   if (!reading) return null;
   const devAmount = devReading?.amount ?? null;
   const devFrom = devReading != null && devReading.kind === "from";
@@ -304,7 +326,7 @@ export function scanCandidates(
   const candidates: Quote[] = [];
   for (const scan of rollScansFor(lab, format, process)) {
     const resolution = resolutionFor(scan, format, frameSize);
-    const quote = optionQuote(scan, frameSize, resolution, devReading, turnaround);
+    const quote = optionQuote(scan, format, frameSize, resolution, devReading, turnaround);
     if (quote) candidates.push(quote);
   }
   return candidates;

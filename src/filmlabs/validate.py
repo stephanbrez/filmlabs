@@ -24,6 +24,8 @@ from .schema import (
     EquipmentEntry,
     Lab,
     PriceReading,
+    RollScan,
+    ScanVariant,
     ShorthandError,
     expand_lab,
     slugify,
@@ -31,6 +33,9 @@ from .schema import (
 
 ONE_YEAR = timedelta(days=365)
 SIX_MONTHS = timedelta(days=183)
+
+# Concrete 120 frame sizes; "all" in a variant expands to these (plan 6.2).
+CONCRETE_FRAME_SIZES = ("645", "6x6", "6x7", "6x8", "6x9", "6x12", "6x17")
 
 _YELP_OR_INSTAGRAM = re.compile(r"^https?://(www\.)?(yelp\.com|instagram\.com)/", re.I)
 
@@ -142,12 +147,148 @@ def _check_readings(readings: list[PriceReading], ctx: str, report: Report) -> N
         )
 
 
+# Phase 2b step 2 lands the new menu-modelling checks (6.6, 7.1) as
+# warnings; step 3 (data cleanup) flips them to errors once every lab
+# file is merged. Plan decision 2026-12-08.
+MENU_CHECKS_ARE_ERRORS = False
+
+
+def _flag_menu_check(report: Report, ctx: str, message: str) -> None:
+    if MENU_CHECKS_ARE_ERRORS:
+        report.error(ctx, message)
+    else:
+        report.warn(ctx, message)
+
+
+def _expanded_sizes(variant: ScanVariant) -> set[str]:
+    """A variant's frame sizes with "all" expanded to the concrete list."""
+    sizes: set[str] = set()
+    for size in variant.frame_sizes:
+        if size == "all":
+            sizes.update(CONCRETE_FRAME_SIZES)
+        else:
+            sizes.add(size)
+    return sizes
+
+
+def _check_variants(scan: RollScan, ctx: str, report: Report) -> None:
+    """6.2/7.1 variant rules: subset values, exactly one match."""
+    for i, variant in enumerate(scan.variants or []):
+        if variant.formats is not None:
+            stray: list[str] = [f for f in variant.formats if f not in scan.formats]
+            if stray:
+                _flag_menu_check(
+                    report,
+                    ctx,
+                    f"scan {scan.label!r} variant {i}: formats {stray} are not among "
+                    f"the option's {list(scan.formats)}",
+                )
+        if variant.processes is not None:
+            stray_processes: list[str] = [p for p in variant.processes if p not in scan.processes]
+            if stray_processes:
+                _flag_menu_check(
+                    report,
+                    ctx,
+                    f"scan {scan.label!r} variant {i}: processes {stray_processes} are "
+                    f"not among the option's {list(scan.processes)}",
+                )
+    matches: dict[tuple[str, str, str], list[int]] = {}
+    for i, variant in enumerate(scan.variants or []):
+        formats: list[str] = list(variant.formats if variant.formats is not None else scan.formats)
+        processes: list[str] = list(
+            variant.processes if variant.processes is not None else scan.processes
+        )
+        for film_format in formats:
+            for process in processes:
+                for size in _expanded_sizes(variant):
+                    matches.setdefault((film_format, process, size), []).append(i)
+    for (film_format, process, size), variant_ids in sorted(matches.items()):
+        if len(variant_ids) > 1:
+            _flag_menu_check(
+                report,
+                ctx,
+                f"scan {scan.label!r}: {film_format} {process} {size} is matched by "
+                f"variants {variant_ids}",
+            )
+    # Every format x process the option lists must be covered by some
+    # variant; frame sizes may legitimately differ per variant.
+    for film_format in scan.formats:
+        for process in scan.processes:
+            if not any(
+                (v.formats is None or film_format in v.formats)
+                and (v.processes is None or process in v.processes)
+                for v in scan.variants or []
+            ):
+                _flag_menu_check(
+                    report,
+                    ctx,
+                    f"scan {scan.label!r}: {film_format} {process} is matched by no variant",
+                )
+
+
+def _size_signature(scan: RollScan) -> tuple[float | None, tuple[tuple[int, int], ...]]:
+    return (
+        scan.file_size_mb,
+        tuple(sorted(v.pixels for v in scan.variants or [] if v.pixels is not None)),
+    )
+
+
+def _check_split_options(lab: Lab, ctx: str, report: Report) -> None:
+    """7.2: one product probably split into two options (6.6 rule 2).
+
+    Only compares options with published sizes: two scans that publish
+    no size at all are not evidence of "the same file size".
+    """
+    for a, b in [(a, b) for i, a in enumerate(lab.roll_scans) for b in lab.roll_scans[i + 1 :]]:
+        if a.includes_dev != b.includes_dev or _size_signature(a) != _size_signature(b):
+            continue
+        if _size_signature(a) == (None, ()):
+            continue
+        shared = sorted(set(a.formats) & set(b.formats))
+        shared_processes = sorted(set(a.processes) & set(b.processes))
+        if not shared or not shared_processes:
+            continue
+        report.warn(
+            ctx,
+            f"scans {a.label!r} and {b.label!r} cover the same formats and processes "
+            f"with the same includes_dev and size — probably one product split in two "
+            f"(6.6 rule 2)",
+        )
+
+
+def _check_bundle_developing(lab: Lab, ctx: str, report: Report) -> None:
+    """7.2: a bundle for a format/process the lab has no developing entry for."""
+    if not lab.developing:
+        return
+    dev_pairs = {(d.format, d.process) for d in lab.developing}
+    for scan in lab.roll_scans:
+        if scan.includes_dev is not True:
+            continue
+        missing = [(f, p) for f in scan.formats for p in scan.processes if (f, p) not in dev_pairs]
+        if missing:
+            report.warn(
+                ctx,
+                f"bundle {scan.label!r} covers {missing} but the lab has no developing "
+                f"entry for them (6.6 rule 3)",
+            )
+
+
 def _check_roll_scans(lab: Lab, ctx: str, report: Report) -> None:
     unknown_dev: list[str] = []
     no_size: list[str] = []
+    seen_labels: dict[str, int] = {}
     for scan in lab.roll_scans:
         if scan.includes_dev == "unknown":
             unknown_dev.append(scan.label)
+        if scan.label in seen_labels:
+            _flag_menu_check(
+                report,
+                ctx,
+                f"two roll-scan options with the label {scan.label!r} "
+                f"(also option {seen_labels[scan.label]}; 6.6 rule 2)",
+            )
+        else:
+            seen_labels[scan.label] = len(seen_labels)
         seen_frames: dict[str, str] = {}
         for i, variant in enumerate(scan.variants or []):
             for frame in variant.frame_sizes:
@@ -158,12 +299,16 @@ def _check_roll_scans(lab: Lab, ctx: str, report: Report) -> None:
                         f"({seen_frames[frame]} and {i})",
                     )
                 seen_frames[frame] = str(i)
+        if scan.variants is not None:
+            _check_variants(scan, ctx, report)
         if not any(derive.resolution_for(scan, f) for f in scan.formats):
             no_size.append(scan.label)
     if unknown_dev:
         report.warn(ctx, f"includes_dev unknown for scans: {', '.join(unknown_dev)}")
     if no_size:
         report.warn(ctx, f"no size information for scans: {', '.join(no_size)}")
+    _check_split_options(lab, ctx, report)
+    _check_bundle_developing(lab, ctx, report)
     # A higher size class must not cost less than a lower one (7.2).
     # Compared only within the same process and file type: megapixels
     # estimated from file size shift with bit depth (a 25 MB 48-bit TIFF

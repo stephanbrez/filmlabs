@@ -1,0 +1,921 @@
+{
+  "$defs": {
+    "AddOn": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "price": {
+          "items": {
+            "$ref": "#/$defs/PriceReading"
+          },
+          "title": "Price",
+          "type": "array"
+        }
+      },
+      "required": [
+        "label",
+        "price"
+      ],
+      "title": "AddOn",
+      "type": "object"
+    },
+    "Contact": {
+      "additionalProperties": false,
+      "properties": {
+        "email": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Email"
+        },
+        "instagram": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Instagram"
+        }
+      },
+      "title": "Contact",
+      "type": "object"
+    },
+    "Developing": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "enum": [
+            "35mm",
+            "120"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "process": {
+          "enum": [
+            "c41",
+            "bw",
+            "e6"
+          ],
+          "title": "Process",
+          "type": "string"
+        },
+        "price": {
+          "items": {
+            "$ref": "#/$defs/PriceReading"
+          },
+          "title": "Price",
+          "type": "array"
+        },
+        "turnaround": {
+          "anyOf": [
+            {
+              "pattern": "^(same-day|[1-9][0-9]*d)$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Turnaround"
+        }
+      },
+      "required": [
+        "format",
+        "process",
+        "price"
+      ],
+      "title": "Developing",
+      "type": "object"
+    },
+    "Location": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "title": "Address",
+          "type": "string"
+        },
+        "area": {
+          "title": "Area",
+          "type": "string"
+        },
+        "lat": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lat"
+        },
+        "lng": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lng"
+        },
+        "phone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phone"
+        },
+        "hours": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hours"
+        },
+        "hours_verified": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hours Verified"
+        }
+      },
+      "required": [
+        "address",
+        "area"
+      ],
+      "title": "Location",
+      "type": "object"
+    },
+    "PriceReading": {
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "title": "Amount",
+          "type": "number"
+        },
+        "kind": {
+          "default": "exact",
+          "enum": [
+            "exact",
+            "from"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        }
+      },
+      "required": [
+        "amount",
+        "date",
+        "source"
+      ],
+      "title": "PriceReading",
+      "type": "object"
+    },
+    "PricesAsOf": {
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        }
+      },
+      "required": [
+        "date",
+        "source"
+      ],
+      "title": "PricesAsOf",
+      "type": "object"
+    },
+    "RollScan": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "formats": {
+          "items": {
+            "enum": [
+              "35mm",
+              "120"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Formats",
+          "type": "array"
+        },
+        "processes": {
+          "items": {
+            "enum": [
+              "c41",
+              "bw",
+              "e6"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Processes",
+          "type": "array"
+        },
+        "includes_dev": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "const": "unknown",
+              "type": "string"
+            }
+          ],
+          "default": "unknown",
+          "title": "Includes Dev"
+        },
+        "billing": {
+          "default": "per_roll",
+          "enum": [
+            "per_roll",
+            "per_frame"
+          ],
+          "title": "Billing",
+          "type": "string"
+        },
+        "file_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "jpeg",
+                "tiff",
+                "raw"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File Type"
+        },
+        "file_size_mb": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File Size Mb"
+        },
+        "bit_depth": {
+          "anyOf": [
+            {
+              "enum": [
+                16,
+                24,
+                32,
+                48
+              ],
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bit Depth"
+        },
+        "scanner": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scanner"
+        },
+        "price": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/PriceReading"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Price"
+        },
+        "variants": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ScanVariant"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Variants"
+        },
+        "add_ons": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/AddOn"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Add Ons"
+        }
+      },
+      "required": [
+        "label",
+        "formats",
+        "processes"
+      ],
+      "title": "RollScan",
+      "type": "object"
+    },
+    "ScanVariant": {
+      "additionalProperties": false,
+      "properties": {
+        "formats": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "35mm",
+                  "120"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Formats"
+        },
+        "processes": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "c41",
+                  "bw",
+                  "e6"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Processes"
+        },
+        "frame_sizes": {
+          "items": {
+            "enum": [
+              "645",
+              "6x6",
+              "6x7",
+              "6x8",
+              "6x9",
+              "6x12",
+              "6x17",
+              "all",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "title": "Frame Sizes",
+          "type": "array"
+        },
+        "pixels": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pixels"
+        },
+        "file_size_mb": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File Size Mb"
+        },
+        "price": {
+          "items": {
+            "$ref": "#/$defs/PriceReading"
+          },
+          "title": "Price",
+          "type": "array"
+        }
+      },
+      "required": [
+        "price"
+      ],
+      "title": "ScanVariant",
+      "type": "object"
+    },
+    "SheetFilm": {
+      "additionalProperties": false,
+      "properties": {
+        "develops": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "c41",
+                  "bw",
+                  "e6"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Develops"
+        },
+        "sizes": {
+          "items": {
+            "enum": [
+              "4x5",
+              "5x7",
+              "8x10"
+            ],
+            "type": "string"
+          },
+          "title": "Sizes",
+          "type": "array"
+        },
+        "price_per_sheet": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/PriceReading"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Price Per Sheet"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "title": "SheetFilm",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "website",
+            "price_list",
+            "receipt",
+            "in_person",
+            "phone",
+            "lab_staff",
+            "snapshot"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        },
+        "submission": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Submission"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "SpecialtyScan": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "drum",
+            "virtual-drum",
+            "flatbed",
+            "camera",
+            "rental",
+            "other"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "billing": {
+          "enum": [
+            "per_frame",
+            "per_hour",
+            "quote"
+          ],
+          "title": "Billing",
+          "type": "string"
+        },
+        "scanner": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scanner"
+        },
+        "variants": {
+          "items": {
+            "$ref": "#/$defs/SpecialtyVariant"
+          },
+          "minItems": 1,
+          "title": "Variants",
+          "type": "array"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "type",
+        "label",
+        "billing",
+        "variants"
+      ],
+      "title": "SpecialtyScan",
+      "type": "object"
+    },
+    "SpecialtyVariant": {
+      "additionalProperties": false,
+      "properties": {
+        "formats": {
+          "items": {
+            "anyOf": [
+              {
+                "enum": [
+                  "35mm",
+                  "120"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "4x5",
+                  "5x7",
+                  "8x10"
+                ],
+                "type": "string"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Formats",
+          "type": "array"
+        },
+        "price": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/PriceReading"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Price"
+        },
+        "output": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output"
+        },
+        "quote_required": {
+          "default": false,
+          "title": "Quote Required",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "formats"
+      ],
+      "title": "SpecialtyVariant",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "status": {
+      "default": "unverified",
+      "enum": [
+        "open",
+        "closed",
+        "unverified"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "website": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Website"
+    },
+    "contact": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Contact"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "locations": {
+      "items": {
+        "$ref": "#/$defs/Location"
+      },
+      "minItems": 1,
+      "title": "Locations",
+      "type": "array"
+    },
+    "delivery": {
+      "default": [],
+      "items": {
+        "enum": [
+          "download",
+          "email",
+          "usb",
+          "cd",
+          "ftp"
+        ],
+        "type": "string"
+      },
+      "title": "Delivery",
+      "type": "array"
+    },
+    "minimum_charge": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Minimum Charge"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notes"
+    },
+    "prices_as_of": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PricesAsOf"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "developing": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Developing"
+      },
+      "title": "Developing",
+      "type": "array"
+    },
+    "roll_scans": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/RollScan"
+      },
+      "title": "Roll Scans",
+      "type": "array"
+    },
+    "specialty_scans": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/SpecialtyScan"
+      },
+      "title": "Specialty Scans",
+      "type": "array"
+    },
+    "sheet_film": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SheetFilm"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "processing_equipment": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Processing Equipment",
+      "type": "array"
+    }
+  },
+  "required": [
+    "name",
+    "locations"
+  ],
+  "title": "filmlabs lab file",
+  "type": "object"
+}

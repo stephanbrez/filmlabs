@@ -185,9 +185,22 @@ class AddOn(StrictModel):
 
 
 class ScanVariant(StrictModel):
-    frame_sizes: list[FrameSize] = Field(min_length=1)
+    # A variant may narrow any of the option's dimensions (plan 6.2); a
+    # key left out means "all of the option's values", frame_sizes
+    # defaults to all. It may also override file_size_mb and pixels.
+    formats: list[RollFormat] | None = None
+    processes: list[Process] | None = None
+    frame_sizes: list[FrameSize] = Field(default=["all"])
     pixels: Pixels | None = None
+    file_size_mb: Money | None = None
     price: list[PriceReading]
+
+    @field_validator("file_size_mb")
+    @classmethod
+    def _positive(cls, value: float | None) -> float | None:
+        if value is not None and value <= 0:
+            raise ValueError("file_size_mb must be greater than 0")
+        return value
 
 
 class RollScan(StrictModel):

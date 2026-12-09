@@ -12,7 +12,7 @@ from dataclasses import dataclass, replace
 from datetime import date
 from typing import Literal
 
-from .schema import Developing, Lab, PriceKind, PriceReading, RollScan
+from .schema import Developing, Lab, PriceKind, PriceReading, RollScan, ScanVariant
 
 # Megapixel thresholds per size class (plan 6.5): upper bounds of S, M, L.
 # 35mm: S < 4, M 4-12, L 12-30, XL >= 30. 120: S < 8, M 8-25, L 25-60, XL >= 60.
@@ -82,21 +82,28 @@ def size_class(megapixels_: float, film_format: str) -> str | None:
     return "XL"
 
 
+def _variant_matches(variant: ScanVariant, film_format: str, frame_size: str | None) -> bool:
+    """A variant covers the format and frame size (plan 6.2)."""
+    if variant.formats is not None and film_format not in variant.formats:
+        return False
+    return frame_size is None or frame_size in variant.frame_sizes or "all" in variant.frame_sizes
+
+
 def resolution_for(
     scan: RollScan, film_format: str, frame_size: str | None = None
 ) -> Resolution | None:
     """Resolution for a scan option in one film format, or None.
 
-    ``frame_size`` selects a variant's published pixel dimensions when
-    the lab publishes them per frame size (plan 6.2); without it the
+    ``frame_size`` selects a matching variant's published pixel
+    dimensions or file-size override (plan 6.2); without it the
     option-level file size or smallest variant is used.
     """
     variant_pixels = [v.pixels for v in (scan.variants or []) if v.pixels is not None]
     if frame_size is not None:
         for variant in scan.variants or []:
-            if variant.pixels is not None and (
-                frame_size in variant.frame_sizes or "all" in variant.frame_sizes
-            ):
+            if not _variant_matches(variant, film_format, frame_size):
+                continue
+            if variant.pixels is not None:
                 width, height = variant.pixels
                 return Resolution(
                     megapixels=width * height / 1_000_000,
@@ -104,6 +111,21 @@ def resolution_for(
                     pixels=variant.pixels,
                     size_class=size_class(width * height / 1_000_000, film_format),
                 )
+            if variant.file_size_mb is not None:
+                mp = megapixels(
+                    pixels=None,
+                    file_size_mb=variant.file_size_mb,
+                    bit_depth=scan.bit_depth,
+                    file_type=scan.file_type,
+                )
+                if mp is not None:
+                    value, estimated = mp
+                    return Resolution(
+                        megapixels=value,
+                        estimated=estimated,
+                        pixels=None,
+                        size_class=size_class(value, film_format),
+                    )
     mp = megapixels(
         pixels=None,
         file_size_mb=scan.file_size_mb,
@@ -200,26 +222,34 @@ def job_total(
     return None, True
 
 
-def scan_reading_for(scan: RollScan, frame_size: str | None = None) -> PriceReading | None:
+def scan_reading_for(
+    scan: RollScan, frame_size: str | None = None, film_format: str | None = None
+) -> PriceReading | None:
     """Current price reading for one frame size, or the cheapest across variants.
 
     ``frame_size=None`` means "any": the minimum current price across
-    variants. Option-level prices apply to all frame sizes. None when no
-    variant covers the frame size.
+    variants. Option-level prices apply to all frame sizes. Variants
+    that narrow ``formats`` are skipped when ``film_format`` is given.
+    None when no variant covers the job.
     """
     if scan.price:
         return current_price(scan.price)
     matches = [
         current_price(variant.price)
         for variant in scan.variants or []
-        if frame_size is None or frame_size in variant.frame_sizes or "all" in variant.frame_sizes
+        if (film_format is None or variant.formats is None or film_format in variant.formats)
+        and (
+            frame_size is None or frame_size in variant.frame_sizes or "all" in variant.frame_sizes
+        )
     ]
     return min(matches, key=lambda r: r.amount) if matches else None
 
 
-def scan_price_for(scan: RollScan, frame_size: str | None = None) -> float | None:
+def scan_price_for(
+    scan: RollScan, frame_size: str | None = None, film_format: str | None = None
+) -> float | None:
     """Current price for one frame size, or the cheapest across variants."""
-    reading = scan_reading_for(scan, frame_size)
+    reading = scan_reading_for(scan, frame_size, film_format)
     return reading.amount if reading else None
 
 
@@ -304,13 +334,14 @@ class Quote:
 
 def _option_quote(
     scan: RollScan,
+    film_format: str,
     frame_size: str | None,
     resolution: Resolution | None,
     dev_reading: PriceReading | None,
     turnaround: str | None,
 ) -> Quote | None:
     """Quote for one scan option under one purchase path (plan 6.5.1)."""
-    reading = scan_reading_for(scan, frame_size)
+    reading = scan_reading_for(scan, frame_size, film_format)
     if reading is None:
         return None
     dev_amount = dev_reading.amount if dev_reading else None
@@ -394,7 +425,7 @@ def scan_candidates(
     candidates: list[Quote] = []
     for scan in roll_scans_for(lab, film_format, process):
         resolution = resolution_for(scan, film_format, frame_size)
-        quote = _option_quote(scan, frame_size, resolution, dev_reading, turnaround)
+        quote = _option_quote(scan, film_format, frame_size, resolution, dev_reading, turnaround)
         if quote is not None:
             candidates.append(quote)
     return candidates

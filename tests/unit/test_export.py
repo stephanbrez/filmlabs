@@ -30,3 +30,15 @@ def test_export_fails_on_broken_data(tmp_path: Path) -> None:
     (tmp_path / "city.yaml").write_text("name: X\n")
     with pytest.raises(ValueError, match="validation failed"):
         build_site_json(tmp_path)
+
+
+def test_json_schema_export(tmp_path: Path) -> None:
+    from filmlabs.export import build_json_schema, export_schema
+
+    schema = build_json_schema()
+    assert schema["title"] == "filmlabs lab file"
+    properties = cast(dict[str, object], schema["properties"])
+    assert "roll_scans" in properties
+    out = tmp_path / "schema.json"
+    export_schema(out)
+    assert json.loads(out.read_text(encoding="utf-8")) == schema
