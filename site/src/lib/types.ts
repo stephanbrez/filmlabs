@@ -216,6 +216,17 @@ export interface GuideLevels {
   min_mp_120: Record<string, { beyond_35mm: number; full_detail: number }>;
 }
 
+export interface ResSummary {
+  mp: number | null;
+  mp_high: number | null;
+  confidence: string;
+  online: boolean | null;
+  print_size: [number, number] | null;
+  effective_dpi: number | null;
+  detail: string | null;
+  depth: string | null;
+}
+
 export interface GuideData {
   print_example: CalculatorReport;
   dpi_example: CalculatorReport;
@@ -224,6 +235,14 @@ export interface GuideData {
   jpeg_example: { small: GuideRow; large: GuideRow };
   translation: GuideRow[];
   finder_line: string | null;
+  detail_example: {
+    lab: string;
+    label: string;
+    lab_lists: string;
+    "35mm": ResSummary;
+    "6x9": ResSummary;
+  } | null;
+  detail_reach: Record<string, string[]>;
   levels: GuideLevels;
 }
 

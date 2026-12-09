@@ -118,6 +118,55 @@ def test_levels_cite_constants() -> None:
         )
 
 
+def test_detail_example_equals_derive() -> None:
+    guide = build_guide_json(ROOT / "data")
+    example = cast(dict[str, object], guide["detail_example"])
+    full = next(lab for _, lab in labs() if lab.name == "Full Spectrum Photo Lab")
+    assert example["lab"] == full.name
+    assert example["lab_lists"] == "4000x6000 px"
+    mm = cast(dict[str, object], example["35mm"])
+    six9 = cast(dict[str, object], example["6x9"])
+    # The same published pixels: same megapixels and print, different
+    # effective DPI and detail (plan 2.3 page 6).
+    assert mm["mp"] == six9["mp"] == pytest.approx(24.0)
+    assert mm["print_size"] == six9["print_size"] == (11, 14)
+    assert mm["effective_dpi"] == pytest.approx(4233.3, abs=0.1)
+    assert six9["effective_dpi"] == pytest.approx(1814.3, abs=0.1)
+    assert mm["detail"] == derive.DETAIL_FULL
+    assert six9["detail"] == derive.DETAIL_BEYOND_35MM
+
+
+def test_detail_reach_matches_derive() -> None:
+    guide = build_guide_json(ROOT / "data")
+    reach = cast(dict[str, list[str]], guide["detail_reach"])
+    by_name = {lab.name: lab for _, lab in labs()}
+    rank = {derive.DETAIL_FULL: 2, derive.DETAIL_BEYOND_35MM: 1, derive.DETAIL_LESS_THAN_35MM: 0}
+    for level, names in reach.items():
+        for name in names:
+            lab = by_name[name]
+            best = None
+            for scan in lab.roll_scans:
+                if "120" not in scan.formats or scan.billing != "per_roll":
+                    continue
+                for frame in ("645", "6x6", "6x7", "6x8", "6x9", "6x12", "6x17"):
+                    detail = derive.resolution_for(scan, "120", frame).detail
+                    if detail is not None and (best is None or rank[detail] > rank[best]):
+                        best = detail
+            assert best == level, f"{name}: best {best} != {level}"
+    # Every lab with a sized 120 scan lands in exactly one level.
+    judged = [name for names in reach.values() for name in names]
+    assert len(judged) == len(set(judged))
+    with_sized_120 = {
+        name
+        for name, lab in by_name.items()
+        if any(
+            "120" in scan.formats and derive.resolution_for(scan, "120").mp is not None
+            for scan in lab.roll_scans
+        )
+    }
+    assert set(judged) == with_sized_120
+
+
 def test_translation_rows_match_derive() -> None:
     guide = build_guide_json(ROOT / "data")
     by_name = {lab.name: lab for _, lab in labs()}

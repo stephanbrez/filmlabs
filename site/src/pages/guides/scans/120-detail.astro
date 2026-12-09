@@ -1,0 +1,124 @@
+---
+// Guide page 6 (plan 2.3): why a 120 scan can hold less detail than a
+// full 35mm scan. Every number is generated from the data by derive;
+// tests/unit/test_guide.py checks the examples and the reach lists.
+import Base from "../../../layouts/Base.astro";
+import "../../../styles/guide.css";
+import { siteData } from "../../../data";
+
+const { guide } = siteData;
+const ex = guide.detail_example;
+const levels = guide.levels;
+const dpi = (v: number | null) => (v != null ? Math.round(v).toLocaleString() : "—");
+---
+<Base description="Why a 120 scan can hold less detail than a full 35mm scan: effective DPI explained, the minimum megapixels per frame size, and which NYC labs reach each level." title="Shooting 120? Your scan might not show it · filmlabs">
+  <article class="page guide">
+    <p class="back"><a href="/guides/scans/">← Understanding scans</a></p>
+    <h1>Shooting 120? Your scan might not show it.</h1>
+    <p>
+      120 film holds more image than 35mm — a bigger negative captures more
+      detail at the same enlargement. But a lab's scan is measured in pixels,
+      and the same pixel count spread over a bigger negative is a lower
+      <strong>effective DPI</strong>: fewer pixels per inch of film, so less of
+      what your negative holds survives.
+    </p>
+    <p>
+      Effective DPI is the scan's pixels per inch <em>on the negative</em>. This
+      site calls a scan <strong>Full detail</strong> when it reaches{" "}
+      {levels.reference_dpi.toLocaleString()} DPI — the resolution that captures
+      most of what a negative holds (source on the{" "}
+      <a href="/guides/scans/size-classes/">what scan do you need?</a> page). A
+      120 scan below that but at or above a full 35mm scan's pixel count
+      ({levels.p35_mp} MP) is <strong>Beyond 35mm</strong>; below that it holds{" "}
+      <strong>less detail than a 35mm scan</strong> of the same roll.
+    </p>
+
+    {ex ? (
+      <h2>The same scan, from 35mm and from 6x9</h2>
+      <div class="worked">
+        <p class="mono">
+          {ex.lab} "{ex.label}": {ex.lab_lists}
+        </p>
+        <p class="mono">
+          from 35mm: {ex["35mm"].mp?.toFixed(1)} MP · {dpi(ex["35mm"].effective_dpi)} DPI ·{" "}
+          {ex["35mm"].detail} · prints to {ex["35mm"].print_size?.join("×")}″
+        </p>
+        <p class="mono">
+          from 6x9: {ex["6x9"].mp?.toFixed(1)} MP · {dpi(ex["6x9"].effective_dpi)} DPI ·{" "}
+          {ex["6x9"].detail} · prints to {ex["6x9"].print_size?.join("×")}″
+        </p>
+        <p class="source">
+          The lab publishes one pixel size ({ex.lab_lists}) for both formats. Same
+          megapixels, same largest print — but spread over the 6x9 negative it is
+          about {dpi(ex["6x9"].effective_dpi)} DPI instead of{" "}
+          {dpi(ex["35mm"].effective_dpi)} DPI, so it captures less of what the
+          bigger negative holds. That is what the detail level measures.
+        </p>
+      </div>
+    ) : null}
+
+    <h2>What each frame size needs</h2>
+    <p>
+      The megapixels a 120 scan needs per frame size, at the{" "}
+      {levels.reference_dpi.toLocaleString()}-DPI reference:
+    </p>
+    <div class="frame">
+      <div class="frame-inner table-box">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">Frame</th>
+              <th scope="col">Beyond 35mm (MP)</th>
+              <th scope="col">Full detail (MP)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Object.entries(levels.min_mp_120).map(([frame, values]) => (
+              <tr>
+                <td class="mono">{frame}</td>
+                <td class="num">{values.beyond_35mm}</td>
+                <td class="num">{values.full_detail}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="source">
+      "Beyond 35mm" needs the pixel count of a full 35mm scan (P35 ={" "}
+      {levels.p35_mp} MP, a 24×36 mm frame at {levels.reference_dpi.toLocaleString()} DPI) for
+      every frame size. "Full detail" needs the frame's own area at{" "}
+      {levels.reference_dpi.toLocaleString()} DPI — a 6x7 negative is 2.9× a 35mm frame, so it
+      needs 2.9× the pixels.
+    </p>
+
+    <h2>Which labs reach each level</h2>
+    <p>From the lab data, each lab's best 120 scan:</p>
+    <ul>
+      <li>
+        <strong>Full detail:</strong>
+        {guide.detail_reach["Full detail"]?.length
+          ? guide.detail_reach["Full detail"].join(", ")
+          : " none in the data yet"}
+      </li>
+      <li>
+        <strong>Beyond 35mm:</strong>
+        {guide.detail_reach["Beyond 35mm"]?.length
+          ? guide.detail_reach["Beyond 35mm"].join(", ")
+          : " none in the data yet"}
+      </li>
+      <li>
+        <strong>Less detail than a 35mm scan:</strong>
+        {guide.detail_reach["Less detail than a 35mm scan"]?.length
+          ? guide.detail_reach["Less detail than a 35mm scan"].join(", ")
+          : " none in the data yet"}
+      </li>
+    </ul>
+    <p class="source">
+      A lab appears at its highest level; on the{" "}
+      <a href="/">lab finder</a>, 120 print jobs group the labs by it. Labs that
+      don't publish scan sizes aren't judged here. Generated from the lab files —
+      the same numbers the finder and the lab pages show.
+    </p>
+  </article>
+</Base>

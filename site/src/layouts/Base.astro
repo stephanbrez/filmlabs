@@ -12,10 +12,11 @@ import { siteData } from "../data";
 
 interface Props {
   title?: string;
+  description?: string;
 }
 
 const { city } = siteData;
-const { title = `filmlabs · ${city.name}` } = Astro.props;
+const { title = `filmlabs · ${city.name}`, description } = Astro.props;
 const navLinks = [
   { href: "/", label: "Labs" },
   { href: "/guides/scans/", label: "Understanding scans" },
@@ -27,7 +28,10 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={`Film labs in ${city.name}: developing and scan prices, compared.`} />
+    <meta
+      name="description"
+      content={description ?? `Film labs in ${city.name}: developing and scan prices, compared.`}
+    />
     <title>{title}</title>
   </head>
   <body>
