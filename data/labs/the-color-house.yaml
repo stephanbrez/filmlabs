@@ -76,77 +76,88 @@ developing:
 
 roll_scans:
   - label: Process + 24 MB JPEG
-    formats: [35mm, "120"]
-    processes: [c41, bw]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_type: jpeg
     file_size_mb: 24
     bit_depth: 24
-    price: 20.65
-  - label: Process + 24 MB JPEG
-    formats: [35mm, "120"]
-    processes: [e6]
-    includes_dev: true
-    billing: per_roll
-    file_type: jpeg
-    file_size_mb: 24
-    bit_depth: 24
-    price: 30.65
+    variants:
+      - formats:
+          - 35mm
+        processes:
+          - bw
+        price: 20.65
+      - formats:
+          - 35mm
+        processes:
+          - c41
+        price: 20.65
+      - formats:
+          - '120'
+        processes:
+          - bw
+        price: 20.65
+      - formats:
+          - '120'
+        processes:
+          - c41
+        price: 20.65
+      - processes:
+          - e6
+        price: 30.65
   - label: Process + 18 MB TIFF
-    formats: [35mm, "120"]
-    processes: [c41]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_type: tiff
     file_size_mb: 18
     bit_depth: 48
-    price: 23.65
-  - label: Process + 18 MB TIFF
-    formats: [35mm, "120"]
-    processes: [bw]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    file_size_mb: 18
-    bit_depth: 48
-    price: 26.65
-  - label: Process + 18 MB TIFF
-    formats: [35mm, "120"]
-    processes: [e6]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    file_size_mb: 18
-    bit_depth: 48
-    price: 38.15
+    variants:
+      - processes:
+          - c41
+        price: 23.65
+      - processes:
+          - bw
+        price: 26.65
+      - processes:
+          - e6
+        price: 38.15
   - label: Process + 24 MB TIFF
-    formats: [35mm, "120"]
-    processes: [c41]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_type: tiff
     file_size_mb: 24
     bit_depth: 48
-    price: 28.65
-  - label: Process + 24 MB TIFF
-    formats: [35mm, "120"]
-    processes: [bw]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    file_size_mb: 24
-    bit_depth: 48
-    price: 31.65
-  - label: Process + 24 MB TIFF
-    formats: [35mm, "120"]
-    processes: [e6]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    file_size_mb: 24
-    bit_depth: 48
-    price: 45.65
+    variants:
+      - processes:
+          - c41
+        price: 28.65
+      - processes:
+          - bw
+        price: 31.65
+      - processes:
+          - e6
+        price: 45.65
 
 specialty_scans:
   - type: drum

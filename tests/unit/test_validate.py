@@ -6,10 +6,8 @@ from datetime import date
 from pathlib import Path
 from typing import cast
 
-import pytest
 import yaml
 
-from filmlabs import validate
 from filmlabs.validate import validate_all
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "city"
@@ -207,7 +205,7 @@ def test_frame_size_in_two_variants_errors(tmp_path: Path) -> None:
     cast(list[dict[str, object]], large["variants"])[1]["frame_sizes"] = ["645"]
     save_lab(data_dir, lab)
     report = validate_all(data_dir)
-    assert any("two variants" in e for e in report.errors)
+    assert any("645 is matched by variants [0, 1]" in e for e in report.errors)
 
 
 def test_includes_dev_unknown_warns(tmp_path: Path) -> None:
@@ -328,18 +326,14 @@ def _append_scan(lab: dict[str, object], scan: dict[str, object]) -> None:
     cast(list[dict[str, object]], lab["roll_scans"]).append(scan)
 
 
-def test_duplicate_labels_flagged(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_duplicate_labels_error(tmp_path: Path) -> None:
     data_dir = city_copy(tmp_path)
     lab = load_lab(data_dir)
     standard = first(lab, "roll_scans")
     _append_scan(lab, copy.deepcopy(standard))
     save_lab(data_dir, lab)
     report = validate_all(data_dir)
-    assert report.ok  # a warning in step 2; an error from step 3 on
-    assert any("two roll-scan options with the label 'Standard'" in w for w in report.warnings)
-    monkeypatch.setattr(validate, "MENU_CHECKS_ARE_ERRORS", True)
-    report = validate_all(data_dir)
-    assert not report.ok
+    assert not report.ok  # an error since the Phase 2b step 3 data merge
     assert any("two roll-scan options with the label 'Standard'" in e for e in report.errors)
 
 
@@ -351,8 +345,8 @@ def test_variant_values_must_be_among_the_options(tmp_path: Path) -> None:
     variants[0]["formats"] = ["35mm"]  # the option only covers "120"
     save_lab(data_dir, lab)
     report = validate_all(data_dir)
-    assert report.ok
-    assert any("formats ['35mm'] are not among" in w for w in report.warnings)
+    assert not report.ok
+    assert any("formats ['35mm'] are not among" in e for e in report.errors)
 
 
 def test_variant_covering_a_combination_twice(tmp_path: Path) -> None:
@@ -365,8 +359,8 @@ def test_variant_covering_a_combination_twice(tmp_path: Path) -> None:
     ]
     save_lab(data_dir, lab)
     report = validate_all(data_dir)
-    assert report.ok
-    assert any("matched by variants [0, 1]" in w for w in report.warnings)
+    assert not report.ok
+    assert any("matched by variants [0, 1]" in e for e in report.errors)
 
 
 def test_format_matched_by_no_variant(tmp_path: Path) -> None:
@@ -377,8 +371,8 @@ def test_format_matched_by_no_variant(tmp_path: Path) -> None:
     large["variants"] = [{"formats": ["35mm"], "frame_sizes": ["all"], "price": 30}]
     save_lab(data_dir, lab)
     report = validate_all(data_dir)
-    assert report.ok
-    assert any("120 c41 is matched by no variant" in w for w in report.warnings)
+    assert not report.ok
+    assert any("120 c41 is matched by no variant" in e for e in report.errors)
 
 
 def test_split_options_warn(tmp_path: Path) -> None:

@@ -87,48 +87,98 @@ developing:
 
 roll_scans:
   - label: Process + Large JPEG scan
-    formats: [35mm, "120"]
-    processes: [c41, bw]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_type: jpeg
     scanner: noritsu-hs-1800
-    price: 17.5
-  - label: Process + Large JPEG scan
-    formats: [35mm, "120"]
-    processes: [e6]
-    includes_dev: true
-    billing: per_roll
-    file_type: jpeg
-    scanner: noritsu-hs-1800
-    price: 20.5
+    variants:
+      - formats:
+          - 35mm
+        processes:
+          - bw
+        price: 17.5
+      - formats:
+          - 35mm
+        processes:
+          - c41
+        price: 17.5
+      - formats:
+          - '120'
+        processes:
+          - bw
+        price: 17.5
+      - formats:
+          - '120'
+        processes:
+          - c41
+        price: 17.5
+      - processes:
+          - e6
+        price: 20.5
   - label: Process + X-Large 16-bit TIFF scan
-    formats: [35mm, "120"]
-    processes: [c41, bw]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_type: tiff
     scanner: noritsu-hs-1800
-    price: 24.5
-  - label: Process + X-Large 16-bit TIFF scan
-    formats: [35mm, "120"]
-    processes: [e6]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    scanner: noritsu-hs-1800
-    price: 27.5
+    variants:
+      - formats:
+          - 35mm
+        processes:
+          - bw
+        price: 24.5
+      - formats:
+          - 35mm
+        processes:
+          - c41
+        price: 24.5
+      - formats:
+          - '120'
+        processes:
+          - bw
+        price: 24.5
+      - formats:
+          - '120'
+        processes:
+          - c41
+        price: 24.5
+      - processes:
+          - e6
+        price: 27.5
   - label: Scan only, Large JPEG
-    formats: [35mm, "120"]
-    processes: [c41, bw, e6]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: false
     billing: per_roll
     file_type: jpeg
     scanner: noritsu-hs-1800
     price: 11
   - label: Scan only, X-Large 16-bit TIFF
-    formats: [35mm, "120"]
-    processes: [c41, bw, e6]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: false
     billing: per_roll
     file_type: tiff

@@ -88,221 +88,225 @@ developing:
 
 roll_scans:
   - label: Add scan (JPEG)
-    formats: [35mm, "120"]
-    processes: [c41, bw, e6]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: false
     billing: per_roll
     file_type: jpeg
     file_size_mb: 25
     bit_depth: 24
-    price:
-      - amount: 8
-        date: 2026-12-08
-        source: { type: website, url: http://www.lusterphoto.com/ }
-
-  # Develop + scan bundles (dev only + $8 add scan is often cheaper;
-  # both are recorded as the site publishes them).
+    price: 8
   - label: Dev + 25 MB JPEG
-    formats: [35mm]
-    processes: [c41]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_type: jpeg
     file_size_mb: 25
     bit_depth: 24
-    price:
-      - amount: 15.99
-        date: 2026-12-08
-        source: { type: website, url: http://www.lusterphoto.com/ }
-      - amount: 14.99
-        date: 2024-10-22
-        source: { type: snapshot, ref: notion-labs-2024 }
-  - label: Dev + 25 MB JPEG
-    formats: [35mm]
-    processes: [bw]
-    includes_dev: true
-    billing: per_roll
-    file_type: jpeg
-    file_size_mb: 25
-    bit_depth: 24
-    price:
-      - amount: 19.99
-        date: 2026-12-08
-        source: { type: website, url: http://www.lusterphoto.com/ }
-      - amount: 18.99
-        date: 2024-10-22
-        source: { type: snapshot, ref: notion-labs-2024 }
-  - label: Dev + 25 MB JPEG
-    formats: [35mm]
-    processes: [e6]
-    includes_dev: true
-    billing: per_roll
-    file_type: jpeg
-    file_size_mb: 25
-    bit_depth: 24
-    price: 30
-  - label: Dev + 25 MB JPEG
-    formats: ["120"]
-    processes: [c41]
-    includes_dev: true
-    billing: per_roll
-    file_type: jpeg
-    file_size_mb: 25
-    bit_depth: 24
-    price:
-      - amount: 21.99
-        date: 2026-12-08
-        source: { type: website, url: http://www.lusterphoto.com/ }
-      - amount: 20.99
-        date: 2024-10-22
-        source: { type: snapshot, ref: notion-labs-2024 }
-  - label: Dev + 25 MB JPEG
-    formats: ["120"]
-    processes: [bw]
-    includes_dev: true
-    billing: per_roll
-    file_type: jpeg
-    file_size_mb: 25
-    bit_depth: 24
-    price: 21.99
-  - label: Dev + 25 MB JPEG
-    formats: ["120"]
-    processes: [e6]
-    includes_dev: true
-    billing: per_roll
-    file_type: jpeg
-    file_size_mb: 25
-    bit_depth: 24
-    price: 29
-
+    variants:
+      - formats:
+          - 35mm
+        processes:
+          - c41
+        price:
+          - amount: 15.99
+            date: 2026-12-08
+            source:
+              type: website
+              url: http://www.lusterphoto.com/
+          - amount: 14.99
+            date: 2024-10-22
+            source:
+              type: snapshot
+              ref: notion-labs-2024
+      - formats:
+          - 35mm
+        processes:
+          - bw
+        price:
+          - amount: 19.99
+            date: 2026-12-08
+            source:
+              type: website
+              url: http://www.lusterphoto.com/
+          - amount: 18.99
+            date: 2024-10-22
+            source:
+              type: snapshot
+              ref: notion-labs-2024
+      - formats:
+          - 35mm
+        processes:
+          - e6
+        price: 30
+      - formats:
+          - '120'
+        processes:
+          - c41
+        price:
+          - amount: 21.99
+            date: 2026-12-08
+            source:
+              type: website
+              url: http://www.lusterphoto.com/
+          - amount: 20.99
+            date: 2024-10-22
+            source:
+              type: snapshot
+              ref: notion-labs-2024
+      - formats:
+          - '120'
+        processes:
+          - bw
+        price: 21.99
+      - formats:
+          - '120'
+        processes:
+          - e6
+        price: 29
   - label: Dev + 25 MB TIFF
-    formats: [35mm]
-    processes: [c41]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_type: tiff
     file_size_mb: 25
     bit_depth: 48
-    price: 23
-  - label: Dev + 25 MB TIFF
-    formats: [35mm]
-    processes: [bw]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    file_size_mb: 25
-    bit_depth: 48
-    price: 28
-  - label: Dev + 25 MB TIFF
-    formats: [35mm]
-    processes: [e6]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    file_size_mb: 25
-    bit_depth: 48
-    price: 38
-  - label: Dev + 25 MB TIFF
-    formats: ["120"]
-    processes: [c41, bw]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    file_size_mb: 25
-    bit_depth: 48
-    price: 28
-  - label: Dev + 25 MB TIFF
-    formats: ["120"]
-    processes: [e6]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    file_size_mb: 25
-    bit_depth: 48
-    price: 37
-
+    variants:
+      - formats:
+          - 35mm
+        processes:
+          - c41
+        price: 23
+      - formats:
+          - 35mm
+        processes:
+          - bw
+        price: 28
+      - formats:
+          - '120'
+        processes:
+          - bw
+        price: 28
+      - formats:
+          - '120'
+        processes:
+          - c41
+        price: 28
+      - formats:
+          - 35mm
+        processes:
+          - e6
+        price: 38
+      - formats:
+          - '120'
+        processes:
+          - e6
+        price: 37
   - label: Dev + 50 MB TIFF
-    formats: [35mm]
-    processes: [c41]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_type: tiff
     file_size_mb: 50
     bit_depth: 48
-    price: 35
-  - label: Dev + 50 MB TIFF
-    formats: [35mm]
-    processes: [bw, e6]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    file_size_mb: 50
-    bit_depth: 48
-    price: 40
-  - label: Dev + 50 MB TIFF
-    formats: ["120"]
-    processes: [c41, bw]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    file_size_mb: 50
-    bit_depth: 48
-    price: 40
-  - label: Dev + 50 MB TIFF
-    formats: ["120"]
-    processes: [e6]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    file_size_mb: 50
-    bit_depth: 48
-    price: 49
-
+    variants:
+      - formats:
+          - 35mm
+        processes:
+          - c41
+        price: 35
+      - formats:
+          - 35mm
+        processes:
+          - bw
+        price: 40
+      - formats:
+          - 35mm
+        processes:
+          - e6
+        price: 40
+      - formats:
+          - '120'
+        processes:
+          - bw
+        price: 40
+      - formats:
+          - '120'
+        processes:
+          - c41
+        price: 40
+      - formats:
+          - '120'
+        processes:
+          - e6
+        price: 49
   - label: Dev + 85 MB TIFF
-    formats: [35mm]
-    processes: [c41]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_type: tiff
     file_size_mb: 85
     bit_depth: 48
-    price: 75
-  - label: Dev + 85 MB TIFF
-    formats: [35mm]
-    processes: [bw]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    file_size_mb: 85
-    bit_depth: 48
-    price: 80
-  - label: Dev + 85 MB TIFF
-    formats: [35mm]
-    processes: [e6]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    file_size_mb: 85
-    bit_depth: 48
-    price: 90
-  - label: Dev + 85 MB TIFF
-    formats: ["120"]
-    processes: [c41, bw]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    file_size_mb: 85
-    bit_depth: 48
-    price: 80
-  - label: Dev + 85 MB TIFF
-    formats: ["120"]
-    processes: [e6]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    file_size_mb: 85
-    bit_depth: 48
-    price: 89
+    variants:
+      - formats:
+          - 35mm
+        processes:
+          - c41
+        price: 75
+      - formats:
+          - 35mm
+        processes:
+          - bw
+        price: 80
+      - formats:
+          - '120'
+        processes:
+          - bw
+        price: 80
+      - formats:
+          - '120'
+        processes:
+          - c41
+        price: 80
+      - formats:
+          - 35mm
+        processes:
+          - e6
+        price: 90
+      - formats:
+          - '120'
+        processes:
+          - e6
+        price: 89
 
 specialty_scans:
   - type: other

@@ -83,78 +83,89 @@ developing:
   process: e6
   price: 16.99
 roll_scans:
-- label: Processing + standard JPEG scans
-  formats: [35mm]
-  processes: [c41]
-  includes_dev: true
-  billing: per_roll
-  file_type: jpeg
-  scanner: noritsu-hs-1800
-  price:
-  - amount: 14.99
-    date: 2026-12-05
-    source: { type: website, url: https://www.accuratephotoshop.com/#menu-section }
-  - amount: 13.99
-    date: 2024-10-22
-    source: { type: snapshot, ref: notion-labs-2024 }
-- label: Processing + standard JPEG scans
-  formats: [35mm]
-  processes: [bw]
-  includes_dev: true
-  billing: per_roll
-  file_type: jpeg
-  scanner: noritsu-hs-1800
-  price:
-  - amount: 19.99
-    date: 2026-12-05
-    source: { type: website, url: https://www.accuratephotoshop.com/#menu-section }
-  - amount: 18.99
-    date: 2024-10-22
-    source: { type: snapshot, ref: notion-labs-2024 }
-- label: Processing + standard JPEG scans
-  formats: ['120']
-  processes: [c41]
-  includes_dev: true
-  billing: per_roll
-  file_type: jpeg
-  scanner: noritsu-hs-1800
-  price:
-  - amount: 15.99
-    date: 2026-12-05
-    source: { type: website, url: https://www.accuratephotoshop.com/#menu-section }
-  - amount: 14.99
-    date: 2024-10-22
-    source: { type: snapshot, ref: notion-labs-2024 }
-- label: Processing + standard JPEG scans
-  formats: ['120']
-  processes: [bw]
-  includes_dev: true
-  billing: per_roll
-  file_type: jpeg
-  scanner: noritsu-hs-1800
-  price:
-  - amount: 20.99
-    date: 2026-12-05
-    source: { type: website, url: https://www.accuratephotoshop.com/#menu-section }
-  - amount: 19.99
-    date: 2024-10-22
-    source: { type: snapshot, ref: notion-labs-2024 }
-- label: Processing + standard JPEG scans
-  formats: [35mm]
-  processes: [e6]
-  includes_dev: true
-  billing: per_roll
-  file_type: jpeg
-  scanner: noritsu-hs-1800
-  price: 22.99
-- label: Processing + standard JPEG scans
-  formats: ['120']
-  processes: [e6]
-  includes_dev: true
-  billing: per_roll
-  file_type: jpeg
-  scanner: noritsu-hs-1800
-  price: 24.99
+  - label: Processing + standard JPEG scans
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    scanner: noritsu-hs-1800
+    variants:
+      - formats:
+          - 35mm
+        processes:
+          - c41
+        price:
+          - amount: 14.99
+            date: 2026-12-05
+            source:
+              type: website
+              url: https://www.accuratephotoshop.com/#menu-section
+          - amount: 13.99
+            date: 2024-10-22
+            source:
+              type: snapshot
+              ref: notion-labs-2024
+      - formats:
+          - 35mm
+        processes:
+          - bw
+        price:
+          - amount: 19.99
+            date: 2026-12-05
+            source:
+              type: website
+              url: https://www.accuratephotoshop.com/#menu-section
+          - amount: 18.99
+            date: 2024-10-22
+            source:
+              type: snapshot
+              ref: notion-labs-2024
+      - formats:
+          - '120'
+        processes:
+          - c41
+        price:
+          - amount: 15.99
+            date: 2026-12-05
+            source:
+              type: website
+              url: https://www.accuratephotoshop.com/#menu-section
+          - amount: 14.99
+            date: 2024-10-22
+            source:
+              type: snapshot
+              ref: notion-labs-2024
+      - formats:
+          - '120'
+        processes:
+          - bw
+        price:
+          - amount: 20.99
+            date: 2026-12-05
+            source:
+              type: website
+              url: https://www.accuratephotoshop.com/#menu-section
+          - amount: 19.99
+            date: 2024-10-22
+            source:
+              type: snapshot
+              ref: notion-labs-2024
+      - formats:
+          - 35mm
+        processes:
+          - e6
+        price: 22.99
+      - formats:
+          - '120'
+        processes:
+          - e6
+        price: 24.99
 notes: >-
   Family-owned Park Slope shop (since 1989). Same-day service for color
   developing, next-day for B&W. Scans are standard JPEGs for email; no

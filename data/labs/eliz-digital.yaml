@@ -37,72 +37,67 @@ developing:
   price: 10
   turnaround: 2d
 roll_scans:
-- label: Low
-  formats:
-  - 35mm
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price: 11.5
-- label: Low
-  formats:
-  - 35mm
-  processes:
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 13.5
-- label: Low
-  formats:
-  - '120'
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price: 15
-- label: Low
-  formats:
-  - '120'
-  processes:
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 17
-- label: Medium
-  formats:
-  - 35mm
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price: 16
-- label: Medium
-  formats:
-  - 35mm
-  processes:
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 17
-- label: High
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - c41
-  includes_dev: unknown
-  billing: per_roll
-  price: 25
-- label: High
-  formats:
-  - 35mm
-  - '120'
-  processes:
-  - bw
-  includes_dev: unknown
-  billing: per_roll
-  price: 27
+  - label: Low
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+    includes_dev: unknown
+    billing: per_roll
+    variants:
+      - formats:
+          - 35mm
+        processes:
+          - c41
+        price: 11.5
+      - formats:
+          - 35mm
+        processes:
+          - bw
+        price: 13.5
+      - formats:
+          - '120'
+        processes:
+          - c41
+        price: 15
+      - formats:
+          - '120'
+        processes:
+          - bw
+        price: 17
+  - label: Medium
+    formats:
+      - 35mm
+    processes:
+      - c41
+      - bw
+    includes_dev: unknown
+    billing: per_roll
+    variants:
+      - processes:
+          - c41
+        price: 16
+      - processes:
+          - bw
+        price: 17
+  - label: High
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+    includes_dev: unknown
+    billing: per_roll
+    variants:
+      - processes:
+          - c41
+        price: 25
+      - processes:
+          - bw
+        price: 27
 notes: Cash only, tax included.
 processing_equipment:
 - noritsu-v30

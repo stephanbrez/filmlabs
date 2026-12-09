@@ -68,122 +68,158 @@ developing:
 
 roll_scans:
   - label: Develop + Standard JPEG
-    formats: [35mm, "120"]
-    processes: [c41]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_type: jpeg
     variants:
-      - frame_sizes: [all]
-        pixels: [3000, 2000]
+      - processes:
+          - c41
+        frame_sizes:
+          - all
+        pixels:
+          - 3000
+          - 2000
         price:
           - amount: 18
             date: 2026-12-08
-            source: { type: website, url: https://thefilmlabnyc.com/products/color-film-develop-scan-35mm-120 }
-  - label: Develop + High Resolution JPEG
-    formats: [35mm, "120"]
-    processes: [c41]
-    includes_dev: true
-    billing: per_roll
-    file_type: jpeg
-    variants:
-      - frame_sizes: [all]
-        pixels: [6000, 4000]
-        price:
-          - amount: 23
-            date: 2026-12-08
-            source: { type: website, url: https://thefilmlabnyc.com/products/color-film-develop-scan-35mm-120 }
-  - label: Develop + High Resolution TIFF
-    formats: [35mm, "120"]
-    processes: [c41]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    variants:
-      - frame_sizes: [all]
-        pixels: [6000, 4000]
-        price:
-          - amount: 24
-            date: 2026-12-08
-            source: { type: website, url: https://thefilmlabnyc.com/products/color-film-develop-scan-35mm-120 }
-  - label: Develop + Standard JPEG
-    formats: [35mm, "120"]
-    processes: [bw]
-    includes_dev: true
-    billing: per_roll
-    file_type: jpeg
-    variants:
-      - frame_sizes: [all]
-        pixels: [3000, 2000]
+            source:
+              type: website
+              url: https://thefilmlabnyc.com/products/color-film-develop-scan-35mm-120
+      - processes:
+          - bw
+        frame_sizes:
+          - all
+        pixels:
+          - 3000
+          - 2000
         price:
           - amount: 18
             date: 2026-12-08
-            source: { type: website, url: https://thefilmlabnyc.com/products/b-w-film-develop-scan-35mm-120 }
-  - label: Develop + High Resolution JPEG
-    formats: [35mm, "120"]
-    processes: [bw]
-    includes_dev: true
-    billing: per_roll
-    file_type: jpeg
-    variants:
-      - frame_sizes: [all]
-        pixels: [6000, 4000]
-        price:
-          - amount: 23
-            date: 2026-12-08
-            source: { type: website, url: https://thefilmlabnyc.com/products/b-w-film-develop-scan-35mm-120 }
-  - label: Develop + High Resolution TIFF
-    formats: [35mm, "120"]
-    processes: [bw]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    variants:
-      - frame_sizes: [all]
-        pixels: [6000, 4000]
-        price:
-          - amount: 24
-            date: 2026-12-08
-            source: { type: website, url: https://thefilmlabnyc.com/products/b-w-film-develop-scan-35mm-120 }
-  - label: Develop + Standard JPEG
-    formats: [35mm, "120"]
-    processes: [e6]
-    includes_dev: true
-    billing: per_roll
-    file_type: jpeg
-    variants:
-      - frame_sizes: [all]
-        pixels: [3000, 2000]
+            source:
+              type: website
+              url: https://thefilmlabnyc.com/products/b-w-film-develop-scan-35mm-120
+      - processes:
+          - e6
+        frame_sizes:
+          - all
+        pixels:
+          - 3000
+          - 2000
         price:
           - amount: 23.5
             date: 2026-12-08
-            source: { type: website, url: https://thefilmlabnyc.com/products/e-6-film-develop-scan-35mm-120 }
+            source:
+              type: website
+              url: https://thefilmlabnyc.com/products/e-6-film-develop-scan-35mm-120
   - label: Develop + High Resolution JPEG
-    formats: [35mm, "120"]
-    processes: [e6]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_type: jpeg
     variants:
-      - frame_sizes: [all]
-        pixels: [6000, 4000]
+      - processes:
+          - c41
+        frame_sizes:
+          - all
+        pixels:
+          - 6000
+          - 4000
+        price:
+          - amount: 23
+            date: 2026-12-08
+            source:
+              type: website
+              url: https://thefilmlabnyc.com/products/color-film-develop-scan-35mm-120
+      - processes:
+          - bw
+        frame_sizes:
+          - all
+        pixels:
+          - 6000
+          - 4000
+        price:
+          - amount: 23
+            date: 2026-12-08
+            source:
+              type: website
+              url: https://thefilmlabnyc.com/products/b-w-film-develop-scan-35mm-120
+      - processes:
+          - e6
+        frame_sizes:
+          - all
+        pixels:
+          - 6000
+          - 4000
         price:
           - amount: 28.5
             date: 2026-12-08
-            source: { type: website, url: https://thefilmlabnyc.com/products/e-6-film-develop-scan-35mm-120 }
+            source:
+              type: website
+              url: https://thefilmlabnyc.com/products/e-6-film-develop-scan-35mm-120
   - label: Develop + High Resolution TIFF
-    formats: [35mm, "120"]
-    processes: [e6]
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
     includes_dev: true
     billing: per_roll
     file_type: tiff
     variants:
-      - frame_sizes: [all]
-        pixels: [6000, 4000]
+      - processes:
+          - c41
+        frame_sizes:
+          - all
+        pixels:
+          - 6000
+          - 4000
+        price:
+          - amount: 24
+            date: 2026-12-08
+            source:
+              type: website
+              url: https://thefilmlabnyc.com/products/color-film-develop-scan-35mm-120
+      - processes:
+          - bw
+        frame_sizes:
+          - all
+        pixels:
+          - 6000
+          - 4000
+        price:
+          - amount: 24
+            date: 2026-12-08
+            source:
+              type: website
+              url: https://thefilmlabnyc.com/products/b-w-film-develop-scan-35mm-120
+      - processes:
+          - e6
+        frame_sizes:
+          - all
+        pixels:
+          - 6000
+          - 4000
         price:
           - amount: 29.5
             date: 2026-12-08
-            source: { type: website, url: https://thefilmlabnyc.com/products/e-6-film-develop-scan-35mm-120 }
+            source:
+              type: website
+              url: https://thefilmlabnyc.com/products/e-6-film-develop-scan-35mm-120
 
 specialty_scans:
   - type: rental
