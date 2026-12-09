@@ -602,6 +602,40 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
         <p>{lab.notes}</p>
       </div>
     ) : null}
+
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        name: lab.name,
+        ...(lab.website ? { url: lab.website } : {}),
+        ...(lab.contact?.instagram ? { sameAs: [`https://instagram.com/${lab.contact.instagram}`] } : {}),
+        address: lab.locations.map((l) => ({
+          "@type": "PostalAddress",
+          streetAddress: l.address,
+          addressCountry: city.phone_region,
+        })),
+        ...(lab.locations[0]?.lat != null && lab.locations[0]?.lng != null
+          ? {
+              geo: {
+                "@type": "GeoCoordinates",
+                latitude: lab.locations[0].lat,
+                longitude: lab.locations[0].lng,
+              },
+            }
+          : {}),
+        ...(lab.locations[0]?.phone ? { telephone: lab.locations[0].phone } : {}),
+        ...(lab.locations.some((l) => l.hours)
+          ? {
+              openingHours: lab.locations
+                .flatMap((l) => (l.hours ?? "").split(";"))
+                .map((h) => h.trim())
+                .filter((h) => h && !h.startsWith("PH")),
+            }
+          : {}),
+      })}
+    />
   </article>
 </Base>
 

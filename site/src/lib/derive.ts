@@ -1095,3 +1095,127 @@ export function hasSpecialty(lab: Lab, chip: string, equipment: Map<string, stri
       return false;
   }
 }
+
+// --- Static job pages (plan 2.6) ---------------------------------------------
+//
+// /prices/<format>-<process>[-<frame>]/<use>: one static page per job and
+// use, for search engines and agents. Uses: develop only, cheapest scan
+// (any size), posting online (the default, the bare job path), prints
+// 8x10 / 11x14 / 16x20 and full detail.
+
+export const JOB_PAGE_USES = [
+  "develop-only",
+  "cheapest",
+  "online",
+  "prints-8x10",
+  "prints-11x14",
+  "prints-16x20",
+  "full-detail",
+] as const;
+
+export type JobPageUse = (typeof JOB_PAGE_USES)[number];
+
+const JOB_PAGE_USE_TO_SCAN: Record<JobPageUse, ScanChoice> = {
+  "develop-only": "none",
+  cheapest: "cheapest",
+  online: "online",
+  "prints-8x10": "prints-8x10",
+  "prints-11x14": "prints-11x14",
+  "prints-16x20": "prints-16x20",
+  "full-detail": "full-detail",
+};
+
+export function jobPageUseToScan(use: JobPageUse): ScanChoice {
+  return JOB_PAGE_USE_TO_SCAN[use];
+}
+
+const JOB_PAGE_FRAMES = ["645", "6x6", "6x7", "6x9"] as const;
+
+/** Every static job page path (plan 2.6): the bare job path is *posting
+ * online*, the default use. */
+export function jobPagePaths(): string[] {
+  const paths: string[] = [];
+  for (const format of ["35mm", "120"] as const) {
+    for (const process of ["c41", "bw", "e6"] as const) {
+      const base = `${format}-${process}`;
+      const jobs =
+        format === "120" ? [base, ...JOB_PAGE_FRAMES.map((f) => `${base}-${f}`)] : [base];
+      for (const job of jobs) {
+        paths.push(`/prices/${job}`);
+        for (const use of JOB_PAGE_USES) {
+          if (use === "online") continue; // the bare job path
+          paths.push(`/prices/${job}/${use}`);
+        }
+      }
+    }
+  }
+  return paths;
+}
+
+/** A job page path split into its job and use ("online" for the bare
+ * path); null when the path is not a job page. */
+export function parseJobPagePath(
+  path: string,
+): { format: RollFormat; process: Process; frameSize: string | null; use: JobPageUse } | null {
+  const parts = path.split("/").filter(Boolean); // ["prices", job, use?]
+  if (parts[0] !== "prices" || parts.length < 2 || parts.length > 3) return null;
+  const segments = parts[1].split("-");
+  const format = segments[0] as RollFormat;
+  const process = segments[1] as Process;
+  if ((format !== "35mm" && format !== "120") || !["c41", "bw", "e6"].includes(process)) {
+    return null;
+  }
+  const frameSize = format === "120" && segments.length === 3 ? segments[2] : null;
+  const use = (parts[2] ?? "online") as JobPageUse;
+  if (!(JOB_PAGE_USES as readonly string[]).includes(use)) return null;
+  if (format === "35mm" && segments.length !== 2) return null;
+  if (format === "120" && segments.length !== 2 && segments.length !== 3) return null;
+  return { format, process, frameSize, use };
+}
+
+/** The finder's 120 detail grouping (plan 2.1), shared with the static
+ * job pages: labs split into those whose cheapest scan that does the job
+ * also keeps at least "Beyond 35mm" detail, the rest that can do the
+ * job, and labs whose scans all have unknown size. Sorted by total. */
+export interface JobGroups {
+  keeps: JobMatch[];
+  less: JobMatch[];
+  plain: JobMatch[];
+  unsized: JobMatch[];
+}
+
+export function groupByDetail(labs: Lab[], job: Job): JobGroups {
+  const is120DetailJob =
+    job.format === "120" &&
+    job.scan !== "none" &&
+    job.scan !== "cheapest" &&
+    (job.scan.startsWith("prints-") || job.scan === "biggest");
+  const byTotal = (a: JobMatch, b: JobMatch) =>
+    (a.total ?? Number.POSITIVE_INFINITY) - (b.total ?? Number.POSITIVE_INFINITY) ||
+    a.lab.name.localeCompare(b.lab.name);
+  const groups: JobGroups = { keeps: [], less: [], plain: [], unsized: [] };
+  for (const lab of labs) {
+    const match = matchJob(lab, job);
+    if (match.canDo) {
+      if (is120DetailJob) {
+        const strict = matchJob(lab, job, 1);
+        if (strict.canDo) groups.keeps.push(strict);
+        else groups.less.push(match);
+      } else {
+        groups.plain.push(match);
+      }
+      continue;
+    }
+    if (job.scan !== "none" && job.scan !== "cheapest") {
+      const candidates = scanCandidates(lab, job.format, job.process, job.frameSize);
+      if (candidates.length && candidates.every((q) => q.resolution?.mp == null)) {
+        groups.unsized.push(matchJob(lab, { ...job, scan: "cheapest" }));
+      }
+    }
+  }
+  groups.keeps.sort(byTotal);
+  groups.less.sort(byTotal);
+  groups.plain.sort(byTotal);
+  groups.unsized.sort(byTotal);
+  return groups;
+}

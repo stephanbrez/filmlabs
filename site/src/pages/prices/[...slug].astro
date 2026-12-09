@@ -1,0 +1,202 @@
+---
+// Static job pages (plan 2.6): /prices/<job>/<use> — a ranked list of
+// labs for one job, for search engines and agents. Pure static HTML:
+// every price, print size and detail level is text, readable without
+// JavaScript. The 120 detail groups and the "Size not published" group
+// match the finder (plan 2.1).
+import Base from "../../layouts/Base.astro";
+import { siteData } from "../../data";
+import {
+  JOB_PAGE_USES,
+  groupByDetail,
+  jobPagePaths,
+  jobPageUseToScan,
+  lastVerified,
+  parseJobPagePath,
+  type Job,
+  type JobPageUse,
+  type JobMatch,
+} from "../../lib/derive";
+import { dateText, money, priceText } from "../../lib/format";
+
+export function getStaticPaths() {
+  return jobPagePaths().map((path) => ({ params: { slug: path.replace(/^\/prices\//, "") } }));
+}
+
+const { slug } = Astro.params;
+const parsed = parseJobPagePath(`/prices/${slug}`);
+if (!parsed) throw new Error(`bad job page path: ${slug}`);
+const { format, process, frameSize, use } = parsed;
+
+const { city } = siteData;
+const job: Job = {
+  format,
+  frameSize,
+  process,
+  scan: jobPageUseToScan(use),
+};
+const PROCESS_LABEL = { c41: "C-41", bw: "B&W", e6: "E-6" } as const;
+const jobLabel = `${format} ${PROCESS_LABEL[process]}${frameSize ? ` · ${frameSize}` : ""}`;
+
+const USE_LEAD: Record<JobPageUse, string> = {
+  "develop-only": `${jobLabel} developing only`,
+  cheapest: `Cheapest ${jobLabel} develop and scan, any scan size`,
+  online: `Cheapest ${jobLabel} develop and scan for posting online`,
+  "prints-8x10": `Cheapest ${jobLabel} develop and scan for prints up to 8×10`,
+  "prints-11x14": `Cheapest ${jobLabel} develop and scan for prints up to 11×14`,
+  "prints-16x20": `Cheapest ${jobLabel} develop and scan for prints up to 16×20`,
+  "full-detail": `Cheapest ${jobLabel} develop and scan at full detail`,
+};
+
+const groups = groupByDetail(siteData.labs, job);
+const shown: JobMatch[] = [...groups.keeps, ...groups.less, ...groups.plain];
+const all = [...shown, ...groups.unsized];
+const checked = all
+  .map((m) => lastVerified(m.lab))
+  .filter((d): d is string => d != null)
+  .sort()
+  .at(-1);
+const checkedText = checked
+  ? new Intl.DateTimeFormat(city.locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(
+      new Date(`${checked}T00:00:00Z`),
+    )
+  : null;
+
+const cell = (m: JobMatch) => {
+  const res = m.scan?.resolution ?? null;
+  const print =
+    res?.print_size != null
+      ? `Prints to ${res.print_size[0]}×${res.print_size[1]}${res.confidence === "estimated" ? " (≈)" : ""}`
+      : res?.online === true
+        ? "Online only"
+        : res?.online === false
+          ? "Below online size"
+          : "Size not published";
+  return {
+    total: m.total != null ? priceText(m.total, m.kind, city.locale, city.currency) : "—",
+    breakdown:
+      m.scan?.devPart != null && m.scan?.scanPart != null
+        ? `dev ${money(m.scan.devPart, city.locale, city.currency)} + scan ${money(
+            m.scan.scanPart,
+            city.locale,
+            city.currency,
+          )}${m.scan.implied ? "*" : ""}`
+        : null,
+    option: m.scan?.scan.label ?? null,
+    print,
+    detail: res?.detail ?? "—",
+    file: res?.depth ?? (res?.confidence === "range" ? "8- or 16-bit" : "—"),
+    checked: lastVerified(m.lab) ? dateText(lastVerified(m.lab)!, city.locale) : "—",
+  };
+};
+
+const rows = (matches: JobMatch[]) =>
+  matches.map((m) => ({
+    slug: m.lab.slug,
+    name: m.lab.name,
+    area: m.lab.locations[0]?.area ?? "",
+    ...cell(m),
+  }));
+
+const sections: { heading: string | null; note: string | null; rows: ReturnType<typeof rows> }[] = [
+  {
+    heading: groups.keeps.length ? `Keeps 120&rsquo;s extra detail (${groups.keeps.length} labs)` : null,
+    note: null,
+    rows: rows(groups.keeps),
+  },
+  {
+    heading: groups.less.length ? `Less detail than a 35mm scan (${groups.less.length} labs)` : null,
+    note: groups.less.length
+      ? 'These scans hold less detail than a full 35mm scan of the same roll, so you lose what 120 offers. <a href="/guides/scans/120-detail/">Why →</a>'
+      : null,
+    rows: rows(groups.less),
+  },
+  { heading: null, note: null, rows: rows(groups.plain) },
+  {
+    heading: groups.unsized.length ? `Size not published (${groups.unsized.length} labs)` : null,
+    note: groups.unsized.length
+      ? "This lab doesn&rsquo;t publish scan sizes, so we can&rsquo;t say if it&rsquo;s enough."
+      : null,
+    rows: rows(groups.unsized),
+  },
+].filter((section) => section.rows.length);
+---
+<Base
+  description={`${USE_LEAD[use]} in ${city.name}: every lab's total, largest print, detail level and file depth, as static text.`}
+  title={`${USE_LEAD[use]} · filmlabs`}
+>
+  <article class="page guide">
+    <p class="back"><a href="/">← All labs</a></p>
+    <h1>{USE_LEAD[use]} in {city.name}</h1>
+    <p class="headline">
+      {checkedText ? `Prices checked ${checkedText}.` : "No dated prices yet."}
+      Totals are developing plus the scan, the cheapest way each lab sells it
+      (<a href="/guides/scans/how-labs-list-sizes/">how we compare</a>).
+    </p>
+
+    {sections.map((section) => (
+    <section>
+      {section.heading ? <h2 set:html={section.heading} /> : null}
+      {section.note ? <p class="meta" set:html={section.note} /> : null}
+      <div class="table-box">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">Lab</th>
+              <th scope="col">{city.area_label}</th>
+              <th scope="col" class="num">Total</th>
+              <th scope="col">Scan option</th>
+              <th scope="col">Largest print</th>
+              <th scope="col">Detail</th>
+              <th scope="col">File</th>
+              <th scope="col">Last checked</th>
+            </tr>
+          </thead>
+          <tbody>
+            {section.rows.map((row) => (
+              <tr>
+                <td><a href={`/labs/${row.slug}/`}>{row.name}</a></td>
+                <td>{row.area}</td>
+                <td class="num">
+                  {row.total}
+                  {row.breakdown ? <div class="cell-breakdown mono">{row.breakdown}</div> : null}
+                </td>
+                <td>{row.option ?? "—"}</td>
+                <td>{row.print}</td>
+                <td>{row.detail}</td>
+                <td class="mono">{row.file}</td>
+                <td class="meta">{row.checked}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ))}
+  {!all.length ? <p class="meta">No lab can do this job yet.</p> : null}
+
+  <p class="meta">
+    * scan price implied: bundle minus the lab&rsquo;s developing price. The
+    measures are defined on <a href="/guides/scans/">Understanding scans</a>; the
+    data is <a href="/data/labs.json">CC BY 4.0 JSON</a>.
+  </p>
+  </article>
+</Base>
+
+<style>
+
+<style>
+  .cell-breakdown {
+    display: block;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink-3);
+  }
+  section {
+    margin-bottom: var(--sp-5);
+  }
+  section h2 {
+    font-size: 20px;
+    margin: var(--sp-4) 0 var(--sp-2);
+  }
+</style>
