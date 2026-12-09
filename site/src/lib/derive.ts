@@ -347,6 +347,9 @@ export function scanCandidates(
 
 export const QUOTE_LEVELS = ["S", "M", "L", "XL", "unknown"] as const;
 
+/** Concrete 120 frame sizes; "all" in a variant expands to these (plan 6.2). */
+export const CONCRETE_FRAME_SIZES = ["645", "6x6", "6x7", "6x8", "6x9", "6x12", "6x17"] as const;
+
 /** The quote for every scan level of a job (plan 6.5.1). The quote for a
  * level is the cheapest purchase path among the options at that level;
  * when both a bundle and a separate path exist, the cheaper one wins and
