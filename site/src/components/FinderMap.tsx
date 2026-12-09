@@ -38,7 +38,9 @@ export default function FinderMap({ city, markers, locale, currency, selected, o
   const mapRef = useRef<MLMap | null>(null);
   const markerRefs = useRef<maplibregl.Marker[]>([]);
   const [ready, setReady] = useState(false);
-  const [supported] = useState(() => hasWebGL());
+  // SSR renders the normal container; WebGL is checked in the mount
+  // effect — a hydration-time branch would leave stale SSR markup.
+  const [supported, setSupported] = useState(true);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
 
@@ -52,7 +54,11 @@ export default function FinderMap({ city, markers, locale, currency, selected, o
   }, [markers]);
 
   useEffect(() => {
-    if (!container.current || mapRef.current || !supported) return;
+    if (!container.current || mapRef.current) return;
+    if (!hasWebGL()) {
+      setSupported(false);
+      return;
+    }
     const map = new maplibregl.Map({
       container: container.current,
       style: "https://tiles.openfreemap.org/styles/positron",
