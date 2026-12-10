@@ -65,7 +65,7 @@ def test_job_pages_show_facts_as_text(built: Path) -> None:
     assert "Prints to" in plain or "Size not published" in plain  # print sizes as text
     assert "Full detail" in plain or "Partial detail" in plain  # detail levels
     # A 120 print job page carries the two detail groups.
-    group = (built / "prices" / "120-c41-6x7" / "prints-8x10" / "index.html")
+    group = built / "prices" / "120-c41-6x7" / "prints-8x10" / "index.html"
     if group.exists():
         group_text = re.sub(r"<[^>]+>", " ", group.read_text(encoding="utf-8"))
         assert "Keeps 120" in group_text or "Less detail than a 35mm scan" in group_text

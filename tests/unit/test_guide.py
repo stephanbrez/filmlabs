@@ -113,9 +113,7 @@ def test_levels_cite_constants() -> None:
         # Beyond 35mm = P35 for every frame (plan 6.5.3); full detail is
         # that frame's area at R.
         assert values["beyond_35mm"] == pytest.approx(derive.P35_MP, abs=0.1)
-        assert values["full_detail"] == pytest.approx(
-            derive.full_detail_mp("120", frame), abs=0.1
-        )
+        assert values["full_detail"] == pytest.approx(derive.full_detail_mp("120", frame), abs=0.1)
 
 
 def test_detail_example_equals_derive() -> None:
