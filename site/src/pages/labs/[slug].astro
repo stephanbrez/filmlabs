@@ -274,7 +274,15 @@ function buildRows(format: RollFormat, process: Process, frameSize: string | nul
       detail,
       file,
       details: where,
-      sort: res.print_size != null ? PRINT_ORDER.get(printLabel(res.print_size))! : 99,
+      // Smallest print first (plan 2.4). A sized scan that fills no
+      // standard print is smaller than one that fills 4x6; only scans
+      // with no published size go last, on every table.
+      sort:
+        res.print_size != null
+          ? PRINT_ORDER.get(printLabel(res.print_size))! + 1
+          : res.mp != null
+            ? 0
+            : 99,
     });
   }
   rows.sort((a, b) => a.sort - b.sort);
@@ -732,9 +740,19 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
     font-weight: 700;
     margin: var(--sp-3) 0 var(--sp-2);
   }
+  .price-table {
+    /* Fixed layout so a long option label can't push the other columns
+       out of view; the Option column wraps instead (plan 2.4). */
+    table-layout: fixed;
+  }
+  .price-table th:first-child {
+    /* First row (thead) sets the fixed-layout column width. */
+    width: 34%;
+  }
   .price-table th[scope="row"] {
     font-weight: 500;
     text-align: left;
+    overflow-wrap: break-word;
   }
   .price-table .price {
     font-weight: 600;
