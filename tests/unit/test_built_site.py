@@ -14,6 +14,7 @@ import json
 import re
 import subprocess
 from pathlib import Path
+from typing import cast
 
 import pytest
 from pydantic import TypeAdapter
@@ -96,7 +97,7 @@ def test_every_job_page_and_data_file_is_linked(built: Path) -> None:
 
 def test_lab_json_validates_against_the_exported_schema(built: Path) -> None:
     schema = build_json_schema()
-    properties = set(schema["properties"])  # type: ignore[arg-type]
+    properties = set(cast("dict[str, object]", schema["properties"]))
     adapter = TypeAdapter(Lab)
     for lab_json in sorted((built / "labs").glob("*.json")):
         data = json.loads(lab_json.read_text(encoding="utf-8"))
