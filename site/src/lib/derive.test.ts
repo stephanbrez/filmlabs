@@ -14,6 +14,7 @@ import {
   priceChangeInfo,
   resolutionFor,
   resolutionLabel,
+  quoteForUse,
   scanCandidates,
   scanPriceFor,
   standardQuotes,
@@ -590,5 +591,61 @@ describe("standard quotes", () => {
     expect(m.canDo).toBe(true);
     expect(m.total).toBeNull();
     expect(m.devUnknown).toBe(true);
+  });
+});
+
+describe("120 detail grouping (plan 2.1)", () => {
+  // Mirrors tests/unit/test_derive.py::detail_group_lab.
+  const groupLab: Lab = {
+    slug: "group-lab",
+    name: "Group Lab",
+    status: "open",
+    locations: [{ address: "1 Test St", area: "brooklyn" }],
+    delivery: [],
+    developing: [{ format: "120", process: "c41", price: [reading(10, "2026-12-08")] }],
+    roll_scans: [
+      {
+        label: "Small",
+        formats: ["120"],
+        processes: ["c41"],
+        includes_dev: true,
+        billing: "per_roll",
+        file_type: "tiff",
+        bit_depth: 8,
+        resolution: { file_size_mb: 33 }, // 11 MP on 6x6: 8x10, "Less detail"
+        price: [reading(20, "2026-12-08")],
+      },
+      {
+        label: "Large",
+        formats: ["120"],
+        processes: ["c41"],
+        includes_dev: true,
+        billing: "per_roll",
+        file_type: "tiff",
+        bit_depth: 8,
+        resolution: { file_size_mb: 78 }, // 26 MP on 6x6: 11x14, "Beyond 35mm"
+        price: [reading(22, "2026-12-08")],
+      },
+    ],
+    specialty_scans: [],
+    processing_equipment: [],
+  };
+  const job120 = job({ format: "120", frameSize: "6x6", scan: "prints-8x10" });
+
+  it("quoteForUse picks the cheapest beyond-35mm scan for group 1", () => {
+    const plain = quoteForUse(groupLab, "120", "c41", "6x6", "prints-8x10");
+    expect(plain?.option?.label).toBe("Small");
+    expect(plain?.total).toBe(20);
+    const strict = quoteForUse(groupLab, "120", "c41", "6x6", "prints-8x10", 1);
+    expect(strict?.option?.label).toBe("Large");
+    expect(strict?.total).toBe(22);
+    expect(quoteForUse(groupLab, "120", "c41", "6x6", "biggest", 1)).toEqual(
+      quoteForUse(groupLab, "120", "c41", "6x6", "biggest"),
+    );
+  });
+  it("matchJob honours minDetailRank", () => {
+    const m = matchJob(groupLab, job120, 1);
+    expect(m.total).toBe(22);
+    expect(m.scan?.scan.label).toBe("Large");
   });
 });

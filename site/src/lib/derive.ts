@@ -800,6 +800,33 @@ export const ALL_SCAN_USES = [...SCAN_USES, ...PRINT_USES];
 /** Concrete 120 frame sizes; "all" in a variant expands to these (plan 6.2). */
 export const CONCRETE_FRAME_SIZES = ["645", "6x6", "6x7", "6x8", "6x9", "6x12", "6x17"] as const;
 
+/** Whether a scan quote qualifies for a use (plan 6.5.1); exported for
+ * the finder's 120 detail grouping (plan 2.1). */
+export function qualifiesForUse(quote: Quote, use: string): boolean {
+  return qualifies(quote, use);
+}
+
+/** The quote for a use among scans that also reach a detail level
+ * (plan 2.1's 120 grouping): the finder's "Keeps 120's extra detail"
+ * group shows each lab's cheapest scan that fills the print *and* is at
+ * least "Beyond 35mm" (rank >= 1). Mirrors quote_for_use in Python. */
+export function quoteForUse(
+  lab: Lab,
+  format: string,
+  process: Process,
+  frameSize: string | null,
+  use: string,
+  minDetailRank = 0,
+): Quote | null {
+  const candidates = scanCandidates(lab, format, process, frameSize).filter(
+    (q) =>
+      qualifies(q, use) &&
+      q.resolution?.detail != null &&
+      DETAIL_RANK[q.resolution.detail] >= minDetailRank,
+  );
+  return bestQuote(candidates, use === "biggest");
+}
+
 /** Whether a scan quote qualifies for a use (plan 6.5.1): by its 6.5.3
  * measures, lower reading. Every scan qualifies for *cheapest, any
  * size*; options with no size qualify for no other use. */
@@ -944,7 +971,7 @@ export interface JobMatch {
   turnaround: string | null;
 }
 
-export function matchJob(lab: Lab, job: Job): JobMatch {
+export function matchJob(lab: Lab, job: Job, minDetailRank = 0): JobMatch {
   const quotes = standardQuotes(lab, job.format, job.process, job.frameSize);
   const devQuote = quotes.dev_only;
   const dev = devQuote?.total ?? null;
@@ -978,8 +1005,13 @@ export function matchJob(lab: Lab, job: Job): JobMatch {
     };
   }
 
-  // The use's quote; biggest has already taken the 6.5 ordering.
-  const quote = quotes[job.scan];
+  // The use's quote; biggest has already taken the 6.5 ordering. With
+  // minDetailRank, only scans at that detail level qualify (plan 2.1's
+  // 120 grouping).
+  const quote =
+    minDetailRank === 0
+      ? quotes[job.scan]
+      : quoteForUse(lab, job.format, job.process, job.frameSize, job.scan, minDetailRank);
   if (!quote) return noMatch();
   if (quote.total == null) {
     // Only unknown-dev options with no dev price: can do it, no total.

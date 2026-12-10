@@ -375,3 +375,16 @@
 .finder-line {
   margin-top: var(--sp-2);
 }
+
+/* 120 detail groups and "Size not published" (plan 2.1). */
+.group-heading {
+  font-size: 18px;
+  font-weight: 700;
+  margin: var(--sp-4) 0 var(--sp-2);
+}
+.group-heading .meta {
+  font-weight: 400;
+}
+.group-heading + .meta {
+  margin-bottom: var(--sp-2);
+}
