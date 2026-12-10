@@ -764,6 +764,23 @@ function optionQuote(
   };
 }
 
+/** The quote for one scan option under one purchase path (plan 6.5.1);
+ * null when the scan is sold separately and the lab has no developing
+ * price (the lab page still shows the option, with "—"). */
+export function optionQuoteFor(
+  lab: Lab,
+  scan: RollScan,
+  format: string,
+  process: Process,
+  frameSize: string | null = null,
+): Quote | null {
+  const dev = devPriceFor(lab, format, process);
+  const devReading = dev?.price.length ? currentPrice(dev.price) : null;
+  const turnaround = dev?.turnaround ?? null;
+  const resolution = resolutionFor(scan, format, frameSize);
+  return optionQuote(scan, format, process, frameSize, resolution, devReading, turnaround);
+}
+
 /** One quote per per-roll scan option that can do the job. */
 export function scanCandidates(
   lab: Lab,
