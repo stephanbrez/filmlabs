@@ -83,19 +83,9 @@ export default function LabCard({ match, job, city, now, position, selected, use
                 <span class="badge badge-closed">Can't do this job</span>
               ) : (
                 <>
-                  <span
-                    class="price total"
-                    title={
-                      match.devUnknown
-                        ? "May exclude developing: the lab doesn't say whether the scan price includes it"
-                        : match.total == null
-                          ? "Total can't be computed from published prices"
-                          : undefined
-                    }
-                  >
+                  <span class="price total">
                     {total}
-                    {match.devUnknown ? <span aria-hidden="true"> ⓘ</span> : null}
-                    {match.devUnknown ? <span class="sr-only"> (may exclude developing)</span> : null}
+                    {match.devUnknown ? <span class="meta"> · may exclude developing</span> : null}
                   </span>
                   {match.total != null && match.kind === "from" ? (
                     <span class="meta">lab publishes only a minimum</span>
@@ -111,9 +101,8 @@ export default function LabCard({ match, job, city, now, position, selected, use
             {match.scan ? <span>{match.scan.scan.label}</span> : <span>develop only</span>}
             {match.scan ? <span class="meta-sep">·</span> : null}
             {marker?.text ? (
-              <a class="mono size-marker" href={marker.href} title={marker.title ?? undefined}>
+              <a class="mono size-marker" href={marker.href}>
                 {marker.text}
-                <span aria-hidden="true"> ⓘ</span>
               </a>
             ) : match.scan ? (
               <span class="mono">

@@ -755,11 +755,11 @@ function TableView({ matches, city }: { matches: JobMatch[]; city: SiteData["cit
                     <span class="meta">develop only</span>
                   )}
                 </td>
-                <td class="num" title={m.devUnknown ? "May exclude developing" : undefined}>
+                <td class="num">
                   {m.total != null ? (
                     <>
                       {priceText(m.total, m.kind, city.locale, city.currency)}
-                      {m.devUnknown ? <span aria-hidden="true"> ⓘ</span> : null}
+                      {m.devUnknown ? <span class="meta"> · may exclude developing</span> : null}
                     </>
                   ) : (
                     "—"
