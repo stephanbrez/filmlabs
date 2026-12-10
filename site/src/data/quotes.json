@@ -56443,83 +56443,83 @@
       },
       "35mm|any|c41|online": {
         "canDo": true,
-        "total": 5.0,
+        "total": 18.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 9.0,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Develop + XL scan (6048x4011 px, 145 MB TIFF)"
+        "scanLabel": "Develop + Standard scan (3024x2005 px, 1-2 MB JPEG)"
       },
       "35mm|any|c41|cheapest": {
         "canDo": true,
-        "total": 5.0,
+        "total": 18.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 9.0,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Develop + XL scan (6048x4011 px, 145 MB TIFF)"
+        "scanLabel": "Develop + Standard scan (3024x2005 px, 1-2 MB JPEG)"
       },
       "35mm|any|c41|full-detail": {
-        "canDo": true,
-        "total": 5.0,
+        "canDo": false,
+        "total": null,
         "kind": "exact",
         "devUnknown": false,
         "dev": 9.0,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Develop + XL scan (6048x4011 px, 145 MB TIFF)"
+        "path": null,
+        "implied": false,
+        "scanLabel": null
       },
       "35mm|any|c41|biggest": {
         "canDo": true,
-        "total": 5.0,
+        "total": 22.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 9.0,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Develop + XL scan (6048x4011 px, 145 MB TIFF)"
+        "scanLabel": "Develop + Large scan (3024x2005 px, 18-20 MB TIFF)"
       },
       "35mm|any|c41|prints-4x6": {
         "canDo": true,
-        "total": 5.0,
+        "total": 18.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 9.0,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Develop + XL scan (6048x4011 px, 145 MB TIFF)"
+        "scanLabel": "Develop + Standard scan (3024x2005 px, 1-2 MB JPEG)"
       },
       "35mm|any|c41|prints-5x7": {
         "canDo": true,
-        "total": 5.0,
+        "total": 18.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 9.0,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Develop + XL scan (6048x4011 px, 145 MB TIFF)"
+        "scanLabel": "Develop + Standard scan (3024x2005 px, 1-2 MB JPEG)"
       },
       "35mm|any|c41|prints-8x10": {
-        "canDo": true,
-        "total": 5.0,
+        "canDo": false,
+        "total": null,
         "kind": "exact",
         "devUnknown": false,
         "dev": 9.0,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Develop + XL scan (6048x4011 px, 145 MB TIFF)"
+        "path": null,
+        "implied": false,
+        "scanLabel": null
       },
       "35mm|any|c41|prints-11x14": {
-        "canDo": true,
-        "total": 5.0,
+        "canDo": false,
+        "total": null,
         "kind": "exact",
         "devUnknown": false,
         "dev": 9.0,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Develop + XL scan (6048x4011 px, 145 MB TIFF)"
+        "path": null,
+        "implied": false,
+        "scanLabel": null
       },
       "35mm|any|c41|prints-16x20": {
         "canDo": false,

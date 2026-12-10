@@ -16,13 +16,12 @@ notes: >-
   C-41 developing for 35mm, 120 and 110 (110 not in our format list yet).
   Scan tiers are 35mm only at this time; the site's tier table sits under
   its "35mm Develop + Scan" heading, so every tier includes developing.
-  XL tier: $5 plus $1 per frame, 145 MB TIFF at 6048x4011. 4x6 glossy
+  4x6 glossy
   prints from a develop + scan order: $12 (24-exp roll) / $18 (36-exp);
   custom prints from in-house scans 60 cents per print ($6 minimum).
   Same-day turnaround rush: +$8 per roll. Continuous archival sleeving
   $1 per roll; negatives held two weeks after scans are sent. Also a
   film retail shop and SLR workshop inside the Bushwick gallery space.
-  XL scan tier is priced as $5 plus $1 per frame.
 
 prices_as_of:
   date: 2026-12-08
@@ -67,13 +66,16 @@ roll_scans:
       pixels: [3024, 2005]
       file_size_mb: 18
     price: 22
-  - label: Develop + XL scan (6048x4011 px, 145 MB TIFF)
-    formats: [35mm]
-    processes: [c41]
-    includes_dev: true
-    billing: per_roll
-    file_type: tiff
-    resolution:
-      pixels: [6048, 4011]
-      file_size_mb: 145
-    price: 5
+
+# The XL scan is sold as $5 base + $1 per frame (lab website, 2026-12-08;
+# scrape was incomplete). Per-frame pricing has no roll-scan shape (plan
+# 6.6 rule 6), so it lives here and stays out of the roll comparison.
+specialty_scans:
+  - type: other
+    label: XL scan (6048x4011 px, 145 MB TIFF, + developing)
+    scanner: noritsu-hs-1800
+    billing: per_frame
+    variants:
+      - formats: [35mm]
+        price: 1
+    notes: $5 base plus $1 per frame; includes developing. 145 MB TIFF at 6048x4011 px.
