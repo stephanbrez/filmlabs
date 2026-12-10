@@ -8,6 +8,8 @@ every generated value independently through derive and compare.
 from pathlib import Path
 from typing import cast
 
+import pytest
+
 from filmlabs import derive
 from filmlabs.export import _published_size_text, build_guide_json
 from filmlabs.schema import Lab, ResolutionSpec
@@ -37,8 +39,11 @@ def option_row(lab: Lab, label: str, film_format: str) -> dict[str, object]:
         "mp_high": resolution.mp_high,
         "confidence": resolution.confidence,
         "rule": resolution.rule,
-        "size_class": resolution.size_class,
-        "size_class_high": resolution.size_class_high,
+        "online": resolution.online,
+        "print_size": resolution.print_size,
+        "print_size_high": resolution.print_size_high,
+        "effective_dpi": resolution.effective_dpi,
+        "detail": resolution.detail,
         "depth": resolution.depth,
     }
 
@@ -82,7 +87,7 @@ def test_depth_example_equals_derive() -> None:
     assert round(size16 / mp16, 2) == 5.92
 
 
-def test_jpeg_example_same_pixels_same_class() -> None:
+def test_jpeg_example_same_pixels_same_measures() -> None:
     guide = build_guide_json(ROOT / "data")
     west = next(lab for _, lab in labs() if lab.name == "West Lab")
     jpeg = cast(dict[str, object], guide["jpeg_example"])
@@ -91,9 +96,24 @@ def test_jpeg_example_same_pixels_same_class() -> None:
     assert small == option_row(west, "Develop + Standard scan (3024x2005 px, 1-2 MB JPEG)", "35mm")
     assert large == option_row(west, "Develop + Medium scan (3024x2005 px, 4-6 MB JPEG)", "35mm")
     assert small["mp"] == large["mp"]  # the pixels are the same
-    assert small["size_class"] == large["size_class"] == "M"
+    assert small["print_size"] == large["print_size"] == (5, 7)
     # The file sizes differ and never decided the class (plan 6.5.2 S7).
     assert small["file_size_mb"] != large["file_size_mb"]
+
+
+def test_levels_cite_constants() -> None:
+    guide = build_guide_json(ROOT / "data")
+    levels = cast(dict[str, object], guide["levels"])
+    assert levels["online_width_px"] == derive.ONLINE_WIDTH_PX == 1080
+    assert levels["reference_dpi"] == derive.DETAIL_REFERENCE_DPI == 4000
+    assert levels["p35_mp"] == pytest.approx(21.4, abs=0.1)
+    min_mp = cast(dict[str, dict[str, float]], levels["min_mp_120"])
+    assert min_mp["6x7"]["full_detail"] == pytest.approx(96.5, abs=0.1)
+    for frame, values in min_mp.items():
+        # Beyond 35mm = P35 for every frame (plan 6.5.3); full detail is
+        # that frame's area at R.
+        assert values["beyond_35mm"] == pytest.approx(derive.P35_MP, abs=0.1)
+        assert values["full_detail"] == pytest.approx(derive.full_detail_mp("120", frame), abs=0.1)
 
 
 def test_translation_rows_match_derive() -> None:
@@ -107,12 +127,13 @@ def test_translation_rows_match_derive() -> None:
         assert row["mp"] == resolution.mp
         assert row["confidence"] == resolution.confidence
         assert row["rule"] == resolution.rule
-        assert row["size_class"] == resolution.size_class
-        assert row["size_class_high"] == resolution.size_class_high
+        assert row["print_size"] == resolution.print_size
+        assert row["detail"] == resolution.detail
+        assert row["online"] == resolution.online
         assert row["depth"] == resolution.depth
 
 
-def test_finder_line_quotes_real_labels_and_class() -> None:
+def test_finder_line_quotes_real_labels_and_print_size() -> None:
     guide = build_guide_json(ROOT / "data")
     line = cast(str | None, guide["finder_line"])
     assert line is not None
@@ -122,5 +143,5 @@ def test_finder_line_quotes_real_labels_and_class() -> None:
         label = chunk.split("\u201d")[0]
         assert label in labels, f"{label!r} is not a real scan label"
         assert label in line
-    # The claimed class holds for both named labs' quoted options.
-    assert "are both class" in line
+    # The claimed print size holds for both named labs' quoted options.
+    assert "both print to" in line

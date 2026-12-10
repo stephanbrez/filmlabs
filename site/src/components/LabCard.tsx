@@ -50,15 +50,16 @@ export default function LabCard({ match, job, city, now, position, selected, use
     }
   }
 
-  // Size class marker with its confidence and megapixels, and the file
-  // depth, per plan 2.1/2.2. The marker carries its conversion ("Lab
-  // lists: ... -> M") and links to the matching scan guide page; the
-  // raw file size is not shown: compressed files make it misleading
-  // (plan 6.5.2).
+  // Measures marker with its confidence and megapixels, the detail
+  // level, and the file depth, per plan 2.1/2.2. The marker carries its
+  // conversion ("Lab lists: ... -> MP") and links to the matching scan
+  // guide page; the raw file size is not shown: compressed files make
+  // it misleading (plan 6.5.2).
   const resolution = match.scan?.resolution ?? null;
   const marker = match.scan
     ? classMarker(match.scan.scan, job.format, job.frameSize)
     : null;
+  const detail = resolution?.detail ?? null;
   const depth = resolution?.depth ?? null;
 
   return (
@@ -116,6 +117,7 @@ export default function LabCard({ match, job, city, now, position, selected, use
                 —<span aria-hidden="true"> ⓘ</span>
               </span>
             ) : null}
+            {detail ? <span class="mono">{detail}</span> : null}
             {depth ? <span class="mono">{depth}</span> : null}
             <span class="meta-sep">·</span>
             <span>{turnaroundText(match.turnaround)}</span>

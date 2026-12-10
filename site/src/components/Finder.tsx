@@ -27,11 +27,11 @@ const PROCESSES: { value: Process; label: string }[] = [
 
 const SCAN_CHOICES: { value: ScanChoice; label: string }[] = [
   { value: "none", label: "None" },
-  { value: "cheapest", label: "Cheapest" },
-  { value: "best", label: "Best" },
-  { value: ">=M", label: "≥ M" },
-  { value: ">=L", label: "≥ L" },
-  { value: ">=XL", label: "≥ XL" },
+  { value: "online", label: "Online" },
+  { value: "cheapest", label: "Cheapest, any size" },
+  { value: "full-detail", label: "Full detail" },
+  { value: "biggest", label: "Biggest" },
+  { value: "prints-8x10", label: "Prints 8×10" },
 ];
 
 const FRAME_SIZES = ["645", "6x6", "6x7", "6x9"] as const;
@@ -79,9 +79,9 @@ interface State {
 function parseState(search: string): State {
   const p = new URLSearchParams(search);
   const format = (p.get("f") === "120" ? "120" : "35mm") as RollFormat;
-  const scanRaw = p.get("s") ?? "cheapest";
+  const scanRaw = p.get("s") ?? "online";
   const scan = (
-    SCAN_CHOICES.some((c) => c.value === scanRaw) ? scanRaw : "cheapest"
+    SCAN_CHOICES.some((c) => c.value === scanRaw) ? scanRaw : "online"
   ) as ScanChoice;
   const process = (PROCESSES.some((c) => c.value === p.get("p")) ? p.get("p") : "c41") as Process;
   const view = (["list", "map", "table"].includes(p.get("view") ?? "") ? p.get("view") : "list") as State["view"];
@@ -126,7 +126,7 @@ function stateToQuery(state: State): string {
 // Preact hydration does not patch attributes, so URL state applied in
 // the initializer would leave stale SSR markup (pressed buttons, view).
 const DEFAULT_STATE: State = {
-  job: { format: "35mm", frameSize: null, process: "c41", scan: "cheapest" },
+  job: { format: "35mm", frameSize: null, process: "c41", scan: "online" },
   sort: "total",
   depth: null,
   area: null,
@@ -278,10 +278,14 @@ export default function Finder({ data }: { data: SiteData }) {
     state.job.scan === "none"
       ? "no scan"
       : state.job.scan === "cheapest"
-        ? "cheapest scan"
-        : state.job.scan === "best"
-          ? "best scan"
-          : `scan ≥ ${state.job.scan.slice(2)}`,
+        ? "cheapest scan, any size"
+        : state.job.scan === "online"
+          ? "posting online"
+          : state.job.scan === "full-detail"
+            ? "full detail"
+            : state.job.scan === "biggest"
+              ? "biggest scan"
+              : `prints up to ${state.job.scan.slice("prints-".length).replace("x", "×")}`,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -555,7 +559,7 @@ function TableView({ matches, city }: { matches: JobMatch[]; city: SiteData["cit
                   {m.scan ? (
                     <>
                       {m.scan.scan.label}
-                      {m.scan.resolution?.size_class ? (
+                      {m.scan.resolution?.online != null ? (
                         <span class="meta"> · {resolutionLabel(m.scan.resolution)}</span>
                       ) : (
                         <span class="meta"> · size not published</span>

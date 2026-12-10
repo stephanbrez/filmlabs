@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
-  CLASS_RANK,
+  DETAIL_BEYOND_35MM,
+  DETAIL_FULL,
+  DETAIL_LESS_THAN_35MM,
+  DETAIL_PARTIAL,
+  P35_MP,
   bitsPerChannel,
   deriveResolution,
+  fullDetailMp,
   hasSpecialty,
   lastVerified,
   matchJob,
@@ -11,7 +16,6 @@ import {
   resolutionLabel,
   scanCandidates,
   scanPriceFor,
-  sizeClass,
   standardQuotes,
   type Job,
 } from "./derive";
@@ -82,19 +86,41 @@ const job = (patch: Partial<Job> = {}): Job => ({
   format: "35mm",
   frameSize: null,
   process: "c41",
-  scan: "cheapest",
+  scan: "online",
   ...patch,
 });
 
-describe("size classes", () => {
-  it("matches the plan 6.5 table", () => {
-    expect(sizeClass(3.9, "35mm")).toBe("S");
-    expect(sizeClass(4, "35mm")).toBe("M");
-    expect(sizeClass(11.9, "35mm")).toBe("M");
-    expect(sizeClass(12, "35mm")).toBe("L");
-    expect(sizeClass(30, "35mm")).toBe("XL");
-    expect(sizeClass(60, "120")).toBe("XL");
-    expect(sizeClass(10, "4x5")).toBeNull();
+describe("scan levels (plan 6.5.3)", () => {
+  it("online level needs a 1080 px short side", () => {
+    expect(deriveResolution({ pixels: [1620, 1080] }, "35mm", ["35mm"], null, null).online).toBe(
+      true,
+    );
+    const below = deriveResolution({ pixels: [1600, 1079] }, "35mm", ["35mm"], null, null);
+    expect(below.online).toBe(false);
+    expect(below.print_size).toBeNull();
+    expect(below.detail).toBe(DETAIL_PARTIAL);
+    expect(deriveResolution({ not_published: "tier name only" }, "35mm", ["35mm"], null, null).online).toBeNull();
+  });
+  it("largest print is judged at 300 DPI", () => {
+    expect(deriveResolution({ pixels: [4000, 6000] }, "35mm", ["35mm"], null, null).print_size).toEqual([11, 14]);
+    // Online but no standard print: 1440x1080 fills nothing at 300 DPI.
+    const onlineOnly = deriveResolution({ pixels: [1440, 1080] }, "35mm", ["35mm"], null, null);
+    expect(onlineOnly.print_size).toBeNull();
+    expect(onlineOnly.online).toBe(true);
+  });
+  it("detail levels: full, partial, beyond 35mm, less than 35mm", () => {
+    expect(deriveResolution({ dpi: 4000 }, "35mm", ["35mm"], null, null).detail).toBe(DETAIL_FULL);
+    expect(deriveResolution({ dpi: 2000 }, "35mm", ["35mm"], null, null).detail).toBe(DETAIL_PARTIAL);
+    expect(deriveResolution({ dpi: 2000 }, "120", ["120"], null, null, "6x9").detail).toBe(
+      DETAIL_BEYOND_35MM,
+    );
+    expect(deriveResolution({ dpi: 2000 }, "120", ["120"], null, null, "6x6").detail).toBe(
+      DETAIL_LESS_THAN_35MM,
+    );
+  });
+  it("P35 and the 6x7 full-detail minimum", () => {
+    expect(P35_MP).toBeCloseTo(21.4, 1);
+    expect(fullDetailMp("120", "6x7")).toBeCloseTo(96.5, 1);
   });
 });
 
@@ -113,16 +139,18 @@ describe("size and depth from a resolution spec", () => {
       mp: expect.closeTo(6.063, 3),
       confidence: "exact",
       rule: "S1",
-      size_class: "M",
+      print_size: [5, 7],
+      online: true,
     });
-    expect(derive({ megapixels: 6.1 })).toMatchObject({ confidence: "exact", size_class: "M" });
+    expect(derive({ megapixels: 6.1 })).toMatchObject({ confidence: "exact", print_size: [5, 7] });
   });
   it("S2: short side converts for every frame size", () => {
     expect(derive({ short_side_px: 1000 })).toMatchObject({
       mp: expect.closeTo(1.5, 3),
       confidence: "converted",
       rule: "S2",
-      size_class: "S",
+      online: false,
+      print_size: null,
     });
     expect(derive({ short_side_px: 1000 }, "120", null, null, "6x6")).toMatchObject({
       mp: expect.closeTo(1.0, 3),
@@ -134,7 +162,8 @@ describe("size and depth from a resolution spec", () => {
       mp: expect.closeTo(7.7, 0.05),
       confidence: "converted",
       rule: "S3",
-      size_class: "M",
+      print_size: [5, 7],
+      effective_dpi: 2400,
     });
   });
   it("S4: another frame shape keeps the short side, estimated", () => {
@@ -143,11 +172,15 @@ describe("size and depth from a resolution spec", () => {
       rule: "S4",
       confidence: "estimated",
       mp: expect.closeTo(20.18, 0.01),
-      size_class: "M",
+      detail: DETAIL_LESS_THAN_35MM,
     });
     // Same-shape frames fall under S1: 6x9 is 3:2 like 35mm.
     const six9 = derive({ pixels: [4492, 6774] }, "120", null, null, "6x9");
-    expect(six9).toMatchObject({ rule: "S1", confidence: "exact", size_class: "L" });
+    expect(six9).toMatchObject({
+      rule: "S1",
+      confidence: "exact",
+      detail: DETAIL_BEYOND_35MM,
+    });
   });
   it("S6: TIFF file size, range without depth, one reading with depth", () => {
     expect(derive({ file_size_mb: 48 }, "35mm", "tiff", null)).toMatchObject({
@@ -155,8 +188,8 @@ describe("size and depth from a resolution spec", () => {
       mp_high: 16,
       confidence: "range",
       rule: "S6",
-      size_class: "M",
-      size_class_high: "L",
+      print_size: [5, 7],
+      print_size_high: [8, 10],
       depth: "TIFF, depth unknown",
     });
     expect(derive({ file_size_mb: 48 }, "35mm", "tiff", 8)).toMatchObject({
@@ -172,7 +205,9 @@ describe("size and depth from a resolution spec", () => {
   it("S7: JPEG and raw file sizes never set size", () => {
     expect(derive({ file_size_mb: 20 }, "35mm", "jpeg", null)).toMatchObject({
       mp: null,
-      size_class: null,
+      print_size: null,
+      online: null,
+      detail: null,
       rule: "S7",
     });
     expect(derive({ file_size_mb: 20 }, "35mm", "raw", null)).toMatchObject({ depth: "raw" });
@@ -196,7 +231,7 @@ describe("size and depth from a resolution spec", () => {
     // D3: 6774x4492 px is 30.43 MP; 90 MB -> ~2.96 bytes/px = 8-bit.
     expect(derive({ pixels: [6774, 4492], file_size_mb: 90 }, "35mm", "tiff", null)).toMatchObject({
       depth: "8-bit TIFF",
-      size_class: "XL",
+      print_size: [11, 14],
     });
     expect(derive({ pixels: [6774, 4492], file_size_mb: 180 }, "35mm", "tiff", null)).toMatchObject({
       depth: "16-bit TIFF",
@@ -216,11 +251,13 @@ describe("size and depth from a resolution spec", () => {
     expect(bitsPerChannel(null)).toBeNull();
   });
   it("resolutionLabel marks confidence (plan 2.2)", () => {
-    expect(resolutionLabel(derive({ pixels: [3024, 2005] }))).toBe("M · 6.1 MP");
-    expect(resolutionLabel(derive({ pixels: [4492, 6774] }, "120", null, null, "6x6"))).toBe("≈M");
+    expect(resolutionLabel(derive({ pixels: [3024, 2005] }))).toBe("Prints to 5×7 · 6.1 MP");
+    expect(resolutionLabel(derive({ pixels: [4492, 6774] }, "120", null, null, "6x6"))).toBe(
+      "≈ Prints to 11×14",
+    );
     expect(
       resolutionLabel(derive({ file_size_mb: 48 }, "35mm", "tiff", null)),
-    ).toBe("M–L");
+    ).toBe("Prints to 5×7–8×10");
   });
 });
 
@@ -232,7 +269,7 @@ describe("job totals", () => {
   });
 
   it("scan including dev is the scan price alone", () => {
-    const m = matchJob(lab, job());
+    const m = matchJob(lab, job({ scan: "cheapest" }));
     expect(m.total).toBe(18);
     expect(m.scan?.scan.label).toBe("Standard");
   });
@@ -249,14 +286,14 @@ describe("job totals", () => {
         { ...lab.roll_scans[0], includes_dev: "unknown" as const },
       ],
     };
-    const m = matchJob(lab2, job());
+    const m = matchJob(lab2, job({ scan: "cheapest" }));
     expect(m.total).toBe(26);
     expect(m.devUnknown).toBe(true);
   });
 
-  it("at least size class M filters by class", () => {
-    const m = matchJob(lab, job({ format: "120", process: "c41", scan: ">=L" }));
-    // 50 MB 48-bit TIFF = 8.33 MP → S for 120 → no option qualifies.
+  it("prints use filters by print size", () => {
+    const m = matchJob(lab, job({ format: "120", process: "c41", scan: "prints-8x10" }));
+    // 50 MB 48-bit TIFF = 8.33 MP on 6x6 → prints to 5x7 only.
     expect(m.canDo).toBe(false);
   });
 
@@ -376,7 +413,7 @@ describe("resolution for scans", () => {
   it("uses the smallest variant pixels", () => {
     const res = resolutionFor(lab.roll_scans[1], "120");
     expect(res?.mp).toBeCloseTo(8.33, 1);
-    expect(res?.size_class).toBe("M");
+    expect(res?.print_size).toEqual([5, 7]);
   });
   it("uses the chosen frame size's published pixels", () => {
     const scan: RollScan = {
@@ -393,9 +430,6 @@ describe("resolution for scans", () => {
     // Without a frame size the option-level file-size reading is used.
     expect(resolutionFor(scan, "120")?.mp).toBeCloseTo(8.33, 1);
     expect(resolutionFor(scan, "120")?.confidence).toBe("estimated");
-  });
-  it("ranks classes", () => {
-    expect(CLASS_RANK).toEqual({ S: 0, M: 1, L: 2, XL: 3 });
   });
 });
 
@@ -441,15 +475,17 @@ const crcLab: Lab = {
 describe("standard quotes", () => {
   it("prices the CRC worked example via the separate path", () => {
     const quotes = standardQuotes(crcLab, "35mm", "c41");
-    // 4.5 MB JPEG sets no size (S7), so the quote sits at "unknown"
-    // until the data sweep records the lab's pixel dimensions.
-    const quote = quotes.unknown;
+    // 4.5 MB JPEG sets no size (S7), so only *cheapest scan, any size*
+    // can quote it; uses that need a size have none.
+    const quote = quotes.cheapest;
     expect(quote?.total).toBe(18.5);
     expect(quote?.path).toBe("separate");
     expect(quote?.devPart).toBe(8.5);
     expect(quote?.scanPart).toBe(10);
     expect(quote?.implied).toBe(false);
     expect(quote?.otherTotal).toBe(18.9); // the bundle, kept for the note
+    expect(quotes.online).toBeNull();
+    expect(quotes.biggest).toBeNull();
   });
   it("marks the bundle's scan part as implied", () => {
     const bundle = scanCandidates(crcLab, "35mm", "c41").find((q) => q.path === "bundle");
@@ -466,11 +502,11 @@ describe("standard quotes", () => {
         { ...crcLab.roll_scans[1] },
       ],
     };
-    const m = matchJob(lab2, job());
+    const m = matchJob(lab2, job({ scan: "cheapest" }));
     expect(m.total).toBe(12);
     expect(m.scan?.path).toBe("bundle");
   });
-  it("best picks the highest size class, not the most expensive option", () => {
+  it("biggest picks the largest print, not the most expensive option", () => {
     const lab2: Lab = {
       ...crcLab,
       roll_scans: [
@@ -482,7 +518,7 @@ describe("standard quotes", () => {
           billing: "per_roll",
           file_type: "tiff",
           bit_depth: 8,
-          resolution: { file_size_mb: 9 }, // 3 MP -> S
+          resolution: { file_size_mb: 9 }, // 3 MP, prints to 4x6
           price: [reading(10, "2026-12-08")],
         },
         {
@@ -493,17 +529,17 @@ describe("standard quotes", () => {
           billing: "per_roll",
           file_type: "tiff",
           bit_depth: 8,
-          resolution: { file_size_mb: 48 }, // 16 MP -> M
+          resolution: { file_size_mb: 48 }, // 16 MP, prints to 8x10
           price: [reading(20, "2026-12-08")],
         },
       ],
     };
-    expect(matchJob(lab2, job()).total).toBe(10);
-    const best = matchJob(lab2, job({ scan: "best" }));
-    expect(best.scan?.scan.label).toBe("Pricier large");
-    expect(best.total).toBe(20);
+    expect(matchJob(lab2, job({ scan: "cheapest" })).total).toBe(10);
+    const biggest = matchJob(lab2, job({ scan: "biggest" }));
+    expect(biggest.scan?.scan.label).toBe("Pricier large");
+    expect(biggest.total).toBe(20);
   });
-  it("at least class M takes the lowest total among M and up", () => {
+  it("prints use takes the lowest total among scans that fill the print", () => {
     const lab2: Lab = {
       ...crcLab,
       roll_scans: [
@@ -515,7 +551,7 @@ describe("standard quotes", () => {
           billing: "per_roll",
           file_type: "tiff",
           bit_depth: 8,
-          resolution: { file_size_mb: 33 }, // 11 MP -> M
+          resolution: { file_size_mb: 33 }, // 11 MP, prints to 8x10
           price: [reading(20, "2026-12-08")],
         },
         {
@@ -526,13 +562,13 @@ describe("standard quotes", () => {
           billing: "per_roll",
           file_type: "tiff",
           bit_depth: 8,
-          resolution: { file_size_mb: 96 }, // 32 MP -> L
+          resolution: { file_size_mb: 96 }, // 32 MP, prints to 11x14
           price: [reading(18, "2026-12-08")],
         },
       ],
     };
-    const m = matchJob(lab2, job({ scan: ">=M" }));
-    expect(m.total).toBe(18); // the L option is cheaper than the M one
+    const m = matchJob(lab2, job({ scan: "prints-8x10" }));
+    expect(m.total).toBe(18); // the 11x14 option also fills 8x10 and is cheaper
   });
   it("develop-only job needs a developing price", () => {
     expect(matchJob(crcLab, job({ scan: "none" })).total).toBe(8.5);
@@ -540,9 +576,9 @@ describe("standard quotes", () => {
     // quoted; the bundle can still be bought.
     const noDev: Lab = { ...crcLab, developing: [], roll_scans: [crcLab.roll_scans[1]] };
     expect(matchJob(noDev, job({ scan: "none" })).canDo).toBe(false);
-    expect(matchJob(noDev, job()).canDo).toBe(false);
+    expect(matchJob(noDev, job({ scan: "cheapest" })).canDo).toBe(false);
     const bundleOnly: Lab = { ...crcLab, developing: [] };
-    expect(matchJob(bundleOnly, job()).total).toBe(18.9);
+    expect(matchJob(bundleOnly, job({ scan: "cheapest" })).total).toBe(18.9);
   });
   it("unknown includes_dev without a dev price still can do the job", () => {
     const lab2: Lab = {
@@ -550,7 +586,7 @@ describe("standard quotes", () => {
       developing: [],
       roll_scans: [{ ...crcLab.roll_scans[0], includes_dev: "unknown" as const }],
     };
-    const m = matchJob(lab2, job());
+    const m = matchJob(lab2, job({ scan: "cheapest" }));
     expect(m.canDo).toBe(true);
     expect(m.total).toBeNull();
     expect(m.devUnknown).toBe(true);

@@ -61,9 +61,6 @@ export default function Calculator() {
     return calculatorReport({ pixels: [w, h], file_size_mb: size }, null, "tiff", "35mm");
   }, [pixelsW, pixelsH, fileSizeMb]);
 
-  const fmtSize = (s: [number, number] | null) =>
-    s ? `${s[0]}×${s[1]} in` : "smaller than 4×6";
-
   const mpText = (r: CalculatorReport): string => {
     if (r.megapixels == null) return "—";
     const low = r.megapixels.toFixed(1);
@@ -73,13 +70,17 @@ export default function Calculator() {
     return `${low} MP`;
   };
 
-  const classText = (r: CalculatorReport): string => {
-    if (r.size_class == null) return "—";
-    if (r.confidence === "range" && r.size_class_high != null) {
-      return `${r.size_class}–${r.size_class_high}`;
+  const printText = (r: CalculatorReport): string => {
+    if (r.largest_print == null) {
+      if (r.online) return "Online only";
+      if (r.online === false) return "Below online size";
+      return "—";
     }
-    if (r.confidence === "estimated") return `≈${r.size_class}`;
-    return r.size_class;
+    const low = `Prints to ${r.largest_print[0]}×${r.largest_print[1]}″`;
+    if (r.confidence === "range" && r.largest_print_high != null) {
+      return `${low}–${r.largest_print_high[0]}×${r.largest_print_high[1]}″`;
+    }
+    return r.confidence === "estimated" ? `≈ ${low}` : low;
   };
 
   const confidenceNote: Record<string, string> = {
@@ -185,20 +186,36 @@ export default function Calculator() {
                   <dd class="mono">{mpText(report)}</dd>
                 </div>
                 <div>
-                  <dt>Size class ({format})</dt>
-                  <dd class="mono">{classText(report)}</dd>
+                  <dt>Posting online</dt>
+                  <dd class="mono">
+                    {report.online == null ? "—" : report.online ? "Reaches the online level" : "Below online size"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Largest print at 300 DPI</dt>
+                  <dd class="mono">{printText(report)}</dd>
+                </div>
+                <div>
+                  <dt>Largest print at 200 DPI</dt>
+                  <dd class="mono">
+                    {report.print_200dpi
+                      ? report.print_200dpi.standard
+                        ? `Prints to ${report.print_200dpi.standard[0]}×${report.print_200dpi.standard[1]}″ (fine at normal viewing distance)`
+                        : "—"
+                      : "—"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Detail from the negative</dt>
+                  <dd class="mono">
+                    {report.detail
+                      ? `${report.detail}${report.effective_dpi != null ? ` · about ${Math.round(report.effective_dpi).toLocaleString()} DPI` : ""}`
+                      : "—"}
+                  </dd>
                 </div>
                 <div>
                   <dt>File depth</dt>
                   <dd class="mono">{report.depth ?? "unknown"}</dd>
-                </div>
-                <div>
-                  <dt>Largest print at 300 DPI</dt>
-                  <dd class="mono">{report.print_300dpi ? fmtSize(report.print_300dpi.standard) : "—"}</dd>
-                </div>
-                <div>
-                  <dt>Largest print at 200 DPI</dt>
-                  <dd class="mono">{report.print_200dpi ? fmtSize(report.print_200dpi.standard) : "—"}</dd>
                 </div>
               </dl>
             )}

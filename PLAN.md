@@ -6,9 +6,9 @@ prices change over time. Open source (MIT) so anyone can fork it for their
 own city. **New York City is the first instance** (`filmlabs.nyc`).
 
 Status: **Phase 2 (site MVP) implemented**; Phase 1 (data foundation) and
-Phase 0 (setup) done. Phase 2b (standard comparison) implemented.
-**Phases 2c (scan size and depth) and 2d (scan guide) planned**, to be
-done before Phase 3.
+Phase 0 (setup) done. Phases 2b (standard comparison), 2c (scan size and
+depth) and 2d (scan guide) implemented. **Phase 2e (scan levels by use,
+agent-friendly pages) planned**, to be done before Phase 3.
 This document is the reference for sign-off; change it before changing
 the code.
 
@@ -30,12 +30,15 @@ the code.
 | Contributions | A Tally form (add a lab / update a lab), turned into pull requests by an automated process. |
 | Design | "Contact sheet" direction (section 4). |
 | Map coordinates | Looked up once per location and stored in the lab file. |
-| Scan comparison | Store each lab's real scan options; the site calculates cheapest, best and size class. |
+| Scan comparison | Store each lab's real scan options; the site calculates cheapest, biggest, print size and detail. |
 | Standard comparison | Lab files record offers as the lab sells them (bundles or separate prices). Every comparison on the site uses **standard quotes** calculated from them (6.5.1), never the raw options. Decided 2026-12-08. |
 | Menu modelling | One lab product = one scan option; prices that differ by format, process or frame size are variants of it (6.6). |
-| Scan size | Size class (S/M/L/XL) is **our** scale, never the lab's tier name. Lab files record size in the lab's own units (pixels, MP, short side, DPI, file size); the site converts every one to megapixels per frame, with a confidence level, and never overstates (6.5.2). Decided 2026-12-09. |
+| Scan size | Lab files record size in the lab's own units (pixels, MP, short side, DPI, file size); the site converts every one to megapixels per frame, with a confidence level, and never overstates (6.5.2). Decided 2026-12-09. |
+| Scan levels | Shown in the user's terms, never as S/M/L/XL: **online level**, **largest print at 300 DPI** (strict), and **detail captured** from the negative (6.5.3). Print size and detail are separate measures, like depth. The S/M/L/XL classes are retired (they were arbitrary, and one 120 scale can't fit 645 to 6x17). Decided 2026-12-09. |
+| 120 detail | The site shows plainly when a 120 scan holds less detail than a full 35mm scan; on 120 print jobs labs are grouped by it, and an opt-in filter drops the rest (2.1). |
+| Agent-friendly | Every fact is in static HTML text (no tooltip-only, colour-only or JavaScript-only information); static job pages, JSON data files, `llms.txt` and schema.org markup (2.6). |
 | File depth | Bit depth is a **separate measure** from size (8-bit JPEG · 8-bit TIFF · 16-bit TIFF / raw), never merged into one quality score: size decides how big you can print, depth how far you can edit. Decided 2026-12-09. |
-| Explaining scans | The scan guide is a main resource and part of the site's value: it explains how labs list scans and how we convert them, and every size class on the site links to it (2.3). |
+| Explaining scans | The scan guide is a main resource and part of the site's value: it explains how labs list scans and how we convert them, and every print size and detail level on the site links to it (2.3). |
 | Specialty scans | Drum, Flextight/Imacon, flatbed, scanner rental: kept separate from roll scans, never in the roll price comparison. |
 | Sheet film | Light per-lab field (develops which processes, sizes, price per sheet). Not in the price comparison. |
 | Price history | Every price is a list of dated readings. The 2024 Notion data is the first reading. |
@@ -48,75 +51,121 @@ the code.
 | # | Path | Phase | Purpose |
 |---|---|---|---|
 | 1 | `/` | 2 | **Lab finder.** Map + list (side by side on desktop, toggle on mobile), plus a table view. Job picker and filters. |
-| 2 | `/labs/[slug]` | 2, 2b | **Lab detail.** Locations with a small map, phone, opening hours ("open now"), email, Instagram, the **standard price grid** (2.4, Phase 2b), the lab's own menu ("as listed by the lab"), specialty scans, sheet film, equipment, delivery, notes, last-verified date, "report outdated info" link. |
+| 2 | `/labs/[slug]` | 2, 2e | **Lab detail.** Locations with a small map, phone, opening hours ("open now"), email, Instagram, **prices by job** (2.4: one row per scan option, same columns on every lab), specialty scans, sheet film, equipment, delivery, notes, last-verified date, "report outdated info" link. |
 | 3 | `/guides/scans` + question pages | 2, 2d | **Understanding scans.** Guide hub with the calculator, one page per question, and the lab translation table (2.3). `/guides/scan-resolution` (Phase 2) redirects to the hub. |
 | 4 | `/equipment` | 4 | **Equipment glossary.** What each scanner/processor is, why it matters, which labs have one. |
 | 5 | `/about`, `/contribute` | 3 | How the data is collected, disclaimer, link to the form. |
 | 6 | `/compare` | 4 | **Compare labs.** 2–4 pinned labs side by side (2.5). |
+| 7 | `/prices/<job>/<use>` | 2e | **Job pages.** Static ranked list of labs for one job, for search engines and agents (2.6). |
+| 8 | `/labs/<slug>.json`, `/data/*.json`, `/llms.txt` | 2e | **Data for agents and reuse** (2.6). |
 
 ### 2.1 Lab finder: job picker
 
 The main feature. The user describes a job and every lab shows its total
-price for that job.
+price for that job. The picker asks what the scans are **for**, in the
+user's terms, not in our scale (decided 2026-12-09, Phase 2e).
 
 - **Format:** 35mm · 120 (optional frame size: any, 645, 6x6, 6x7, 6x9)
 - **Process:** C-41 · B&W · E-6
-- **Scan:** none (develop only) · cheapest · best · at least size class
-  M / L / XL
-  - *cheapest* = the lowest **total** (developing + scan) for the job,
-    trying every way the lab sells it (6.5.1); never the lowest scan
-    option price on its own.
-  - *best* = the highest size class the lab offers for the job (then the
-    larger megapixels, then the higher file depth); price only breaks
-    ties (lowest wins). Never "the most expensive option". Uses the
-    lower reading when the size is a range (6.5.2).
-  - *at least M / L / XL* = the lowest total among scans of that class or
-    above, judged by the lower reading; estimated (≈) classes count and
-    keep their marker.
+- **What's it for?** (default **Posting online**)
+  - *Develop only*: no scan.
+  - *Posting online*: the cheapest **total** among scans that reach the
+    online level (6.5.3). Most people only need this, so it's the
+    default; the page says plainly that any scan at this level is enough
+    for social media and screens.
+  - *Prints up to …* (select: 4×6 · 5×7 · 8×10 · 11×14 · 16×20 · 20×24 ·
+    24×36): the cheapest total among scans that fill that print at
+    **300 DPI** (6.5.3). No other DPI is used for filtering.
+  - *Cheapest scan, any size*: the cheapest total among all the lab's
+    scans for the job, whatever their size, including scans whose size
+    isn't published. For people who just want a cheap scan. Each result
+    still shows its largest print and detail as text, so the trade-off
+    stays visible.
+  - *Full detail from my negative*: the cheapest total among scans at
+    the "Full detail" level for this format and frame size (6.5.3).
+  - *Biggest scan*: the largest print the lab offers for the job, then
+    the higher detail level, then the higher file depth; lowest total
+    breaks ties. Never "the most expensive option".
+  - "Cheapest" always compares **totals** (developing + scan), trying
+    every way the lab sells it (6.5.1). Sizes that are ranges or
+    estimates count by their lower reading (6.5.2).
+- **120 detail grouping** (120 with *Prints up to …* or *Biggest scan*):
+  the list is split into two headed groups, nothing hidden by default
+  (no grouping for *Cheapest scan, any size*):
+  1. **"Keeps 120's extra detail" (N labs):** labs with a scan that fills
+     the print *and* is at least "Beyond 35mm" (6.5.3); the lab shows its
+     cheapest such scan.
+  2. **"Less detail than a 35mm scan" (M labs):** the other labs that can
+     do the print, with one sentence under the heading: "These scans hold
+     less detail than a full 35mm scan of the same roll, so you lose what
+     120 offers." Links to the guide page on 120 detail.
+
+  A **"Keeps 120's extra detail only"** checkbox removes group 2: those
+  labs drop out of the list and the map. That's intended: it shows the
+  trade-off. No grouping for *Posting online* or *Develop only*, where
+  detail doesn't matter. *Full detail* needs no grouping (labs without
+  it can't do the job).
+- **Size not published:** for any scan use except *Cheapest scan, any
+  size*, a lab whose scans for the job all have unknown size is not hidden: it's listed after the others
+  under the heading **"Size not published" (K labs)**, with its cheapest
+  scan and the sentence "This lab doesn't publish scan sizes, so we
+  can't say if it's enough." Each links to "Report outdated info" and
+  the sample-file option (8.1).
 - **Depth** (optional filter): any · TIFF or better · 16-bit only.
   Scans whose depth is unknown don't match "16-bit only".
 - **Sort:** total price · price per megapixel · distance (if location
   shared). Price per MB is not offered: compressed files make it
   misleading (6.5.2).
 
-Each lab shows: total price as "dev + scan = total" (2.2), the matching
-scan option's name, size class with its confidence and megapixels
-(2.2), file depth, and "last verified" age. Labs that can't do the job are hidden or
-greyed out (user toggle).
+Each lab shows, as visible text: total price as "dev + scan = total"
+(2.2), the matching scan option's name, its largest print, its detail
+level (and the 120 warning when it applies), file depth, and "last
+verified" age. Labs that can't do the job are hidden or greyed out (user
+toggle).
 
 **Filters:** area (borough in NYC), open now, turnaround, delivery method,
 and specialty chips
 (Drum · Flextight/Imacon · Flatbed · Scanner rental · Develops sheet film).
+
+Each finder state has a matching static job page (2.6) where one exists;
+the finder links to it ("Link to this result").
 
 ### 2.2 How prices are displayed
 
 | What the data says | Lab page | Finder list |
 |---|---|---|
 | One price, all frame sizes | "$18 · same price for every frame size" | $18 |
-| Different price per frame size | Small table, one row per frame size | Price for the chosen frame size, or "$15–22" with a note when "any" |
-| Lab doesn't say | "$18 · lab doesn't say if frame size matters" ⓘ | $18 ⓘ |
-| Size not published | "Not published" badge | "—" for MB and class |
-| Developing included? unknown | Warning ⓘ on the total | Total marked "may exclude developing" |
-| Lab publishes only a minimum ("from $8") | "from $8" | "from $8", sorted by $8, marked ⓘ |
+| Different price per frame size | One row per frame size (2.4) | Price for the chosen frame size, or "$15–22" with a note when "any" |
+| Lab doesn't say | "$18 · lab doesn't say if frame size matters" | $18, with the same note |
+| Size not published | "Size not published (lab lists: High)" | "Size not published" |
+| Developing included? unknown | Warning text on the total | Total marked "may exclude developing" |
+| Lab publishes only a minimum ("from $8") | "from $8" | "from $8", sorted by $8, with "lab publishes a minimum only" |
 | Developing and scan sold separately | "dev $8.50 + scan $10 = $18.50" | Same breakdown under the total |
-| Bundle (scan includes developing) | "bundle $18.90 (dev $8.50 + scan $10.40 implied)" ⓘ | "dev $8.50 + scan $10.40* = $18.90", * = implied |
+| Bundle (scan includes developing) | "bundle $18.90 (dev $8.50 + scan $10.40 implied)" | "dev $8.50 + scan $10.40 (implied) = $18.90" |
 | Bundle, lab has no separate developing price | "bundle $18.90 · dev not sold separately" | "$18.90 bundle" |
 | Bundle costs more than buying separately at the same lab | Note: "Buying developing and scan separately is $0.40 cheaper" | The cheaper way is used for the total (6.5.1) |
 
-**Scan size and depth** (rules in 6.5.2):
+**Scan size, detail and depth** (rules in 6.5.2 and 6.5.3):
 
 | Confidence | Shown as | Example |
 |---|---|---|
-| exact (pixels or MP published, or a sample file) | class · MP | "M · 6.1 MP" |
-| converted (short side or DPI published) | class · MP · basis | "M · 7.7 MP · from 2400 DPI" |
-| estimated (short-side estimate for another frame size) | ≈class | "≈M · estimated from the 35mm size" |
-| range (TIFF file size, depth unknown) | class range | "M–L · 8- or 16-bit" |
-| unknown | "Size not published" | ⓘ says what the lab does publish ("tier name only") |
+| exact (pixels or MP published, or a sample file) | largest print · MP | "Prints to 11×14 · 13.9 MP" |
+| converted (short side or DPI published) | largest print · MP · basis | "Prints to 8×10 · 7.7 MP · from 2400 DPI" |
+| estimated (short-side estimate for another frame size) | ≈ largest print | "≈ Prints to 11×14 · estimated from the 35mm size" |
+| range (TIFF file size, depth unknown) | print range | "Prints to 8×10–11×14 · 8- or 16-bit" |
+| unknown | "Size not published" | "Size not published (lab lists: High)" |
 
-Depth is shown next to it: "8-bit JPEG", "8-bit TIFF", "16-bit TIFF",
-"raw" or "TIFF, depth unknown". Every size class on the site has an ⓘ
-showing the conversion ("Lab lists: 2400 DPI → 7.7 MP → M") and links to
-the matching scan guide page (2.3).
+Below the online level the print column says "Below online size: may
+look soft on social media". Detail is a separate line: "Full detail",
+"Beyond 35mm", "Less detail than a 35mm scan" (120) or "Partial detail"
+(35mm), with ≈ when the size is estimated. Depth: "8-bit JPEG", "8-bit
+TIFF", "16-bit TIFF", "raw" or "TIFF, depth unknown".
+
+**No hover-only information** (see 4.5): every explanation (how a size
+was converted, where a price came from, what "implied" means) is either
+short visible text or a `<details>` disclosure in the HTML, which works
+on phones and is readable by agents. Each one links to the matching
+scan guide page (2.3).
 
 Ranges are never shortened to a single "from" price. "From" appears only
 when the lab itself publishes a minimum (6.2). An **implied** price
@@ -125,98 +174,139 @@ calculated and never shown as if the lab published it.
 
 ### 2.3 Scan guide: "Understanding scans"
 
-Phase 2 built the calculator at `/guides/scan-resolution`. Phase 2d makes
-the guide a main resource: most photography sites never explain how
+Phase 2 built the calculator at `/guides/scan-resolution`; Phase 2d made
+the guide a main resource. Most photography sites never explain how
 labs' scan listings relate, and this site's comparison depends on it.
+Phase 2e re-centres it on what people use scans for.
 
 **Calculator** (on the hub). Inputs: any unit a lab publishes (pixel
 dimensions, megapixels, short or long side in px, DPI, or file size with
 file type and bit depth), film format and frame size. Outputs: pixel
-dimensions, megapixels, size class with its confidence, file depth, and
-largest print at 300 and 200 DPI matched to standard print sizes. A
-second mode, **"What depth is this TIFF?"**, takes pixels + file size and
-returns the bit depth (6.5.2 rule D3). Uses the same `derive` functions
-that classify lab scans, so the guide and the site can't disagree. The
-Notion tables stay as test cases.
+dimensions, megapixels, largest print at 300 DPI (and at 200 DPI, shown
+as "fine at normal viewing distance"), whether it reaches the online
+level, detail level and effective DPI for the frame, file depth, and
+confidence. A second mode, **"What depth is this TIFF?"**, takes pixels
++ file size and returns the bit depth (6.5.2 rule D3). Uses the same
+`derive` functions as the site, so the guide and the site can't
+disagree. The Notion tables stay as test cases.
 
 Keeps the existing headline: *"For any use other than archival, 55 MB or less
 for 35mm will be fine."*
 
-**Pages.** Hub `/guides/scans` (size classes, size vs depth in brief,
-calculator), then one page per question people search, each with its
-own title and description:
+**Pages.** Hub `/guides/scans` (what scan you need, size vs detail vs
+depth in brief, calculator), then one page per question people search,
+each with its own title and description:
 
-1. Size classes and what you can print from each.
+1. **What scan do you need?** Online, prints, full detail. Screens and
+   social apps use pixel counts and ignore DPI (the "72 dpi" idea is a
+   myth); the online level; print sizes at 300 DPI.
 2. How labs list scan sizes (pixels, MB, DPI, "4K") and how each converts;
    why a "4K" 6x6 and a "4K" 6x9 are different sizes.
 3. Bit depth: why it's separate from size; a bigger 8-bit scan vs a
    smaller 16-bit scan, and when each is better.
 4. Why file size misleads: JPEG compression, using real lab examples with
    the same pixels and different file sizes.
-5. Lab translation table: every lab's own scan names against our scale
-   (lab, "lab calls it", class per format with MP, depth, confidence).
+5. Lab translation table: every lab's own scan names against our measures
+   (lab, "the lab calls it", largest print and detail per format, depth,
+   confidence).
+6. **Shooting 120? Your scan might not show it.** Effective DPI explained;
+   the same 24 MP from 35mm (about 4,200 DPI) and from 6x9 (about 1,800
+   DPI); the minimum megapixels per frame size for "Beyond 35mm" and
+   "Full detail" (6.5.3); which labs reach each, from the data.
 
 **Rules for the guide:**
 
 - Every technical claim is sourced or shown as a worked calculation, and
   worded precisely (e.g. "the baseline JPEG files labs deliver are 8-bit
-  per channel").
+  per channel"). The online level's pixel width and the full-detail
+  reference DPI (6.5.3) are cited on the page.
 - Every lab example and the translation table are generated from the
   lab files by `derive`; a test checks that every number on the guide
   pages equals `derive`'s output.
-- Uncertain cases are shown as uncertain ("M–L, here's why"), never
-  rounded to a confident class.
+- Uncertain cases are shown as uncertain ("prints to 8×10–11×14, here's
+  why"), never rounded to a confident answer.
 
 **Pointing out the value on the site:**
 
-- Finder: one line under the title, generated from the data, e.g.
-  *"Labs call their scans Low, Large, 25 MB or 4K. We convert every one
-  to the same scale, so West Lab's 'Large' and Gowanus's 'Hi-res' are
-  both class M."* + "How we compare scans →".
-- Every size class marker shows its conversion and links to the guide
-  (2.2).
-- Lab page grid: "The lab calls it" beside "We measure it" (2.4).
-- `/about` (Phase 3): a "What this site adds" section (one size scale,
-  depth kept separate, confidence shown).
-- Header nav label "Understanding scans" (was "Scan guide").
+- Finder: one line under the title, generated from the data, naming two
+  real labs whose differently named scans reach the same print size
+  (e.g. *"Labs call their scans Low, Large, 25 MB or 4K. We work out what
+  each one can actually do, so you can compare them."*) + "How we compare
+  scans →".
+- Every print size and detail level shown links to the guide (2.2).
+- Lab page rows show "the lab calls it" (option name) beside what we
+  measure (2.4).
+- `/about` (Phase 3): a "What this site adds" section (sizes in print
+  terms, detail and depth kept separate, confidence shown).
+- Header nav label "Understanding scans".
 
-### 2.4 Lab page: standard price grid (Phase 2b)
+### 2.4 Lab page: prices (Phase 2e)
 
-Same layout on every lab page, so any two lab pages can be compared at a
-glance. Built only from standard quotes (6.5.1).
+Replaces the Phase 2b print-class grid and the separate "As listed by
+the lab" tables. Same columns on every lab page, built only from
+standard quotes (6.5.1).
 
-- Rows: one per format × process the lab develops (35mm C-41, 35mm B&W,
-  35mm E-6, 120 C-41, …). For 120, one row per frame size if prices
-  differ, otherwise one row with "all frame sizes".
-- Columns: **Dev only** · **S** · **M** · **L** · **XL** (size class).
-- Each cell: the cheapest total for that job in mono, with "dev + scan"
-  underneath (13px), the file depth, and the scan option's label as a
-  tooltip/ⓘ ("The lab calls it: High · We measure it: M · 6.1 MP").
-  "—" when the lab doesn't offer it. "from", "implied", "may exclude
-  developing" and ≈ (estimated size) markers as in 2.2.
-- A scan whose size range spans classes sits in the column of its lower
-  reading, marked with the range (6.5.2).
-- A scan with no size information goes in a final **Unknown size**
-  column, never guessed into a class.
-- Below it, the section **"As listed by the lab"**: the lab's real
-  developing and roll-scan tables (4.4) with the lab's own labels and
-  sources, for checking against its website.
+- **Job switcher** above the table: one tab per format × process the
+  lab develops (35mm C-41, 35mm B&W, …, 120 C-41), and for 120 a frame
+  size choice (645, 6x6, 6x7, 6x9; default the first the lab covers).
+  Every job's table is in the static HTML under its own heading; the
+  switcher only shows one at a time (without JavaScript, all are shown).
+- **Rows:** "Develop only" first, then one row per scan option that
+  covers the job, smallest print first. One option = one row, under the
+  lab's own name.
+- **Columns:** Option (the lab's name) · Total ("dev + scan" breakdown
+  underneath) · Largest print (300 DPI) · Detail · File (depth).
+- Each row has a `<details>` "Where this comes from": what the lab
+  publishes (size in its own units, file type), how we converted it,
+  price source and date, and price history ("+$0.49 since Oct 2024").
+- "—" with a reason when something isn't known ("size not published").
+- 120 rows below the 35mm level carry the warning text from 2.2.
+- **Phone:** each row becomes a card with every column as a labelled
+  line; no sideways scrolling, no tooltips.
 
 ### 2.5 Compare labs (Phase 4)
 
 - Pin 2–4 labs from a lab frame, the table view or a lab page ("+ Compare"
   toggle button). Pinned labs are kept in the URL
   (`/compare?labs=crc,exposure-therapy`) so a comparison can be shared.
-- One column per lab. Rows: the standard price grid (2.4) flattened to
-  one row per format × process × size class, with the cheapest cell in
-  each row marked (outline + "lowest" text, never colour alone).
+- A job picker at the top (same as the finder, default *Posting online*).
+- One column per lab. Rows for the chosen job: total, option name,
+  largest print, detail, depth, with the lowest total marked (outline +
+  "lowest" text, never colour alone). Then, for the lab's other options
+  for the job, one row per print size the lab offers.
 - Then rows that aren't price: turnaround per process, scanner(s),
-  file type and bit depth per size class, delivery methods, minimum
-  charge, specialty scans, sheet film, area, "open now", last verified,
-  and **data completeness** (share of standard cells with a known price).
-- A job picker at the top (same as the finder) can narrow the rows to one
-  job.
+  delivery methods, minimum charge, specialty scans, sheet film, area,
+  "open now", last verified, and **data completeness** (share of the
+  lab's options with a known size).
 - On phone, the lab columns scroll sideways with the row labels fixed.
+
+### 2.6 Agent- and search-friendly (Phase 2e)
+
+People increasingly ask AI agents to find a lab; the site should be the
+source they find and can read without running JavaScript.
+
+- **Static job pages** `/prices/<format>-<process>[-<frame>]/<use>`, e.g.
+  `/prices/35mm-c41` (*Posting online*, the default),
+  `/prices/35mm-c41/prints-11x14`, `/prices/120-c41-6x7/full-detail`.
+  Uses: develop only, cheapest scan (any size), posting online, prints
+  8×10 / 11×14 / 16×20, full detail. Each page is static HTML: a plain heading and lead sentence
+  ("Cheapest 35mm C-41 develop and scan for posting online in New York
+  City, prices checked December 2026"), the ranked table of labs with the
+  same facts as the finder list (and the 120 groups), and links to lab
+  pages. Listed in `sitemap.xml`.
+- **Data files** (CC BY 4.0 notice included): `/labs/<slug>.json` per
+  lab, `/data/labs.json` (all labs) and `/data/quotes.json` (standard
+  quotes), from the existing exports.
+- **`/llms.txt`**: what the site is, how prices and scan levels are
+  defined (links to the guide), and where the job pages and data files
+  are.
+- **schema.org `LocalBusiness` JSON-LD** on each lab page: name, address,
+  geo, telephone, opening hours, website, Instagram (`sameAs`). Prices
+  are not put in schema.org.
+- **Text rules:** every number has its unit and, for prices, its
+  checked date in visible text ("$15.99 · checked 5 Dec 2026"); no
+  information only in a tooltip, an icon, colour or client-side
+  JavaScript.
 
 ---
 
@@ -313,7 +403,7 @@ properties; components use only tokens, never raw values.
 | Component | Spec |
 |---|---|
 | **Site header** | Film strip: sprocket row · wordmark "filmlabs" (800, 30px, paper) + ".nyc" in `--edge` (the suffix comes from `city.yaml`) · tagline in mono 13px `--edge` · nav right: Labs, Understanding scans (was "Scan guide"), Equipment, and an `--edge` filled button "Add or update a lab" · sprocket row. Phone: wordmark + 44px menu button only. |
-| **Lab frame (card)** | Whole card is one link to the lab page. `--film` background, 10px side/bottom padding. Top edge-print row (mono 11px `--edge`): `▸ 01` left, AREA in caps centre, `01A` right; the number is the list position. Inside, `--paper-hi`, 14×16px padding, 2-column grid: left name (20px 700) + address (14px `--ink-3`); right total (mono 26px 600) + breakdown "dev $7.99 + scan $10.99" (mono 12px). Bottom row, wrapping: scan option name, file size, turnaround, "checked N ago" in `--fresh` (< 6 months) or `--stale` (≥ 12 months), `--ink-3` between. |
+| **Lab frame (card)** | Whole card is one link to the lab page. `--film` background, 10px side/bottom padding. Top edge-print row (mono 11px `--edge`): `▸ 01` left, AREA in caps centre, `01A` right; the number is the list position. Inside, `--paper-hi`, 14×16px padding, 2-column grid: left name (20px 700) + address (14px `--ink-3`); right total (mono 26px 600) + breakdown "dev $7.99 + scan $10.99" (mono 12px). Bottom row, wrapping: scan option name, largest print ("Prints to 11×14"), detail level, file depth, turnaround, "checked N ago" in `--fresh` (< 6 months) or `--stale` (≥ 12 months), `--ink-3` between. |
 | **Selected frame** | 3px `--pencil` outline, 6px offset. Same mark on its map marker. Never colour alone: the selected frame also gets `aria-current="true"`. |
 | **Segmented control** | Job picker groups (Film, Process, Scan). Bordered 1.5px `--film`, 4px radius; options are real buttons, min 40px tall; selected = `--film` bg + `--paper` text. Group label 13px `--ink-3` on the left. |
 | **Filter chip** | Toggle button, 36px min height (44px on phone), 18px radius. Off: 1.5px `--rule-2` border, `--ink-2` text. On: 2px `--pencil` border and text. Specialty chips start with ◆. |
@@ -337,7 +427,7 @@ properties; components use only tokens, never raw values.
 │ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮ ▮         │
 ├───────────────────────────────────────────────────────────────────────┤
 │ What does your roll cost?                                    (h1)      │
-│ Film [35mm|120]  Process [C-41|B&W|E-6]  Scan [None|Cheapest|Best|≥M]  │
+│ Film [35mm|120]  Process [C-41|B&W|E-6]  For [Online|Prints ▾|Detail…] │
 │                                                      Sort [Total ▾]    │
 │ (Borough) (Open now) (≤2 days) (Email) (◆Drum) (◆Flextight) (◆Flatbed)…│
 ├──────────────────────────────┬────────────────────────────────────────┤
@@ -379,15 +469,11 @@ header (as finder)
 └───────────────────────────────────────────┘ │ [Report outdated info] │
                                               └────────────────────────┘
 ┌ ▸01 PRICES 01A ─────────────────────────────────────────────────────┐
-│ standard price grid (2.4)                                            │
-│ Film·Process | Dev only | S | M | L | XL | Unknown size              │
-└─────────────────────────────────────────────────────────────────────┘
-As listed by the lab   (h2, then the lab's own menu)
-┌ ▸02 DEVELOPING 02A ─────────────────────────────────────────────────┐
-│ Film | Process | Price | Change | Turnaround                         │
-└─────────────────────────────────────────────────────────────────────┘
-┌ ▸03 ROLL SCANS 03A ─────────────────────────────────────────────────┐
-│ Option | Bundle? | Film | File size | Size class | Price | Change    │
+│ [35mm C-41] [35mm B&W] [120 C-41 ▾ 6x7] …   (job switcher, 2.4)     │
+│ Option | Total | Largest print | Detail | File                      │
+│ Develop only            $8.50                                       │
+│ Standard scan           $18.50  5×7 · 7.7 MP   Partial   8-bit JPEG │
+│   ▸ Where this comes from   (<details>)                             │
 └─────────────────────────────────────────────────────────────────────┘
 [Specialty scans] [Sheet film] [Equipment & delivery]  (cards, wrap)
 ```
@@ -412,6 +498,11 @@ instead of an empty table.
   `aria-current`.
 - One motion only: the selected frame's outline draws in (150ms); none
   under `prefers-reduced-motion`.
+- **No hover-only information.** ⓘ markers are `<details>` disclosures
+  (tap to open, present in the HTML), never hover tooltips; anything
+  needed to compare labs is visible text (2.2, 2.6).
+- Lab page price rows and finder results become stacked cards on phone,
+  with every fact as a labelled line; no sideways scrolling for them.
 
 ### 4.6 Verifying the build against the design
 
@@ -698,34 +789,30 @@ file (never its metadata otherwise).
 | Value | Rule |
 |---|---|
 | Megapixels | Per frame, for the chosen format and frame size, from `resolution` by the rules in 6.5.2, with a confidence (exact · converted · estimated · range · unknown). |
-| Size class | From megapixels and film format (table below); for a range, the lower reading decides. No size = no class. |
+| Online level, largest print, detail captured | From the frame's pixel dimensions by 6.5.3; for a range or estimate, the lower reading decides. No size = none of them. |
 | File depth | 8-bit JPEG · 8-bit TIFF · 16-bit TIFF · raw · TIFF depth unknown (6.5.2). |
 | Price per megapixel | Current price ÷ megapixels (lower reading). None when the size is unknown. Replaces price per MB. |
-| Standard quote | See 6.5.1. The only input to the finder, the price grid and the compare page. |
-| Cheapest roll scan | The standard quote with the lowest **total** for the chosen format, process and frame size. Per-frame options excluded. |
-| Best roll scan | The standard quote with the highest size class (lower reading), then the larger megapixels, then the higher depth level; lowest total breaks ties. Options with no size information are never "best" if a sized option exists. |
+| Standard quote | See 6.5.1. The only input to the finder, the lab page prices, the job pages and the compare page. |
+| Cheapest roll scan | The standard quote with the lowest **total** for the chosen format, process, frame size and use (2.1). Per-frame options excluded. |
+| Biggest roll scan | The standard quote with the largest print (lower reading), then the higher detail level, then the larger megapixels, then the higher depth level; lowest total breaks ties. Options with no size information are never "biggest" if a sized option exists. |
 | Job total | Developing + scan, unless `includes_dev: true`. Marked when `includes_dev: unknown`. |
 | Implied scan price | For a bundle: bundle price − the lab's own developing price for the same format and process. Shown only as "implied"; none if the lab has no separate developing price. |
 | Last verified | Newest price reading date in the lab file. |
 | Price change | Newest vs previous reading, per price. |
-
-**Size classes** (megapixels):
-
-| Class | 35mm | 120 | Typical example |
-|---|---|---|---|
-| S | < 4 | < 8 | Frontier/Noritsu basic scan |
-| M | 4–12 | 8–25 | Frontier/Noritsu "large" scan |
-| L | 12–30 | 25–60 | Noritsu HS-1800 full resolution |
-| XL | ≥ 30 | ≥ 60 | Imacon or drum scan |
 
 #### 6.5.1 Standard quotes
 
 A standard quote prices one **job** at one lab the same way for every
 lab, whatever shape the lab's menu has.
 
-- **Job:** format × process × frame size (120 only) × scan level, where
-  scan level is *dev only*, a size class (S / M / L / XL) or *unknown
-  size*.
+- **Job:** format × process × frame size (120 only) × use, where use is
+  *develop only*, *posting online*, *prints up to* a standard print
+  size, *full detail*, *biggest scan* or *cheapest scan, any size*
+  (2.1). A scan qualifies for a use by its 6.5.3 measures (lower
+  reading); every scan qualifies for *cheapest scan, any size*. Options
+  with no size qualify for no other scan use; the finder and job pages list such
+  labs in a separate "Size not published" group (2.1), and the lab page
+  shows them with "size not published".
 - **Purchase paths:** for each roll-scan option (per roll) that covers the
   job, the total is:
   - *bundle* (`includes_dev: true`): the option's price;
@@ -733,11 +820,13 @@ lab, whatever shape the lab's menu has.
     option's price (no quote if the lab has no developing price for it);
   - *unknown* (`includes_dev: unknown`): developing + option price,
     marked "may exclude developing".
-- **The quote** for a job cell is the path with the lowest total among the
-  options at that scan level. It records: total, dev part, scan part
+- **The quote** for a job is the path with the lowest total among the
+  options that qualify for its use (for *biggest scan*, the ordering in
+  6.5). It records: total, dev part, scan part
   (published or implied), path (bundle / separate / unknown), option
   label, megapixels (or range) with confidence and the rule used
-  (6.5.2), size class, depth level, file type, scanner, turnaround,
+  (6.5.2), online level, largest print, effective DPI and detail level
+  (6.5.3), depth level, file type, scanner, turnaround,
   price kind (`exact` / `from`) and last-verified date.
 - **Bundle vs separate:** when both paths exist for the same scan at one
   lab, the quote uses the cheaper one and keeps the other's total so the
@@ -778,16 +867,16 @@ site and the scan guide use the same rules).
   short side is the side all 120 frames share (the 6 cm side), and it
   gives the smallest of the plausible readings, so it never overstates.
   Same-shape frames (6x9 from a 35mm size) fall under S1 instead. Example:
-  4492 × 6774 published → 6x6 ≈ 4492 × 4492 = 20 MP (≈M); 6x9 = 30 MP
-  (exact, L).
+  4492 × 6774 published → 6x6 ≈ 4492 × 4492 = 20 MP (estimated); 6x9 =
+  30 MP (exact).
 - **S5 Long side px only:** short side = long side ÷ the frame's aspect;
   converted for the shape the lab describes, else estimated as S4.
 - **S6 File size, uncompressed TIFF** (6.5.2 D-rules decide depth):
   megapixels = MB ÷ bytes per pixel (3 for 8-bit, 6 for 16-bit; MB =
   10⁶ bytes). Depth known: estimated. Depth unknown: **range** of both
-  readings (MB ÷ 6 to MB ÷ 3); the lower reading decides class, filters
-  and "best". (48 MB TIFF → 8–16 MP, shown "M–L · 8- or 16-bit" for
-  35mm.)
+  readings (MB ÷ 6 to MB ÷ 3); the lower reading decides print size,
+  detail, filters and "biggest" (6.5.3). (48 MB TIFF → 8–16 MP, shown
+  "Prints to 8×10–11×14 · 8- or 16-bit" for 35mm.)
 - **S7 File size, JPEG or raw:** never sets size (JPEG compression varies
   roughly 5–15×; raw size varies by camera). Shown for information only.
 - **S8 Nothing measurable** (`not_published`): unknown.
@@ -820,6 +909,60 @@ sourced field in `equipment.yaml`; not part of Phase 2c).
 **Never** combine size and depth into one score: a bigger 8-bit scan
 prints larger and looks as good on screen; a 16-bit scan holds up better
 to heavy editing. Users choose with the depth filter.
+
+#### 6.5.3 Scan levels: online, print size, detail
+
+Replaces the S/M/L/XL size classes (retired 2026-12-09: their 120
+column was an arbitrary doubling of 35mm, and one 120 scale can't fit
+645 to 6x17). Three measures, all from the frame's pixel dimensions
+(6.5.2), kept separate and never merged. Ranges and estimates use the
+lower reading.
+
+**Pixel dimensions per frame.** Where 6.5.2 gives only megapixels, the
+dimensions follow from the frame's aspect (frame geometry table, 6.5.2).
+
+**1. Online level.** Reached when the short side is at least **1080 px**,
+the width Instagram displays (cite the current source on the guide
+page). Below it: "Below online size: may look soft on social media". A
+named constant in `derive`, not city-specific.
+
+**2. Largest print** (300 DPI, strict). The largest of the standard
+print sizes 4×6 · 5×7 · 8×10 · 11×14 · 16×20 · 20×24 · 24×36 (inches)
+that the scan **fills** at 300 DPI in either orientation: short side ≥
+print short side × 300 and long side ≥ print long side × 300 (cropping
+to the print's shape is allowed; existing `largest_standard_print`,
+0.1-inch tolerance). Shown as "Prints to 11×14". A scan at the online
+level that doesn't fill 4×6 shows "Online only". 200 DPI appears only
+in the calculator, as "fine at normal viewing distance", never in
+filters or comparisons.
+
+**3. Detail captured** from the negative.
+
+- **Effective DPI** = the frame's short side in px ÷ (the frame's short
+  side in mm ÷ 25.4); the lower of the two axes if they differ. Shown
+  as "about 1,800 DPI from your 6x9 negative".
+- **Full-detail reference DPI (R):** the scanning resolution that
+  captures most of what a negative holds. Working value **4,000 DPI**;
+  must be researched and cited (on the guide page) before Phase 2e
+  ships, and the value changed here if the sources say otherwise. A
+  named constant in `derive`.
+- **35mm full-detail pixels (P35):** a 35mm frame at R:
+  (24 ÷ 25.4 × R) × (36 ÷ 25.4 × R) ≈ 3780 × 5669 = **21.4 MP** at
+  4,000 DPI.
+- **Levels:**
+
+  | Level | Rule | Applies to |
+  |---|---|---|
+  | **Full detail** | effective DPI ≥ R | 35mm and 120 |
+  | **Beyond 35mm** | below full detail, megapixels ≥ P35 | 120 |
+  | **Less detail than a 35mm scan** | megapixels < P35 | 120 (shown as a warning, 2.2) |
+  | **Partial detail** | below full detail | 35mm |
+
+- Minimum megapixels for each 120 level by frame size (for the guide
+  and the finder text): Beyond 35mm = P35 for every frame; Full detail
+  = frame area at R (e.g. 6x7 at 4,000 DPI ≈ 8819 × 10945 = 96.5 MP).
+
+**Depth** stays as 6.5.2 (8-bit JPEG · 8-bit TIFF · 16-bit TIFF / raw).
 
 ### 6.6 Modelling a lab's menu
 
@@ -887,13 +1030,14 @@ type conversion.
 ### 7.2 Warnings (shown in the pull request, don't block)
 
 - Price changed by more than 30% from the previous reading.
-- A higher size class costs less than a lower one at the same lab.
+- An option that prints larger costs less than one that prints smaller
+  at the same lab, for the same job.
 - `includes_dev: unknown`.
 - `resolution: not_published` (listed in the audit, 6.5.2 S8).
 - TIFF with pixels and file size whose bytes per pixel fit neither 8-
   nor 16-bit (6.5.2 D3).
-- Options at one lab with the same pixel dimensions but different size
-  classes for the same format and frame size.
+- Options at one lab with the same pixel dimensions but a different
+  largest print or detail level for the same format and frame size.
 - A `sample_file` size differs by more than 10% from the lab's
   published size for the same option.
 - Two roll-scan options in one lab with the same `includes_dev`, file size
@@ -1101,6 +1245,55 @@ Depends on 2c.
   sourced or shown as a worked calculation; every size class shown on
   the site links to the guide; the old guide URL redirects; and the
   design check in 4.6 passes for the hub and one question page.
+
+### Phase 2e: scan levels by use, agent-friendly pages
+
+Added 2026-12-09. Review of 2c showed the S/M/L/XL classes were
+arbitrary (the 120 column was "double 35mm", rounded; Full Spectrum's
+exactly-24 MP 6x9 scan fell out of L at the 25 MP boundary) and that no
+single 120 scale fits 645 to 6x17. They also weren't how users think:
+most people post online, those who print care about print size, and 120
+shooters often scan below what their negative holds. This phase
+replaces the classes with measures in the user's terms and makes the
+site readable by agents. Supersedes the size-class parts of 2b–2d.
+
+1. **Measures:** online level, largest print at 300 DPI, effective DPI
+   and detail level (6.5.3) in Python `derive.py` and site `derive.ts`;
+   remove size classes and their tests. Research and cite the online
+   width and the full-detail reference DPI first; record the sources in
+   code comments and on the guide. Standard quotes by use (6.5.1);
+   "biggest" ordering (6.5). `filmlabs audit` reports largest print and
+   detail per format instead of class. Test cases: Full Spectrum 6x9 at
+   24 MP (prints to 11×14 at 300 DPI, about 1,800 DPI, "Beyond 35mm"),
+   35mm vs 6x9 at the same 24 MP, Nice Film Club 120 estimates, West
+   Lab, the 6x7 full-detail minimum, and a scan just below 1080 px.
+2. **Finder:** "What's it for?" picker with *Posting online* as default
+   and a *Cheapest scan, any size* choice (2.1); 120 grouping and the "Keeps 120's extra detail only" filter;
+   result text per 2.1 and 2.2; URL state for the new choices.
+3. **Lab page:** job switcher and one row per scan option (2.4), phone
+   cards, `<details>` for sources and conversions; remove the print-class
+   grid and the "As listed by the lab" tables.
+4. **Guide:** page 1 rewritten as "What scan do you need?", new page 6
+   on 120 detail, translation table and calculator outputs per 2.3; the
+   finder value line.
+5. **Agent- and search-friendly:** static job pages, data files,
+   `llms.txt`, schema.org markup, sitemap (2.6); remove every
+   hover-only tooltip (4.5).
+
+- **Done when:**
+  - no S/M/L/XL appears anywhere on the site or in exports;
+  - Python and site outputs (online level, largest print, detail, quotes
+    by use) match for every lab, job and use (test over all lab files);
+  - the online width and reference DPI are cited on the guide;
+  - with JavaScript disabled, every lab page, job page and guide page
+    shows all its prices, print sizes and detail levels as text (checked
+    by a test on the built HTML);
+  - no `title`-attribute or hover-only tooltip carries information;
+  - lab page rows and finder results need no sideways scrolling at 360px;
+  - every job page and data file is linked from `sitemap.xml` or
+    `llms.txt`, and the JSON files validate against the exported schema;
+  - the design check in 4.6 passes for `/` (default and a 120 print
+    job), one lab page and the 120 guide page.
 
 ### Phase 3: contributions
 

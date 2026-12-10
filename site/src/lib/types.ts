@@ -16,7 +16,6 @@ export type FrameSize =
   | "6x17"
   | "all"
   | "unknown";
-export type SizeClass = "S" | "M" | "L" | "XL";
 export type PriceKind = "exact" | "from";
 export type DeliveryMethod = "download" | "email" | "usb" | "cd" | "ftp";
 
@@ -177,8 +176,11 @@ export interface CalculatorReport {
   megapixels_high: number | null;
   confidence: string;
   rule: string | null;
-  size_class: SizeClass | null;
-  size_class_high: SizeClass | null;
+  online: boolean | null;
+  largest_print: [number, number] | null;
+  largest_print_high: [number, number] | null;
+  effective_dpi: number | null;
+  detail: string | null;
   depth: string | null;
   depth_level: number | null;
   depth_warning?: string | null;
@@ -199,9 +201,19 @@ export interface GuideRow {
   mp_high: number | null;
   confidence: string;
   rule: string | null;
-  size_class: SizeClass | null;
-  size_class_high: SizeClass | null;
+  online: boolean | null;
+  print_size: [number, number] | null;
+  print_size_high: [number, number] | null;
+  effective_dpi: number | null;
+  detail: string | null;
   depth: string | null;
+}
+
+export interface GuideLevels {
+  online_width_px: number;
+  reference_dpi: number;
+  p35_mp: number;
+  min_mp_120: Record<string, { beyond_35mm: number; full_detail: number }>;
 }
 
 export interface GuideData {
@@ -212,6 +224,7 @@ export interface GuideData {
   jpeg_example: { small: GuideRow; large: GuideRow };
   translation: GuideRow[];
   finder_line: string | null;
+  levels: GuideLevels;
 }
 
 export interface SiteData {

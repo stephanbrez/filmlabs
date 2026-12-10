@@ -9,6 +9,18 @@ const { guide } = siteData;
 const dpi = guide.dpi_example;
 const six6 = guide.aspect_example["6x6"];
 const six9 = guide.aspect_example["6x9"];
+const printOf = (r: {
+  largest_print?: [number, number] | null;
+  print_size?: [number, number] | null;
+  online: boolean | null;
+}): string => {
+  const size = r.largest_print ?? r.print_size ?? null;
+  return size
+    ? `prints to ${size[0]}×${size[1]}″`
+    : r.online
+      ? "online only"
+      : "below online size";
+};
 ---
 <Base title="How labs list scan sizes · filmlabs">
   <article class="page guide">
@@ -72,7 +84,7 @@ const six9 = guide.aspect_example["6x9"];
         2400 DPI × 36 mm ÷ 25.4 = {dpi.pixels?.[0]} px; 2400 DPI × 24 mm ÷ 25.4 = {dpi.pixels?.[1]} px
       </p>
       <p class="mono">
-        → {dpi.megapixels?.toFixed(1)} MP → class {dpi.size_class} for 35mm
+        → {dpi.megapixels?.toFixed(1)} MP → {printOf(dpi)} for 35mm ({dpi.detail})
       </p>
       <p class="source">
         2400 DPI is the classic Frontier/Noritsu "high resolution" output for
@@ -87,10 +99,10 @@ const six9 = guide.aspect_example["6x9"];
     </p>
     <div class="worked">
       <p class="mono">
-        4492×6774 px on 6×6: short side kept → 4492×4492 = {six6.mp?.toFixed(1)} MP → ≈{six6.size_class} (estimated)
+        4492×6774 px on 6×6: short side kept → 4492×4492 = {six6.mp?.toFixed(1)} MP → ≈{printOf(six6)} (estimated)
       </p>
       <p class="mono">
-        4492×6774 px on 6×9: same 3:2 shape → {six9.megapixels?.toFixed(1)} MP → {six9.size_class} (exact)
+        4492×6774 px on 6×9: same 3:2 shape → {six9.megapixels?.toFixed(1)} MP → {printOf(six9)} (exact)
       </p>
       <p class="source">
         Published size: {six6.lab_lists} ({six6.lab}'s "4K" scan). The 6×6

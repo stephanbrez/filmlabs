@@ -1,65 +1,91 @@
 ---
-// Guide page 1: size classes and what you can print from each (plan 2.3).
-// The worked example is generated from derive (tests/unit/test_guide.py).
+// Guide page 1 (plan 2.3): what scan you need — online, prints, full
+// detail. The three measures replace the retired size classes (plan
+// 6.5.3, Phase 2e); every number is generated from derive
+// (tests/unit/test_guide.py).
 import Base from "../../../layouts/Base.astro";
 import "../../../styles/guide.css";
 import { siteData } from "../../../data";
 
-const { guide, city } = siteData;
+const { guide } = siteData;
 const ex = guide.print_example;
+const levels = guide.levels;
 const inches = (v: [number, number]) => v.map((n) => n.toFixed(1)).join(" × ");
 ---
-<Base title="Size classes and prints · filmlabs">
+<Base title="What scan do you need? · filmlabs">
   <article class="page guide">
     <p class="back"><a href="/guides/scans/">← Understanding scans</a></p>
-    <h1>Size classes and what you can print from each</h1>
+    <h1>What scan do you need?</h1>
     <p>
-      A scan's useful size is its megapixels per frame. The site groups them
-      into four classes so listings in different units can be compared:
+      Labs list scans in every unit going, and their names ("Standard",
+      "Large", "4K") don't tell you what a scan can do. This site measures
+      every scan in three separate ways, in your terms:
     </p>
     <div class="frame">
       <div class="frame-inner table-box">
         <table class="data">
           <thead>
             <tr>
-              <th scope="col">Class</th>
-              <th scope="col">35mm (MP)</th>
-              <th scope="col">120 (MP)</th>
-              <th scope="col">Typical example</th>
-              <th scope="col">Prints it holds</th>
+              <th scope="col">Measure</th>
+              <th scope="col">Rule</th>
+              <th scope="col">Good for</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td class="mono">S</td><td class="num">&lt; 4</td><td class="num">&lt; 8</td><td>Frontier/Noritsu basic scan</td><td>4×6, small prints, screens</td></tr>
-            <tr><td class="mono">M</td><td class="num">4–12</td><td class="num">8–25</td><td>Frontier/Noritsu "large" scan</td><td>5×7–8×10 at 300 DPI</td></tr>
-            <tr><td class="mono">L</td><td class="num">12–30</td><td class="num">25–60</td><td>Noritsu HS-1800 full resolution</td><td>11×14 and up</td></tr>
-            <tr><td class="mono">XL</td><td class="num">≥ 30</td><td class="num">≥ 60</td><td>Imacon or drum scan</td><td>16×20–24×36</td></tr>
+            <tr>
+              <td><strong>Online level</strong></td>
+              <td class="mono">short side ≥ {levels.online_width_px} px</td>
+              <td>Social media and screens — any scan at this level is enough</td>
+            </tr>
+            <tr>
+              <td><strong>Largest print</strong> (300 DPI)</td>
+              <td class="mono">fills the print at 300 DPI</td>
+              <td>Prints: 4×6 up to 24×36</td>
+            </tr>
+            <tr>
+              <td><strong>Detail captured</strong></td>
+              <td class="mono">effective DPI ≥ {levels.reference_dpi.toLocaleString()}</td>
+              <td>How much of what your negative holds the scan keeps</td>
+            </tr>
           </tbody>
         </table>
       </div>
     </div>
+    <p>
+      The three are kept separate, never merged into one score: a scan can be
+      big enough to print but hold less detail than your negative, and a
+      16-bit scan can be small. Depth (8-bit/16-bit) is a fourth, separate
+      measure — see <a href="/guides/scans/bit-depth">bit depth</a>.
+    </p>
     <p class="source">
-      Class bounds are this site's own scale (PLAN section 6.5); the examples
-      name the scanner classes labs typically sell. Print sizes assume 300 DPI
-      on the long side — 200 DPI still prints acceptably larger.
+      Sources: the online width is the width Instagram displays — Instagram
+      Help Center, "Image resolution of photos you share on Instagram":
+      "If you share a photo at a higher resolution, we size it down to a
+      width of 1080 pixels"
+      (<a href="https://help.instagram.com/1631821640426723" rel="noopener">help.instagram.com/1631821640426723</a>).
+      The {levels.reference_dpi.toLocaleString()}-DPI full-detail reference: R.N. Clark,
+      "Scanner Detail" — drum scans of fine-grained film show "only a slight
+      increase in detail from 4000 to 6000 DPI", and a 4000 dpi scan comes
+      close to all the detail on the film
+      (<a href="https://clarkvision.com/articles/scandetail/" rel="noopener">clarkvision.com/articles/scandetail</a>).
     </p>
 
     <h2>Worked example</h2>
     <div class="worked">
       <p class="mono">
         {ex.pixels ? `${ex.pixels[0]}×${ex.pixels[1]} px` : "—"} = {ex.megapixels?.toFixed(1)} MP
-        → class {ex.size_class} ({ex.confidence})
+        ({ex.confidence}) → {ex.online ? "reaches the online level" : "below online level"}
       </p>
       <p class="mono">
-        at 300 DPI: {ex.print_300dpi ? `${inches(ex.print_300dpi.inches)} in → fits ${ex.print_300dpi.standard?.join("×")}″` : "—"}
+        at 300 DPI: {ex.print_300dpi ? `${inches(ex.print_300dpi.inches)} in → prints to ${ex.print_300dpi.standard?.join("×")}″` : "—"}
       </p>
       <p class="mono">
-        at 200 DPI: {ex.print_200dpi ? `${inches(ex.print_200dpi.inches)} in → fits ${ex.print_200dpi.standard?.join("×")}″` : "—"}
+        detail: {ex.detail}{ex.effective_dpi != null ? ` · about ${Math.round(ex.effective_dpi).toLocaleString()} DPI` : ""}
       </p>
       <p class="source">
         {ex.pixels ? `${ex.pixels[0]}×${ex.pixels[1]}` : "—"} px is the 35mm
-        size West Lab publishes for its Standard/Medium/Large tiers; the class
-        and print sizes are computed by the same code that classifies the labs.
+        size West Lab publishes for its Standard/Medium/Large tiers; the
+        measures are computed by the same code that classifies the labs.
       </p>
     </div>
 

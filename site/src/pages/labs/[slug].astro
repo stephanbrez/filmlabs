@@ -7,8 +7,8 @@ import SectionFrame from "../../components/SectionFrame.astro";
 import MiniMap from "../../components/MiniMap";
 import { siteData } from "../../data";
 import {
+  ALL_SCAN_USES,
   CONCRETE_FRAME_SIZES,
-  QUOTE_LEVELS,
   classMarker,
   lastVerified,
   priceChangeInfo,
@@ -98,7 +98,7 @@ interface GridRow {
 }
 
 function quoteSig(quotes: Record<string, Quote | null>): string {
-  return QUOTE_LEVELS.map((level) => quotes[level]?.total ?? null).join(",");
+  return ALL_SCAN_USES.map((use) => quotes[use]?.total ?? null).join(",");
 }
 
 const develops = (format: RollFormat, process: Process): boolean =>
@@ -151,7 +151,16 @@ for (const format of ["35mm", "120"] as const) {
   }
 }
 
-const gridLevels = ["dev_only", ...QUOTE_LEVELS] as const;
+// Interim columns (plan 2.4 rebuilds this as one row per scan option in
+// the next step): dev only plus the scan uses of 6.5.1.
+const gridLevels = ["dev_only", "online", "prints-8x10", "full-detail", "biggest"] as const;
+const gridLevelLabel: Record<string, string> = {
+  dev_only: "Dev only",
+  online: "Online",
+  "prints-8x10": "Prints 8×10",
+  "full-detail": "Full detail",
+  biggest: "Biggest",
+};
 
 function cellBreakdown(q: Quote, locale: string, currency: string): string {
   if (q.path === "dev_only") return "dev only";
@@ -177,9 +186,10 @@ function cellTitle(
     // "We measure it" (plan 2.4): the conversion, from the same rules
     // that classify every lab.
     const res = q.resolution;
-    if (res?.size_class != null) {
+    if (res?.online != null) {
       const mp = res.mp != null ? res.mp.toFixed(1).replace(/\.0$/, "") : null;
       bits.push(`We measure it: ${resolutionLabel(res)}${mp ? ` (${mp} MP)` : ""}`);
+      if (res.detail) bits.push(`Detail: ${res.detail}`);
     }
   }
   if (q.implied) bits.push("scan price implied: bundle minus the lab's developing price");
@@ -221,6 +231,7 @@ interface ScanRow {
   cls: string | null;
   href: string | null;
   title: string | null;
+  detail: string | null;
   depth: string | null;
   price: PriceReading[];
   change: string;
@@ -278,6 +289,7 @@ const scanGroups: ScanGroup[] = lab.roll_scans.map((scan) => {
       cls: marker.text,
       href: marker.href,
       title: marker.title,
+      detail: resolutionFor(scan, scan.formats[0]).detail,
       depth: resolutionFor(scan, scan.formats[0]).depth,
       price: scan.price,
       change: changeCell(scan.price),
@@ -293,6 +305,7 @@ const scanGroups: ScanGroup[] = lab.roll_scans.map((scan) => {
         cls: marker.text,
         href: marker.href,
         title: marker.title,
+        detail: resolutionFor(scan, scan.formats[0], frameSize).detail,
         depth: resolutionFor(scan, scan.formats[0], frameSize).depth,
         price: variant.price,
         change: changeCell(variant.price),
@@ -414,12 +427,9 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
               <thead>
                 <tr>
                   <th scope="col">Film · Process</th>
-                  <th scope="col" class="num">Dev only</th>
-                  <th scope="col" class="num">S</th>
-                  <th scope="col" class="num">M</th>
-                  <th scope="col" class="num">L</th>
-                  <th scope="col" class="num">XL</th>
-                  <th scope="col" class="num">Unknown size</th>
+                  {gridLevels.map((level) => (
+                    <th scope="col" class="num">{gridLevelLabel[level]}</th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
@@ -517,7 +527,7 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
                 <th scope="col">Bundle?</th>
                 <th scope="col">Film</th>
                 <th scope="col">File size</th>
-                <th scope="col">Size class</th>
+                <th scope="col">Largest print</th>
                 <th scope="col" class="num">Price</th>
                 <th scope="col">Change</th>
               </tr>
@@ -542,6 +552,7 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
                       ) : (
                         "—"
                       )}
+                      {row.detail ? <div class="meta">{row.detail}</div> : null}
                       {row.depth ? <div class="meta">{row.depth}</div> : null}
                     </td>
                     <td class="num" title={sourceTitle(row.price)}>

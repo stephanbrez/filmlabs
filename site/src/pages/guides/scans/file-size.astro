@@ -19,21 +19,21 @@ const large = guide.jpeg_example.large;
       and a dense forest. Two labs can deliver the same pixels with very
       different file sizes, and the same lab's files vary frame to frame. That's
       why this site's price-per-megapixel sort replaces the old price-per-MB
-      sort, and why a JPEG file size never decides a scan's size class.
+      sort, and why a JPEG file size never decides a scan's size.
     </p>
 
     <h2>Same pixels, different file sizes</h2>
     <div class="worked">
       <p class="mono">
-        {small.lab} "{small.label}": {small.lab_lists} → {small.mp?.toFixed(1)} MP → class {small.size_class}
+        {small.lab} "{small.label}": {small.lab_lists} → {small.mp?.toFixed(1)} MP → prints to {small.print_size?.[0]}×{small.print_size?.[1]}″
       </p>
       <p class="mono">
-        {large.lab} "{large.label}": {large.lab_lists} → {large.mp?.toFixed(1)} MP → class {large.size_class}
+        {large.lab} "{large.label}": {large.lab_lists} → {large.mp?.toFixed(1)} MP → prints to {large.print_size?.[0]}×{large.print_size?.[1]}″
       </p>
       <p class="source">
         Both West Lab tiers publish the same 3024×2005 px; the file size (1–2 MB
         vs 4–6 MB JPEG) differs with the content and the quality setting, the
-        pixels don't. Both are class {small.size_class} on our scale.
+        pixels don't. Both print to {small.print_size?.[0]}×{small.print_size?.[1]}″ at 300 DPI on our measure.
       </p>
     </div>
 

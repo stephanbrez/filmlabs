@@ -24,30 +24,30 @@ from .validate import Report, _load_city, _load_equipment, _load_labs
 
 # The job space the parity check covers: the finder's pickers (plan 2.1).
 PARITY_FRAME_SIZES = ("645", "6x6", "6x7", "6x9")
-PARITY_SCAN_CHOICES = ("none", "cheapest", "best", ">=S", ">=M", ">=L", ">=XL")
+PARITY_SCAN_USES = ("none", *derive.ALL_SCAN_USES)
 PARITY_PROCESSES = ("c41", "bw", "e6")
 
 
 def enumerate_jobs() -> list[tuple[str, str | None, str, str]]:
-    """Every (format, frame size, process, scan choice) the finder can ask."""
+    """Every (format, frame size, process, scan use) the finder can ask."""
     jobs: list[tuple[str, str | None, str, str]] = []
     for film_format in ("35mm", "120"):
         frame_sizes = [None] if film_format == "35mm" else [None, *PARITY_FRAME_SIZES]
         for frame_size in frame_sizes:
             for process in PARITY_PROCESSES:
-                for scan in PARITY_SCAN_CHOICES:
-                    jobs.append((film_format, frame_size, process, scan))
+                for use in PARITY_SCAN_USES:
+                    jobs.append((film_format, frame_size, process, use))
     return jobs
 
 
-def job_key(film_format: str, frame_size: str | None, process: str, scan: str) -> str:
-    return f"{film_format}|{frame_size or 'any'}|{process}|{scan}"
+def job_key(film_format: str, frame_size: str | None, process: str, use: str) -> str:
+    return f"{film_format}|{frame_size or 'any'}|{process}|{use}"
 
 
 def _match_row(
-    lab: Lab, film_format: str, frame_size: str | None, process: str, scan: str
+    lab: Lab, film_format: str, frame_size: str | None, process: str, use: str
 ) -> dict[str, object]:
-    match = derive.match_job(lab, film_format, process, frame_size, scan)
+    match = derive.match_job(lab, film_format, process, frame_size, use)
     quote = match.quote
     return {
         "canDo": match.can_do,
@@ -127,7 +127,7 @@ def _published_size_text(spec: ResolutionSpec) -> str:
 
 def _translation_rows(labs: list[tuple[str, Lab]]) -> list[dict[str, object]]:
     """The lab translation table (plan 2.3 page 5): every lab's own scan
-    names against our scale, generated from the lab files."""
+    names against our measures, generated from the lab files."""
     rows: list[dict[str, object]] = []
     for slug, lab in labs:
         for scan in lab.roll_scans:
@@ -146,8 +146,11 @@ def _translation_rows(labs: list[tuple[str, Lab]]) -> list[dict[str, object]]:
                         "mp_high": resolution.mp_high,
                         "confidence": resolution.confidence,
                         "rule": resolution.rule,
-                        "size_class": resolution.size_class,
-                        "size_class_high": resolution.size_class_high,
+                        "online": resolution.online,
+                        "print_size": resolution.print_size,
+                        "print_size_high": resolution.print_size_high,
+                        "effective_dpi": resolution.effective_dpi,
+                        "detail": resolution.detail,
                         "depth": resolution.depth,
                     }
                 )
@@ -156,27 +159,28 @@ def _translation_rows(labs: list[tuple[str, Lab]]) -> list[dict[str, object]]:
 
 def _finder_line(labs: list[tuple[str, Lab]]) -> str | None:
     """The line under the finder title (plan 2.3): two labs whose own
-    scan names differ but land on the same class, generated from the
-    data. None when fewer than two classed options exist."""
-    by_class: dict[str, list[tuple[str, str]]] = {}
+    scan names differ but reach the same print size, generated from the
+    data. None when fewer than two sized options exist."""
+    by_print: dict[tuple[int, int], list[tuple[str, str]]] = {}
     for _, lab in labs:
         for scan in lab.roll_scans:
             resolution = derive.resolution_for(scan, "35mm")
-            if resolution.size_class is not None and resolution.confidence != derive.UNKNOWN:
-                by_class.setdefault(resolution.size_class, []).append((lab.name, scan.label))
-    for size_class in ("M", "L", "S", "XL"):
-        entries = by_class.get(size_class, [])
-        if len(entries) >= 2:
-            (name1, label1), (name2, label2) = entries[0], entries[1]
-            labels = [label for _, label in entries[:3]]
-            listed = ", ".join(f"\u201c{label}\u201d" for label in labels[:-1])
-            listed += f" or \u201c{labels[-1]}\u201d"
-            return (
-                f"Labs call their scans {listed}. We convert every one to the "
-                f"same scale, so {name1}\u2019s \u201c{label1}\u201d and "
-                f"{name2}\u2019s \u201c{label2}\u201d are both class {size_class}."
-            )
-    return None
+            if resolution.print_size is not None and resolution.confidence != derive.UNKNOWN:
+                by_print.setdefault(resolution.print_size, []).append((lab.name, scan.label))
+    # Most common print size first: the line should name a size several
+    # labs land on with differently named scans.
+    size, entries = max(by_print.items(), key=lambda item: len(item[1]), default=(None, []))
+    if size is None or len(entries) < 2:
+        return None
+    (name1, label1), (name2, label2) = entries[0], entries[1]
+    labels = [label for _, label in entries[:3]]
+    listed = ", ".join(f"\u201c{label}\u201d" for label in labels[:-1])
+    listed += f" or \u201c{labels[-1]}\u201d"
+    return (
+        f"Labs call their scans {listed}. We work out what each one can actually "
+        f"do, so {name1}\u2019s \u201c{label1}\u201d and {name2}\u2019s "
+        f"\u201c{label2}\u201d both print to {derive.PRINT_LABEL[size]}."
+    )
 
 
 def build_guide_json(data_dir: Path) -> dict[str, object]:
@@ -203,13 +207,25 @@ def build_guide_json(data_dir: Path) -> dict[str, object]:
             "mp_high": resolution.mp_high,
             "confidence": resolution.confidence,
             "rule": resolution.rule,
-            "size_class": resolution.size_class,
-            "size_class_high": resolution.size_class_high,
+            "online": resolution.online,
+            "print_size": resolution.print_size,
+            "print_size_high": resolution.print_size_high,
+            "effective_dpi": resolution.effective_dpi,
+            "detail": resolution.detail,
             "depth": resolution.depth,
         }
 
+    # The 6.5.3 constants and the minimum megapixels per 120 frame size
+    # for each detail level (plan 2.3 page 6), for the guide's text.
+    min_mp = {
+        frame: {
+            "beyond_35mm": round(derive.P35_MP, 1),
+            "full_detail": round(derive.full_detail_mp("120", frame) or 0.0, 1),
+        }
+        for frame in ("645", "6x6", "6x7", "6x8", "6x9", "6x12", "6x17")
+    }
     guide: dict[str, object] = {
-        # Page 1: what you can print from each class (worked calculation).
+        # Page 1: what you can print from each measure (worked calculation).
         "print_example": derive.calculator_report(
             ResolutionSpec(pixels=(3024, 2005)), None, "jpeg", "35mm"
         ),
@@ -219,6 +235,13 @@ def build_guide_json(data_dir: Path) -> dict[str, object]:
         "translation": _translation_rows(labs),
         # Finder line under the title (plan 2.3).
         "finder_line": _finder_line(labs),
+        # The 6.5.3 levels with their sources (plan 2.3 rule: cited).
+        "levels": {
+            "online_width_px": derive.ONLINE_WIDTH_PX,
+            "reference_dpi": derive.DETAIL_REFERENCE_DPI,
+            "p35_mp": round(derive.P35_MP, 1),
+            "min_mp_120": min_mp,
+        },
     }
 
     # Lab examples (pages 2-4), only when this city's data has the labs:
