@@ -778,9 +778,10 @@ def _biggest_key(quote: Quote) -> tuple[object, ...]:
     then the higher depth level; lowest total breaks ties."""
     resolution = quote.resolution
     if resolution is None or resolution.print_size is None:
-        # Unsized options rank below every sized one.
+        # Unsized options rank below every sized one (min() semantics:
+        # smaller key wins, so unsized must be the LARGEST key).
         label = quote.option.label if quote.option else ""
-        return (-(10**9), -(10**9), 0.0, -1, quote.total or 0.0, label)
+        return (10**9, 10**9, 0.0, -1, quote.total or 0.0, label)
     return (
         -PRINT_ORDER[resolution.print_size],
         -(DETAIL_RANK[resolution.detail] if resolution.detail else -1),

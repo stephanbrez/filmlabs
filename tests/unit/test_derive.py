@@ -696,6 +696,42 @@ def test_match_job_biggest_prefers_print_size_over_price() -> None:
     assert biggest.total == 20
 
 
+def test_match_job_biggest_ignores_option_that_fills_no_print() -> None:
+    # The 6x6 case: one frame size of an option fills no standard print;
+    # it must not win "biggest" (it used to: its unsized rank was the
+    # smallest key, so min() picked it). Exposure Therapy, 120 C-41 6x6.
+    lab = Lab.model_validate(
+        {
+            "name": "L",
+            "locations": [{"address": "1 Test St", "area": "north"}],
+            "roll_scans": [
+                {
+                    "label": "Basic",
+                    "formats": ["120"],
+                    "processes": ["c41"],
+                    "includes_dev": True,
+                    "file_type": "jpeg",
+                    "resolution": {"pixels": [1640, 1665]},
+                    "price": [reading(11, date(2026, 12, 8))],
+                },
+                {
+                    "label": "Premium",
+                    "formats": ["120"],
+                    "processes": ["c41"],
+                    "includes_dev": True,
+                    "file_type": "tiff",
+                    "bit_depth": 8,
+                    "resolution": {"pixels": [3152, 3200]},  # prints to 8x10
+                    "price": [reading(16, date(2026, 12, 8))],
+                },
+            ],
+        }
+    )
+    biggest = derive.match_job(lab, "120", "c41", "6x6", use="biggest")
+    assert biggest.quote is not None and biggest.quote.option is not None
+    assert biggest.quote.option.label == "Premium"
+
+
 def test_match_job_biggest_larger_mp_breaks_print_ties() -> None:
     lab = Lab.model_validate(
         {
