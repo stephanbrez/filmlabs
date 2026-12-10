@@ -750,6 +750,10 @@ export default function Finder({ data }: { data: SiteData }) {
                     {specialtyFlags.map((f) => (
                       <div id={`lab-${f.slug}`} key={f.slug} class="list-item off">
                         <article class="frame lab-frame off">
+                          <div class="frame-edge" aria-hidden="true">
+                            <span>▸ ··</span>
+                            <span>{f.area}</span>
+                          </div>
                           <div class="frame-inner">
                             <p>
                               <a class="lab-card-link" href={`/labs/${f.slug}/`}>
