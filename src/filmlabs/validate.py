@@ -456,11 +456,7 @@ def _check_roll_scans(lab: Lab, ctx: str, report: Report) -> None:
                 continue
             resolution = derive.resolution_for(scan, film_format)
             price = derive.scan_price_for(scan)
-            if (
-                resolution is not None
-                and resolution.print_size is not None
-                and price is not None
-            ):
+            if resolution is not None and resolution.print_size is not None and price is not None:
                 for process in scan.processes:
                     priced.append(
                         (

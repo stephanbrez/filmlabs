@@ -108,9 +108,11 @@ DETAIL_RANK: dict[str, int] = {
 
 # 35mm full-detail pixels (P35, plan 6.5.3): a 35mm frame at R, the
 # minimum megapixels for "Beyond 35mm" on 120.
-P35_MP = (FRAME_MM["35mm"][0] * DETAIL_REFERENCE_DPI / 25.4) * (
-    FRAME_MM["35mm"][1] * DETAIL_REFERENCE_DPI / 25.4
-) / 1_000_000
+P35_MP = (
+    (FRAME_MM["35mm"][0] * DETAIL_REFERENCE_DPI / 25.4)
+    * (FRAME_MM["35mm"][1] * DETAIL_REFERENCE_DPI / 25.4)
+    / 1_000_000
+)
 
 
 def full_detail_mp(film_format: str, frame_size: str | None = None) -> float | None:
@@ -120,9 +122,11 @@ def full_detail_mp(film_format: str, frame_size: str | None = None) -> float | N
     if key is None:
         return None
     short_mm, long_mm = FRAME_MM[key]
-    return (short_mm * DETAIL_REFERENCE_DPI / 25.4) * (
-        long_mm * DETAIL_REFERENCE_DPI / 25.4
-    ) / 1_000_000
+    return (
+        (short_mm * DETAIL_REFERENCE_DPI / 25.4)
+        * (long_mm * DETAIL_REFERENCE_DPI / 25.4)
+        / 1_000_000
+    )
 
 
 def frame_aspect(film_format: str, frame_size: str | None = None) -> float | None:
@@ -214,9 +218,7 @@ def _effective_dpi(dims: tuple[float, float], frame_key: str) -> float:
     return min(short_px / (short_mm / 25.4), long_px / (long_mm / 25.4))
 
 
-def _detail_level(
-    mp_low: float | None, dpi: float | None, film_format: str
-) -> str | None:
+def _detail_level(mp_low: float | None, dpi: float | None, film_format: str) -> str | None:
     """Detail captured from the negative (plan 6.5.3). The 120 levels
     compare against a full 35mm scan (P35); 35mm below R is "Partial
     detail". Needs both a size and frame geometry."""
@@ -426,9 +428,7 @@ def derive_resolution(
     )
     dims = _frame_px(mp_low, pixels, frame_key, exact=confidence == EXACT)
     online = bool(dims[0] >= ONLINE_WIDTH_PX) if dims else None
-    print_size = (
-        largest_standard_print((round(dims[0]), round(dims[1])), 300) if dims else None
-    )
+    print_size = largest_standard_print((round(dims[0]), round(dims[1])), 300) if dims else None
     print_size_high = None
     if mp_high is not None and frame_key is not None:
         high_dims = _frame_px(mp_high, None, frame_key)

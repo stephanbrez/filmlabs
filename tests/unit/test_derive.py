@@ -43,9 +43,7 @@ def scan(**overrides: object) -> RollScan:
 def test_online_level_needs_1080_px_short_side() -> None:
     # A scan just below 1080 px: below the online level, and it does not
     # fill a 4x6 at 300 DPI either (Phase 2e test case).
-    at = derive.derive_resolution(
-        ResolutionSpec(pixels=(1620, 1080)), "35mm", ["35mm"], None, None
-    )
+    at = derive.derive_resolution(ResolutionSpec(pixels=(1620, 1080)), "35mm", ["35mm"], None, None)
     assert at.online is True
     below = derive.derive_resolution(
         ResolutionSpec(pixels=(1600, 1079)), "35mm", ["35mm"], None, None
@@ -53,9 +51,12 @@ def test_online_level_needs_1080_px_short_side() -> None:
     assert below.online is False
     assert below.print_size is None
     assert below.detail == derive.DETAIL_PARTIAL
-    assert derive.derive_resolution(
-        ResolutionSpec(not_published="tier name only"), "35mm", ["35mm"], None, None
-    ).online is None
+    assert (
+        derive.derive_resolution(
+            ResolutionSpec(not_published="tier name only"), "35mm", ["35mm"], None, None
+        ).online
+        is None
+    )
 
 
 def test_largest_print_at_300_dpi() -> None:
@@ -73,25 +74,17 @@ def test_largest_print_at_300_dpi() -> None:
 
 def test_detail_levels() -> None:
     # Effective DPI >= the 4,000 DPI reference is "Full detail".
-    full = derive.derive_resolution(
-        ResolutionSpec(dpi=4000), "35mm", ["35mm"], None, None
-    )
+    full = derive.derive_resolution(ResolutionSpec(dpi=4000), "35mm", ["35mm"], None, None)
     assert full.effective_dpi == pytest.approx(4000)
     assert full.detail == derive.DETAIL_FULL
     # Below it, 35mm is "Partial detail"; 120 compares against a full
     # 35mm scan (P35 = 21.4 MP at 4,000 DPI).
-    partial = derive.derive_resolution(
-        ResolutionSpec(dpi=2000), "35mm", ["35mm"], None, None
-    )
+    partial = derive.derive_resolution(ResolutionSpec(dpi=2000), "35mm", ["35mm"], None, None)
     assert partial.detail == derive.DETAIL_PARTIAL
-    beyond = derive.derive_resolution(
-        ResolutionSpec(dpi=2000), "120", ["120"], None, None, "6x9"
-    )
+    beyond = derive.derive_resolution(ResolutionSpec(dpi=2000), "120", ["120"], None, None, "6x9")
     assert beyond.mp == pytest.approx(2000 * (84 / 25.4) * 2000 * (56 / 25.4) / 1e6)
     assert beyond.detail == derive.DETAIL_BEYOND_35MM
-    less = derive.derive_resolution(
-        ResolutionSpec(dpi=2000), "120", ["120"], None, None, "6x6"
-    )
+    less = derive.derive_resolution(ResolutionSpec(dpi=2000), "120", ["120"], None, None, "6x6")
     assert less.detail == derive.DETAIL_LESS_THAN_35MM
 
 
