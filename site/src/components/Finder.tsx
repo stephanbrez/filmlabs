@@ -308,35 +308,36 @@ export default function Finder({ data }: { data: SiteData }) {
       }
     }
     const unsizedSlugs = new Set(unsized.map((m) => m.lab.slug));
-    const offMatches = state.hideOff
-      ? []
-      : results.filter((r) => !r.match.canDo && !unsizedSlugs.has(r.lab.slug)).map((r) => r.match);
     // Full detail via specialty scan (plan 2.1): labs that can't do the
     // job with a per-roll scan but reach Full detail with a per-frame
     // specialty scan. Flagged below the results, not counted as matches.
-    const specialtyFlags =
-      state.job.scan === "full-detail" && !state.hideOff
-        ? offMatches.flatMap((m) => {
-            const special = specialtyFullDetail(m.lab, state.job.format, state.job.frameSize);
-            return special
-              ? [{
-                  slug: m.lab.slug,
-                  name: m.lab.name,
-                  area: m.lab.locations[0]?.area ?? "",
-                  ...special,
-                }]
-              : [];
-          })
+    // They CAN do the job, so they show even with "hide labs that can't
+    // do it" on (the default) — hiding them would hide the answer.
+    const canNotRoll =
+      state.job.scan === "full-detail"
+        ? results.filter((r) => !r.match.canDo && !unsizedSlugs.has(r.lab.slug))
         : [];
-    const rest = specialtyFlags.length
-      ? offMatches.filter((m) => !specialtyFlags.some((f) => f.slug === m.lab.slug))
-      : offMatches;
+    const specialtyFlags = canNotRoll.flatMap((r) => {
+      const special = specialtyFullDetail(r.lab, state.job.format, state.job.frameSize);
+      return special
+        ? [{
+            slug: r.lab.slug,
+            name: r.lab.name,
+            area: r.lab.locations[0]?.area ?? "",
+            ...special,
+          }]
+        : [];
+    });
+    const flaggedSlugs = new Set(specialtyFlags.map((f) => f.slug));
+    const offMatches = state.hideOff
+      ? []
+      : canNotRoll.filter((r) => !flaggedSlugs.has(r.lab.slug)).map((r) => r.match);
     return {
       keeps: sorted(keeps),
       less: sorted(less),
       plain: sorted(plain),
       unsized,
-      offMatches: rest,
+      offMatches,
       specialtyFlags,
     };
   }, [data, state, userPos, now, city.timezone, equipmentCategories, is120DetailJob]);
