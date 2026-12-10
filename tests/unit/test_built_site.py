@@ -80,6 +80,26 @@ def test_lab_pages_show_facts_as_text(built: Path) -> None:
     assert "Where this comes from" in plain  # <details>, present in the HTML
 
 
+def test_lab_page_row_order_is_consistent_across_frame_sizes(built: Path) -> None:
+    # Plan 2.4: one row per scan option, smallest print first. An option
+    # that fills no standard print at one frame size (but does at
+    # another) must not reorder the table: Exposure Therapy's Basic scan
+    # fills no print at 6x6 and used to sink to the bottom there.
+    page = (built / "labs" / "exposure-therapy" / "index.html").read_text(encoding="utf-8")
+    orders: dict[str, list[str]] = {}
+    for block in re.finditer(
+        r'<div class="job-table"[^>]*data-job-table="120 C-41"[^>]*data-frame="([^"]*)"', page
+    ):
+        frame = block.group(1)
+        section = page[block.start() : page.index("</table>", block.start())]
+        options = re.findall(r'data-label="Option"[^>]*>\s*([^<]*)', section)
+        orders[frame] = [o.strip() for o in options]
+    assert len(orders) == 4, orders
+    assert all(v for v in orders.values()), f"tables have no rows: {orders}"
+    by_option = {tuple(sorted(v, key=repr)): v for v in orders.values()}
+    assert len(by_option) == 1, f"row order differs between frame sizes: {orders}"
+
+
 def test_every_job_page_and_data_file_is_linked(built: Path) -> None:
     sitemap = (built / "sitemap.xml").read_text(encoding="utf-8")
     llms = (built / "llms.txt").read_text(encoding="utf-8")
