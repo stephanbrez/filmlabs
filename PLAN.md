@@ -987,8 +987,11 @@ draft), so every lab is stored in the same shape:
    `file_type` and `bit_depth` (per channel) whenever the lab states
    them. A size given for 35mm stays a 35mm size; don't work out a 120
    size yourself (6.5.2 S4 does).
-6. **Per-frame and specialty scans** go in `specialty_scans`, never in
-   `roll_scans`.
+6. **A per-frame price makes a scan a specialty scan.** Standard
+   pricing is per roll; anything priced per frame goes in
+   `specialty_scans`, never in `roll_scans` — even when it looks like a
+   roll product (West Lab's XL scan: $5 base + $1 per frame, no
+   per-roll price published).
 
 Worked example: CRC lists "Process + low-res scan" at $18.90 (35mm) and
 $15.75 (120), and "Scan only, low-res" at $10. That is two options: the

@@ -15,6 +15,8 @@ export interface MarkerLab {
   total: number | null;
   kind: "exact" | "from";
   specialty: boolean;
+  /** Full-detail-via-specialty flag: total is the per-frame price. */
+  perFrame?: boolean;
   area: string;
 }
 
@@ -82,9 +84,12 @@ export default function FinderMap({ city, markers, locale, currency, selected, o
     for (const m of markers) {
       const el = document.createElement("button");
       el.type = "button";
-      el.className = `map-marker tone-${tone(m.total ?? Number.NaN)}${m.specialty ? " specialty" : ""}${selected === m.slug ? " selected" : ""}`;
-      el.setAttribute("aria-label", `${m.name}, ${m.area}, ${m.total == null ? "price unknown" : priceText(m.total, m.kind, locale, currency)}`);
-      el.textContent = `${m.specialty ? "◆ " : ""}${m.total == null ? "—" : priceText(m.total, m.kind, locale, currency)}`;
+      el.className = `map-marker ${m.perFrame ? "tone-flag" : `tone-${tone(m.total ?? Number.NaN)}`}${m.specialty ? " specialty" : ""}${selected === m.slug ? " selected" : ""}`;
+      el.setAttribute(
+        "aria-label",
+        `${m.name}, ${m.area}, ${m.total == null ? "price unknown" : `${priceText(m.total, m.kind, locale, currency)}${m.perFrame ? " per frame" : ""}`}`,
+      );
+      el.textContent = `${m.specialty ? "◆ " : ""}${m.total == null ? "—" : priceText(m.total, m.kind, locale, currency)}${m.perFrame ? "/frame" : ""}`;
       el.addEventListener("click", () => onSelectRef.current(m.slug));
       const marker = new maplibregl.Marker({ element: el, anchor: "bottom" })
         .setLngLat([m.lng, m.lat])
@@ -114,6 +119,11 @@ export default function FinderMap({ city, markers, locale, currency, selected, o
         <span class="legend-item"><span class="legend-swatch tone-mid" /> middle</span>
         <span class="legend-item"><span class="legend-swatch tone-high" /> highest</span>
         <span class="legend-item">◆ specialty scanning</span>
+        {markers.some((m) => m.perFrame) ? (
+          <span class="legend-item">
+            <span class="legend-swatch tone-flag" /> full detail via specialty scan, per frame
+          </span>
+        ) : null}
         {legendNote && <span class="legend-note">{legendNote}</span>}
       </div>
     </div>

@@ -113,6 +113,7 @@ export interface SpecialtyScan {
   label: string;
   billing: "per_frame" | "per_hour" | "quote";
   scanner?: string | null;
+  resolution?: ResolutionSpec | null;
   variants: SpecialtyVariant[];
   notes?: string | null;
 }

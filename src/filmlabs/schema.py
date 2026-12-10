@@ -296,6 +296,9 @@ class SpecialtyScan(StrictModel):
     label: str
     billing: Literal["per_frame", "per_hour", "quote"]
     scanner: str | None = None
+    # Optional so per-frame scans can join the detail logic (the finder
+    # flags labs that reach full detail only via a specialty scan).
+    resolution: ResolutionSpec | None = None
     variants: list[SpecialtyVariant] = Field(min_length=1)
     notes: str | None = None
 

@@ -185,6 +185,7 @@ specialty_scans:
     label: GFX 200 MP pixel-shift scan
     billing: per_frame
     scanner: dslr
+    resolution: { megapixels: 200 }
     variants:
       - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 15 }
     notes: >-
