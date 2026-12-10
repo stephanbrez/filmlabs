@@ -157,6 +157,75 @@ def _translation_rows(labs: list[tuple[str, Lab]]) -> list[dict[str, object]]:
     return rows
 
 
+def _res_summary(resolution: derive.Resolution) -> dict[str, object]:
+    """The measures of one resolution, as the guide shows them."""
+    return {
+        "mp": resolution.mp,
+        "mp_high": resolution.mp_high,
+        "confidence": resolution.confidence,
+        "online": resolution.online,
+        "print_size": resolution.print_size,
+        "effective_dpi": round(resolution.effective_dpi, 1)
+        if resolution.effective_dpi is not None
+        else None,
+        "detail": resolution.detail,
+        "depth": resolution.depth,
+    }
+
+
+def _detail_example(labs: list[tuple[str, Lab]]) -> dict[str, object] | None:
+    """Page 6's worked example (plan 2.3): the same published pixel
+    dimensions from 35mm and from 6x9 — same megapixels, same print,
+    different detail. Prefers Full Spectrum's 4000x6000 px scan (the
+    plan's test case) when this city's data has it; None otherwise."""
+    candidates: list[tuple[str, RollScan]] = []
+    for _, lab in labs:
+        for scan in lab.roll_scans:
+            if (
+                "35mm" in scan.formats
+                and "120" in scan.formats
+                and scan.resolution is not None
+                and list(scan.resolution.pixels or []) == [4000, 6000]
+            ):
+                candidates.append((lab.name, scan))
+    if not candidates:
+        return None
+    name, scan = next(
+        ((n, s) for n, s in candidates if n == "Full Spectrum Photo Lab"), candidates[0]
+    )
+    return {
+        "lab": name,
+        "label": scan.label,
+        "lab_lists": _published_size_text(scan.resolution or ResolutionSpec(not_published="n/a")),
+        "35mm": _res_summary(derive.resolution_for(scan, "35mm")),
+        "6x9": _res_summary(derive.resolution_for(scan, "120", "6x9")),
+    }
+
+
+def _detail_reach(labs: list[tuple[str, Lab]]) -> dict[str, list[str]]:
+    """Page 6 (plan 2.3): which labs reach each 120 detail level, from
+    the data. A lab lands in the highest level any of its 120 scans
+    reaches; labs with no sized 120 scan are not judged."""
+    reach: dict[str, list[str]] = {
+        "Full detail": [],
+        "Beyond 35mm": [],
+        "Less detail than a 35mm scan": [],
+    }
+    rank = {derive.DETAIL_FULL: 2, derive.DETAIL_BEYOND_35MM: 1, derive.DETAIL_LESS_THAN_35MM: 0}
+    for _, lab in labs:
+        best: str | None = None
+        for scan in lab.roll_scans:
+            if "120" not in scan.formats or scan.billing != "per_roll":
+                continue
+            for frame in ("645", "6x6", "6x7", "6x8", "6x9", "6x12", "6x17"):
+                detail = derive.resolution_for(scan, "120", frame).detail
+                if detail is not None and (best is None or rank[detail] > rank[best]):
+                    best = detail
+        if best is not None:
+            reach[best].append(lab.name)
+    return reach
+
+
 def _finder_line(labs: list[tuple[str, Lab]]) -> str | None:
     """The line under the finder title (plan 2.3): two labs whose own
     scan names differ but reach the same print size, generated from the
@@ -235,6 +304,10 @@ def build_guide_json(data_dir: Path) -> dict[str, object]:
         "translation": _translation_rows(labs),
         # Finder line under the title (plan 2.3).
         "finder_line": _finder_line(labs),
+        # Page 6 (120 detail): the same published pixels from 35mm and
+        # 6x9 (worked example), plus which labs reach each 120 level.
+        "detail_example": _detail_example(labs),
+        "detail_reach": _detail_reach(labs),
         # The 6.5.3 levels with their sources (plan 2.3 rule: cited).
         "levels": {
             "online_width_px": derive.ONLINE_WIDTH_PX,

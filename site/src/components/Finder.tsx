@@ -610,7 +610,7 @@ export default function Finder({ data }: { data: SiteData }) {
                     <p class="meta">
                       These scans hold less detail than a full 35mm scan of the same
                       roll, so you lose what 120 offers.{" "}
-                      <a href="/guides/scans/">Why →</a>
+                      <a href="/guides/scans/120-detail/">Why →</a>
                     </p>
                     {less.map((m, i) => (
                       <div id={`lab-${m.lab.slug}`} key={m.lab.slug} class="list-item">
