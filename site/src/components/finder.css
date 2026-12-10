@@ -209,6 +209,10 @@
   border: 2px solid var(--mid);
 }
 
+.legend-swatch.tone-flag {
+  background: var(--edge);
+}
+
 /* --- Table view --- */
 
 .view-switch .segmented {

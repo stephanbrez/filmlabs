@@ -4,6 +4,7 @@
 // behaviour this file must match.
 import type {
   Developing,
+  FilmFormat,
   Lab,
   PriceKind,
   PriceReading,
@@ -1095,6 +1096,34 @@ export function hasSpecialty(lab: Lab, chip: string, equipment: Map<string, stri
     default:
       return false;
   }
+}
+
+/** Full detail via a specialty scan (plan 2.1): the lab's cheapest
+ * per-frame specialty scan that reaches Full detail for the job's
+ * format and frame (without one, 6x6 is assumed, as everywhere). The
+ * per-frame price keeps it outside the per-roll comparison; the finder
+ * flags these labs below the results instead. Null when none qualifies
+ * — most specialty scans publish no size. */
+export function specialtyFullDetail(
+  lab: Lab,
+  format: string,
+  frameSize: string | null,
+): { label: string; price: number; kind: PriceKind } | null {
+  let best: { label: string; price: number; kind: PriceKind } | null = null;
+  for (const special of lab.specialty_scans) {
+    if (special.billing !== "per_frame" || special.resolution == null) continue;
+    const res = deriveResolution(special.resolution, format, [], null, null, frameSize);
+    if (res.detail !== DETAIL_FULL) continue;
+    for (const v of special.variants) {
+      if (v.formats != null && !v.formats.includes(format as FilmFormat)) continue;
+      const reading = v.price?.length ? currentPrice(v.price) : null;
+      if (reading == null) continue;
+      if (best == null || reading.amount < best.price) {
+        best = { label: special.label, price: reading.amount, kind: reading.kind };
+      }
+    }
+  }
+  return best;
 }
 
 // --- Static job pages (plan 2.6) ---------------------------------------------

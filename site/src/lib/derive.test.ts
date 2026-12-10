@@ -19,6 +19,7 @@ import {
   quoteForUse,
   scanCandidates,
   scanPriceFor,
+  specialtyFullDetail,
   standardQuotes,
   type Job,
 } from "./derive";
@@ -702,5 +703,55 @@ describe("static job pages (plan 2.6)", () => {
       use: "full-detail",
     });
     expect(parseJobPagePath("/labs/crc")).toBeNull();
+  });
+});
+
+describe("full detail via specialty scan (plan 2.1)", () => {
+  const cameraLab = (specialty: Lab["specialty_scans"]): Lab => ({
+    ...lab,
+    specialty_scans: specialty,
+  });
+  const proCamera = (patch: Partial<Lab["specialty_scans"][number]> = {}): Lab["specialty_scans"][number] => ({
+    type: "camera",
+    label: "Pro Camera scan",
+    billing: "per_frame",
+    resolution: { megapixels: 100 },
+    variants: [
+      { formats: ["35mm", "120"], price: [reading(20, "2026-12-01")], quote_required: false },
+      { formats: ["35mm", "120"], price: [reading(30, "2026-12-01")], quote_required: false },
+    ],
+    ...patch,
+  });
+
+  it("flags a sized per-frame camera scan at its cheapest variant", () => {
+    expect(specialtyFullDetail(cameraLab([proCamera()]), "35mm", null)).toEqual({
+      label: "Pro Camera scan",
+      price: 20,
+      kind: "exact",
+    });
+  });
+
+  it("needs a published size", () => {
+    expect(specialtyFullDetail(cameraLab([proCamera({ resolution: null })]), "35mm", null)).toBeNull();
+  });
+
+  it("skips quote-billed specialty scans", () => {
+    expect(
+      specialtyFullDetail(cameraLab([proCamera({ billing: "quote" })]), "35mm", null),
+    ).toBeNull();
+  });
+
+  it("skips variants that don't cover the format", () => {
+    expect(
+      specialtyFullDetail(
+        cameraLab([
+          proCamera({
+            variants: [{ formats: ["4x5"], price: [reading(20, "2026-12-01")], quote_required: false }],
+          }),
+        ]),
+        "120",
+        null,
+      ),
+    ).toBeNull();
   });
 });

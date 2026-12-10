@@ -764,6 +764,17 @@
           "default": null,
           "title": "Scanner"
         },
+        "resolution": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ResolutionSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "variants": {
           "items": {
             "$ref": "#/$defs/SpecialtyVariant"

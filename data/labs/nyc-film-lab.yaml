@@ -200,6 +200,7 @@ specialty_scans:
     label: Pro Camera scan (Fujifilm GFX 100S)
     billing: per_frame
     scanner: dslr
+    resolution: { megapixels: 100 }
     variants:
       - { formats: [35mm, "120"], price: 20, output: "Raw negatives (Standard)" }
       - { formats: [35mm, "120"], price: 30, output: "Raw negatives (Ultra)" }

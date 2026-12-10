@@ -10,6 +10,7 @@ import {
   pricePerMp,
   resolutionLabel,
   scanCandidates,
+  specialtyFullDetail,
   type Job,
   type JobMatch,
   type ScanChoice,
@@ -207,7 +208,7 @@ export default function Finder({ data }: { data: SiteData }) {
     state.job.scan !== "cheapest" &&
     (state.job.scan.startsWith("prints-") || state.job.scan === "biggest");
 
-  const { keeps, less, plain, unsized, offMatches } = useMemo(() => {
+  const { keeps, less, plain, unsized, offMatches, specialtyFlags } = useMemo(() => {
     const results = data.labs.map((lab) => {
       const match = matchJob(lab, state.job);
       // Group 1 shows the lab's cheapest scan that does the job *and*
@@ -310,7 +311,34 @@ export default function Finder({ data }: { data: SiteData }) {
     const offMatches = state.hideOff
       ? []
       : results.filter((r) => !r.match.canDo && !unsizedSlugs.has(r.lab.slug)).map((r) => r.match);
-    return { keeps: sorted(keeps), less: sorted(less), plain: sorted(plain), unsized, offMatches };
+    // Full detail via specialty scan (plan 2.1): labs that can't do the
+    // job with a per-roll scan but reach Full detail with a per-frame
+    // specialty scan. Flagged below the results, not counted as matches.
+    const specialtyFlags =
+      state.job.scan === "full-detail" && !state.hideOff
+        ? offMatches.flatMap((m) => {
+            const special = specialtyFullDetail(m.lab, state.job.format, state.job.frameSize);
+            return special
+              ? [{
+                  slug: m.lab.slug,
+                  name: m.lab.name,
+                  area: m.lab.locations[0]?.area ?? "",
+                  ...special,
+                }]
+              : [];
+          })
+        : [];
+    const rest = specialtyFlags.length
+      ? offMatches.filter((m) => !specialtyFlags.some((f) => f.slug === m.lab.slug))
+      : offMatches;
+    return {
+      keeps: sorted(keeps),
+      less: sorted(less),
+      plain: sorted(plain),
+      unsized,
+      offMatches: rest,
+      specialtyFlags,
+    };
   }, [data, state, userPos, now, city.timezone, equipmentCategories, is120DetailJob]);
 
   const shown = useMemo(
@@ -343,6 +371,29 @@ export default function Finder({ data }: { data: SiteData }) {
     )
     // One marker per lab: the first located address.
     .filter((m, i, all) => all.findIndex((x) => x.slug === m.slug) === i);
+  // Flagged labs (full detail via specialty scan) get their own marker
+  // style: the per-frame price, not a comparison total. One per lab,
+  // first located address, same as results.
+  if (specialtyFlags.length) {
+    const base = markers;
+    for (const f of specialtyFlags) {
+      const lab = data.labs.find((l) => l.slug === f.slug);
+      const loc = lab?.locations.find((l) => l.lat != null && l.lng != null);
+      if (loc) {
+        base.push({
+          slug: f.slug,
+          name: f.name,
+          lat: loc.lat as number,
+          lng: loc.lng as number,
+          total: f.price,
+          kind: f.kind,
+          specialty: false,
+          perFrame: true,
+          area: loc.area,
+        });
+      }
+    }
+  }
 
   const jobSummary = [
     state.job.format,
@@ -577,7 +628,7 @@ export default function Finder({ data }: { data: SiteData }) {
         <div class={`finder-grid view-${state.view}`}>
           <div class="finder-list" role={state.view === "list" ? undefined : "none"}>
             {state.view === "table" ? (
-              <TableView matches={shown} city={city} />
+              <TableView matches={shown} city={city} flags={specialtyFlags} />
             ) : (
               <>
                 {keeps.length ? (
@@ -684,6 +735,37 @@ export default function Finder({ data }: { data: SiteData }) {
                       />
                     </div>
                   ))}
+                {specialtyFlags.length ? (
+                  <section>
+                    <h2 class="group-heading">
+                      Full detail via specialty scan{" "}
+                      <span class="meta">({specialtyFlags.length} labs)</span>
+                    </h2>
+                    <p class="meta">
+                      These labs reach full detail only with a scan priced per frame, so
+                      they sit outside the per-roll comparison above.{" "}
+                      <a href="/guides/scans/120-detail/">Why →</a>
+                    </p>
+                    {specialtyFlags.map((f) => (
+                      <div id={`lab-${f.slug}`} key={f.slug} class="list-item off">
+                        <article class="frame lab-frame off">
+                          <div class="frame-inner">
+                            <p>
+                              <a class="lab-card-link" href={`/labs/${f.slug}/`}>
+                                {f.name}
+                              </a>
+                              <span class="meta">
+                                {" "}
+                                · {f.label} ·{" "}
+                                {priceText(f.price, f.kind, city.locale, city.currency)}/frame
+                              </span>
+                            </p>
+                          </div>
+                        </article>
+                      </div>
+                    ))}
+                  </section>
+                ) : null}
                 {!shown.length && !unsized.length && !offMatches.length ? (
                   <p class="meta">No lab can do this job. Loosen a filter or pick another use.</p>
                 ) : null}
@@ -708,7 +790,24 @@ export default function Finder({ data }: { data: SiteData }) {
   );
 }
 
-function TableView({ matches, city }: { matches: JobMatch[]; city: SiteData["city"] }) {
+interface SpecialtyFlag {
+  slug: string;
+  name: string;
+  area: string;
+  label: string;
+  price: number;
+  kind: "exact" | "from";
+}
+
+function TableView({
+  matches,
+  city,
+  flags,
+}: {
+  matches: JobMatch[];
+  city: SiteData["city"];
+  flags?: SpecialtyFlag[];
+}) {
   return (
     <div class="frame">
       <div class="frame-edge" aria-hidden="true">
@@ -771,6 +870,38 @@ function TableView({ matches, city }: { matches: JobMatch[]; city: SiteData["cit
           </tbody>
         </table>
       </div>
+      {flags?.length ? (
+        <div class="frame-inner table-box">
+          <p class="meta">
+            Full detail via specialty scan — priced per frame, outside the comparison
+            above. <a href="/guides/scans/120-detail/">Why →</a>
+          </p>
+          <table class="data">
+            <thead>
+              <tr>
+                <th scope="col">Lab</th>
+                <th scope="col">{city.area_label}</th>
+                <th scope="col">Specialty scan</th>
+                <th scope="col" class="num">
+                  Per frame
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {flags.map((f) => (
+                <tr key={f.slug}>
+                  <td>
+                    <a href={`/labs/${f.slug}/`}>{f.name}</a>
+                  </td>
+                  <td>{f.area}</td>
+                  <td>{f.label}</td>
+                  <td class="num">{priceText(f.price, f.kind, city.locale, city.currency)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
     </div>
   );
 }
