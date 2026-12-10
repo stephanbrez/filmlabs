@@ -870,8 +870,9 @@ function qualifies(quote: Quote, use: string): boolean {
 function biggestKey(q: Quote): (number | string)[] {
   const res = q.resolution;
   if (res == null || res.print_size == null) {
-    // Unsized options rank below every sized one.
-    return [-1e9, -1e9, 0, -1, q.total ?? 0, q.option?.label ?? ""];
+    // Unsized options rank below every sized one (min semantics:
+    // smaller key wins, so unsized must be the LARGEST key).
+    return [1e9, 1e9, 0, -1, q.total ?? 0, q.option?.label ?? ""];
   }
   return [
     -PRINT_ORDER.get(printLabel(res.print_size))!,

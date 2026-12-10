@@ -749,10 +749,18 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
     /* First row (thead) sets the fixed-layout column width. */
     width: 34%;
   }
+  /* global.css sets table.data th { white-space: nowrap } (0-1-2 beats
+     .price-table th); nowrap kills wrapping in the fixed layout, so the
+     option label paints over the next column. */
+  table.data.price-table th,
+  table.data.price-table td,
+  table.data.price-table .num {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
   .price-table th[scope="row"] {
     font-weight: 500;
     text-align: left;
-    overflow-wrap: break-word;
   }
   .price-table .price {
     font-weight: 600;

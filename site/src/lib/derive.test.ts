@@ -509,6 +509,38 @@ describe("standard quotes", () => {
     expect(m.total).toBe(12);
     expect(m.scan?.path).toBe("bundle");
   });
+  it("biggest ignores an option that fills no print at a frame size", () => {
+    // The 6x6 case (Exposure Therapy): the unsized option must not win.
+    const lab120: Lab = {
+      ...crcLab,
+      roll_scans: [
+        {
+          label: "Basic",
+          formats: ["120"],
+          processes: ["c41"],
+          includes_dev: true,
+          billing: "per_roll",
+          file_type: "jpeg",
+          resolution: { pixels: [1640, 1665] },
+          price: [reading(11, "2026-12-08")],
+        },
+        {
+          label: "Premium",
+          formats: ["120"],
+          processes: ["c41"],
+          includes_dev: true,
+          billing: "per_roll",
+          file_type: "tiff",
+          bit_depth: 8,
+          resolution: { pixels: [3152, 3200] }, // prints to 8x10
+          price: [reading(16, "2026-12-08")],
+        },
+      ],
+    };
+    const biggest = matchJob(lab120, job({ format: "120", frameSize: "6x6", scan: "biggest" }));
+    expect(biggest.scan?.scan.label).toBe("Premium");
+  });
+
   it("biggest picks the largest print, not the most expensive option", () => {
     const lab2: Lab = {
       ...crcLab,

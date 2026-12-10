@@ -13593,13 +13593,13 @@
       },
       "120|any|c41|biggest": {
         "canDo": true,
-        "total": 10.99,
+        "total": 20.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Develop & Basic Scan"
+        "scanLabel": "Develop & Pro Scan"
       },
       "120|any|c41|prints-4x6": {
         "canDo": true,
@@ -13713,13 +13713,13 @@
       },
       "120|any|bw|biggest": {
         "canDo": true,
-        "total": 10.99,
+        "total": 20.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Develop & Basic Scan"
+        "scanLabel": "Develop & Pro Scan"
       },
       "120|any|bw|prints-4x6": {
         "canDo": true,
@@ -13833,13 +13833,13 @@
       },
       "120|any|e6|biggest": {
         "canDo": true,
-        "total": 20.99,
+        "total": 30.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": null,
         "path": "bundle",
         "implied": false,
-        "scanLabel": "Develop & Basic Scan (E-6)"
+        "scanLabel": "Develop & Pro Scan (E-6)"
       },
       "120|any|e6|prints-4x6": {
         "canDo": true,
@@ -14313,13 +14313,13 @@
       },
       "120|6x6|c41|biggest": {
         "canDo": true,
-        "total": 10.99,
+        "total": 20.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Develop & Basic Scan"
+        "scanLabel": "Develop & Pro Scan"
       },
       "120|6x6|c41|prints-4x6": {
         "canDo": true,
@@ -14433,13 +14433,13 @@
       },
       "120|6x6|bw|biggest": {
         "canDo": true,
-        "total": 10.99,
+        "total": 20.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Develop & Basic Scan"
+        "scanLabel": "Develop & Pro Scan"
       },
       "120|6x6|bw|prints-4x6": {
         "canDo": true,
@@ -14553,13 +14553,13 @@
       },
       "120|6x6|e6|biggest": {
         "canDo": true,
-        "total": 20.99,
+        "total": 30.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": null,
         "path": "bundle",
         "implied": false,
-        "scanLabel": "Develop & Basic Scan (E-6)"
+        "scanLabel": "Develop & Pro Scan (E-6)"
       },
       "120|6x6|e6|prints-4x6": {
         "canDo": true,
@@ -15395,13 +15395,13 @@
       },
       "35mm|any|c41|biggest": {
         "canDo": true,
-        "total": 9.99,
+        "total": 34.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 6.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Dev & Scan, proof (1000x1500 px JPEG)"
+        "scanLabel": "Dev & Scan, pro (100 MP camera scan)"
       },
       "35mm|any|c41|prints-4x6": {
         "canDo": true,
@@ -15515,13 +15515,13 @@
       },
       "35mm|any|bw|biggest": {
         "canDo": true,
-        "total": 11.99,
+        "total": 36.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Dev & Scan, proof (1000x1500 px JPEG)"
+        "scanLabel": "Dev & Scan, pro (100 MP camera scan)"
       },
       "35mm|any|bw|prints-4x6": {
         "canDo": true,
@@ -15755,13 +15755,13 @@
       },
       "120|any|c41|biggest": {
         "canDo": true,
-        "total": 9.99,
+        "total": 34.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 6.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Dev & Scan, proof (1000x1500 px JPEG)"
+        "scanLabel": "Dev & Scan, pro (100 MP camera scan)"
       },
       "120|any|c41|prints-4x6": {
         "canDo": true,
@@ -15875,13 +15875,13 @@
       },
       "120|any|bw|biggest": {
         "canDo": true,
-        "total": 11.99,
+        "total": 36.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Dev & Scan, proof (1000x1500 px JPEG)"
+        "scanLabel": "Dev & Scan, pro (100 MP camera scan)"
       },
       "120|any|bw|prints-4x6": {
         "canDo": true,
@@ -16115,13 +16115,13 @@
       },
       "120|645|c41|biggest": {
         "canDo": true,
-        "total": 9.99,
+        "total": 34.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 6.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Dev & Scan, proof (1000x1500 px JPEG)"
+        "scanLabel": "Dev & Scan, pro (100 MP camera scan)"
       },
       "120|645|c41|prints-4x6": {
         "canDo": true,
@@ -16235,13 +16235,13 @@
       },
       "120|645|bw|biggest": {
         "canDo": true,
-        "total": 11.99,
+        "total": 36.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Dev & Scan, proof (1000x1500 px JPEG)"
+        "scanLabel": "Dev & Scan, pro (100 MP camera scan)"
       },
       "120|645|bw|prints-4x6": {
         "canDo": true,
@@ -16475,13 +16475,13 @@
       },
       "120|6x6|c41|biggest": {
         "canDo": true,
-        "total": 9.99,
+        "total": 34.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 6.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Dev & Scan, proof (1000x1500 px JPEG)"
+        "scanLabel": "Dev & Scan, pro (100 MP camera scan)"
       },
       "120|6x6|c41|prints-4x6": {
         "canDo": true,
@@ -16595,13 +16595,13 @@
       },
       "120|6x6|bw|biggest": {
         "canDo": true,
-        "total": 11.99,
+        "total": 36.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Dev & Scan, proof (1000x1500 px JPEG)"
+        "scanLabel": "Dev & Scan, pro (100 MP camera scan)"
       },
       "120|6x6|bw|prints-4x6": {
         "canDo": true,
@@ -16835,13 +16835,13 @@
       },
       "120|6x7|c41|biggest": {
         "canDo": true,
-        "total": 9.99,
+        "total": 34.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 6.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Dev & Scan, proof (1000x1500 px JPEG)"
+        "scanLabel": "Dev & Scan, pro (100 MP camera scan)"
       },
       "120|6x7|c41|prints-4x6": {
         "canDo": true,
@@ -16955,13 +16955,13 @@
       },
       "120|6x7|bw|biggest": {
         "canDo": true,
-        "total": 11.99,
+        "total": 36.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Dev & Scan, proof (1000x1500 px JPEG)"
+        "scanLabel": "Dev & Scan, pro (100 MP camera scan)"
       },
       "120|6x7|bw|prints-4x6": {
         "canDo": true,
@@ -17195,13 +17195,13 @@
       },
       "120|6x9|c41|biggest": {
         "canDo": true,
-        "total": 9.99,
+        "total": 34.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 6.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Dev & Scan, proof (1000x1500 px JPEG)"
+        "scanLabel": "Dev & Scan, pro (100 MP camera scan)"
       },
       "120|6x9|c41|prints-4x6": {
         "canDo": true,
@@ -17315,13 +17315,13 @@
       },
       "120|6x9|bw|biggest": {
         "canDo": true,
-        "total": 11.99,
+        "total": 36.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Dev & Scan, proof (1000x1500 px JPEG)"
+        "scanLabel": "Dev & Scan, pro (100 MP camera scan)"
       },
       "120|6x9|bw|prints-4x6": {
         "canDo": true,
@@ -30529,13 +30529,13 @@
       },
       "35mm|any|c41|biggest": {
         "canDo": true,
-        "total": 13.99,
+        "total": 29.98,
         "kind": "exact",
         "devUnknown": false,
         "dev": null,
         "path": "bundle",
         "implied": false,
-        "scanLabel": "Develop + Standard 1K scan (1000 px short side)"
+        "scanLabel": "Develop + Standard 4K scan (4492x6774 px, JPEG + TIFF)"
       },
       "35mm|any|c41|prints-4x6": {
         "canDo": true,
@@ -30649,13 +30649,13 @@
       },
       "35mm|any|bw|biggest": {
         "canDo": true,
-        "total": 13.99,
+        "total": 29.98,
         "kind": "exact",
         "devUnknown": false,
         "dev": null,
         "path": "bundle",
         "implied": false,
-        "scanLabel": "Develop + Standard 1K scan (1000 px short side)"
+        "scanLabel": "Develop + Standard 4K scan (4492x6774 px, JPEG + TIFF)"
       },
       "35mm|any|bw|prints-4x6": {
         "canDo": true,
@@ -30889,13 +30889,13 @@
       },
       "120|any|c41|biggest": {
         "canDo": true,
-        "total": 13.99,
+        "total": 29.98,
         "kind": "exact",
         "devUnknown": false,
         "dev": null,
         "path": "bundle",
         "implied": false,
-        "scanLabel": "Develop + Standard 1K scan (1000 px short side)"
+        "scanLabel": "Develop + Standard 4K scan (4492x6774 px, JPEG + TIFF)"
       },
       "120|any|c41|prints-4x6": {
         "canDo": true,
@@ -31009,13 +31009,13 @@
       },
       "120|any|bw|biggest": {
         "canDo": true,
-        "total": 13.99,
+        "total": 29.98,
         "kind": "exact",
         "devUnknown": false,
         "dev": null,
         "path": "bundle",
         "implied": false,
-        "scanLabel": "Develop + Standard 1K scan (1000 px short side)"
+        "scanLabel": "Develop + Standard 4K scan (4492x6774 px, JPEG + TIFF)"
       },
       "120|any|bw|prints-4x6": {
         "canDo": true,
@@ -31249,13 +31249,13 @@
       },
       "120|645|c41|biggest": {
         "canDo": true,
-        "total": 13.99,
+        "total": 29.98,
         "kind": "exact",
         "devUnknown": false,
         "dev": null,
         "path": "bundle",
         "implied": false,
-        "scanLabel": "Develop + Standard 1K scan (1000 px short side)"
+        "scanLabel": "Develop + Standard 4K scan (4492x6774 px, JPEG + TIFF)"
       },
       "120|645|c41|prints-4x6": {
         "canDo": true,
@@ -31369,13 +31369,13 @@
       },
       "120|645|bw|biggest": {
         "canDo": true,
-        "total": 13.99,
+        "total": 29.98,
         "kind": "exact",
         "devUnknown": false,
         "dev": null,
         "path": "bundle",
         "implied": false,
-        "scanLabel": "Develop + Standard 1K scan (1000 px short side)"
+        "scanLabel": "Develop + Standard 4K scan (4492x6774 px, JPEG + TIFF)"
       },
       "120|645|bw|prints-4x6": {
         "canDo": true,
@@ -31609,13 +31609,13 @@
       },
       "120|6x6|c41|biggest": {
         "canDo": true,
-        "total": 13.99,
+        "total": 29.98,
         "kind": "exact",
         "devUnknown": false,
         "dev": null,
         "path": "bundle",
         "implied": false,
-        "scanLabel": "Develop + Standard 1K scan (1000 px short side)"
+        "scanLabel": "Develop + Standard 4K scan (4492x6774 px, JPEG + TIFF)"
       },
       "120|6x6|c41|prints-4x6": {
         "canDo": true,
@@ -31729,13 +31729,13 @@
       },
       "120|6x6|bw|biggest": {
         "canDo": true,
-        "total": 13.99,
+        "total": 29.98,
         "kind": "exact",
         "devUnknown": false,
         "dev": null,
         "path": "bundle",
         "implied": false,
-        "scanLabel": "Develop + Standard 1K scan (1000 px short side)"
+        "scanLabel": "Develop + Standard 4K scan (4492x6774 px, JPEG + TIFF)"
       },
       "120|6x6|bw|prints-4x6": {
         "canDo": true,
@@ -31969,13 +31969,13 @@
       },
       "120|6x7|c41|biggest": {
         "canDo": true,
-        "total": 13.99,
+        "total": 29.98,
         "kind": "exact",
         "devUnknown": false,
         "dev": null,
         "path": "bundle",
         "implied": false,
-        "scanLabel": "Develop + Standard 1K scan (1000 px short side)"
+        "scanLabel": "Develop + Standard 4K scan (4492x6774 px, JPEG + TIFF)"
       },
       "120|6x7|c41|prints-4x6": {
         "canDo": true,
@@ -32089,13 +32089,13 @@
       },
       "120|6x7|bw|biggest": {
         "canDo": true,
-        "total": 13.99,
+        "total": 29.98,
         "kind": "exact",
         "devUnknown": false,
         "dev": null,
         "path": "bundle",
         "implied": false,
-        "scanLabel": "Develop + Standard 1K scan (1000 px short side)"
+        "scanLabel": "Develop + Standard 4K scan (4492x6774 px, JPEG + TIFF)"
       },
       "120|6x7|bw|prints-4x6": {
         "canDo": true,
@@ -32329,13 +32329,13 @@
       },
       "120|6x9|c41|biggest": {
         "canDo": true,
-        "total": 13.99,
+        "total": 29.98,
         "kind": "exact",
         "devUnknown": false,
         "dev": null,
         "path": "bundle",
         "implied": false,
-        "scanLabel": "Develop + Standard 1K scan (1000 px short side)"
+        "scanLabel": "Develop + Standard 4K scan (4492x6774 px, JPEG + TIFF)"
       },
       "120|6x9|c41|prints-4x6": {
         "canDo": true,
@@ -32449,13 +32449,13 @@
       },
       "120|6x9|bw|biggest": {
         "canDo": true,
-        "total": 13.99,
+        "total": 29.98,
         "kind": "exact",
         "devUnknown": false,
         "dev": null,
         "path": "bundle",
         "implied": false,
-        "scanLabel": "Develop + Standard 1K scan (1000 px short side)"
+        "scanLabel": "Develop + Standard 4K scan (4492x6774 px, JPEG + TIFF)"
       },
       "120|6x9|bw|prints-4x6": {
         "canDo": true,
@@ -41339,13 +41339,13 @@
       },
       "35mm|any|c41|biggest": {
         "canDo": true,
-        "total": 9.0,
+        "total": 24.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Developing + low-res JPEG (1565x1037 px, ~1 MB)"
+        "path": "separate",
+        "implied": false,
+        "scanLabel": "Scan only, high JPEG (6774x5592 px, ~30 MB)"
       },
       "35mm|any|c41|prints-4x6": {
         "canDo": true,
@@ -41459,13 +41459,13 @@
       },
       "35mm|any|bw|biggest": {
         "canDo": true,
-        "total": 9.0,
+        "total": 24.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Developing + low-res JPEG (1565x1037 px, ~1 MB)"
+        "path": "separate",
+        "implied": false,
+        "scanLabel": "Scan only, high JPEG (6774x5592 px, ~30 MB)"
       },
       "35mm|any|bw|prints-4x6": {
         "canDo": true,
@@ -41579,13 +41579,13 @@
       },
       "35mm|any|e6|biggest": {
         "canDo": true,
-        "total": 19.0,
+        "total": 34.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 18.0,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Developing + low-res JPEG (1565x1037 px)"
+        "path": "separate",
+        "implied": false,
+        "scanLabel": "Scan only, high JPEG (6774x5592 px, ~30 MB)"
       },
       "35mm|any|e6|prints-4x6": {
         "canDo": true,
@@ -41699,13 +41699,13 @@
       },
       "120|any|c41|biggest": {
         "canDo": true,
-        "total": 9.0,
+        "total": 24.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Developing + low-res JPEG (1565x1037 px, ~1 MB)"
+        "path": "separate",
+        "implied": false,
+        "scanLabel": "Scan only, high JPEG (6774x5592 px, ~30 MB)"
       },
       "120|any|c41|prints-4x6": {
         "canDo": true,
@@ -41819,13 +41819,13 @@
       },
       "120|any|bw|biggest": {
         "canDo": true,
-        "total": 9.0,
+        "total": 24.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Developing + low-res JPEG (1565x1037 px, ~1 MB)"
+        "path": "separate",
+        "implied": false,
+        "scanLabel": "Scan only, high JPEG (6774x5592 px, ~30 MB)"
       },
       "120|any|bw|prints-4x6": {
         "canDo": true,
@@ -41939,13 +41939,13 @@
       },
       "120|any|e6|biggest": {
         "canDo": true,
-        "total": 19.0,
+        "total": 34.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 18.0,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Developing + low-res JPEG (1565x1037 px)"
+        "path": "separate",
+        "implied": false,
+        "scanLabel": "Scan only, high JPEG (6774x5592 px, ~30 MB)"
       },
       "120|any|e6|prints-4x6": {
         "canDo": true,
@@ -42059,13 +42059,13 @@
       },
       "120|645|c41|biggest": {
         "canDo": true,
-        "total": 9.0,
+        "total": 24.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Developing + low-res JPEG (1565x1037 px, ~1 MB)"
+        "path": "separate",
+        "implied": false,
+        "scanLabel": "Scan only, high JPEG (6774x5592 px, ~30 MB)"
       },
       "120|645|c41|prints-4x6": {
         "canDo": true,
@@ -42179,13 +42179,13 @@
       },
       "120|645|bw|biggest": {
         "canDo": true,
-        "total": 9.0,
+        "total": 24.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Developing + low-res JPEG (1565x1037 px, ~1 MB)"
+        "path": "separate",
+        "implied": false,
+        "scanLabel": "Scan only, high JPEG (6774x5592 px, ~30 MB)"
       },
       "120|645|bw|prints-4x6": {
         "canDo": true,
@@ -42299,13 +42299,13 @@
       },
       "120|645|e6|biggest": {
         "canDo": true,
-        "total": 19.0,
+        "total": 34.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 18.0,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Developing + low-res JPEG (1565x1037 px)"
+        "path": "separate",
+        "implied": false,
+        "scanLabel": "Scan only, high JPEG (6774x5592 px, ~30 MB)"
       },
       "120|645|e6|prints-4x6": {
         "canDo": true,
@@ -42419,13 +42419,13 @@
       },
       "120|6x6|c41|biggest": {
         "canDo": true,
-        "total": 9.0,
+        "total": 24.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Developing + low-res JPEG (1565x1037 px, ~1 MB)"
+        "path": "separate",
+        "implied": false,
+        "scanLabel": "Scan only, high JPEG (6774x5592 px, ~30 MB)"
       },
       "120|6x6|c41|prints-4x6": {
         "canDo": true,
@@ -42539,13 +42539,13 @@
       },
       "120|6x6|bw|biggest": {
         "canDo": true,
-        "total": 9.0,
+        "total": 24.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Developing + low-res JPEG (1565x1037 px, ~1 MB)"
+        "path": "separate",
+        "implied": false,
+        "scanLabel": "Scan only, high JPEG (6774x5592 px, ~30 MB)"
       },
       "120|6x6|bw|prints-4x6": {
         "canDo": true,
@@ -42659,13 +42659,13 @@
       },
       "120|6x6|e6|biggest": {
         "canDo": true,
-        "total": 19.0,
+        "total": 34.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 18.0,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Developing + low-res JPEG (1565x1037 px)"
+        "path": "separate",
+        "implied": false,
+        "scanLabel": "Scan only, high JPEG (6774x5592 px, ~30 MB)"
       },
       "120|6x6|e6|prints-4x6": {
         "canDo": true,
@@ -42779,13 +42779,13 @@
       },
       "120|6x7|c41|biggest": {
         "canDo": true,
-        "total": 9.0,
+        "total": 24.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Developing + low-res JPEG (1565x1037 px, ~1 MB)"
+        "path": "separate",
+        "implied": false,
+        "scanLabel": "Scan only, high JPEG (6774x5592 px, ~30 MB)"
       },
       "120|6x7|c41|prints-4x6": {
         "canDo": true,
@@ -42899,13 +42899,13 @@
       },
       "120|6x7|bw|biggest": {
         "canDo": true,
-        "total": 9.0,
+        "total": 24.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Developing + low-res JPEG (1565x1037 px, ~1 MB)"
+        "path": "separate",
+        "implied": false,
+        "scanLabel": "Scan only, high JPEG (6774x5592 px, ~30 MB)"
       },
       "120|6x7|bw|prints-4x6": {
         "canDo": true,
@@ -43019,13 +43019,13 @@
       },
       "120|6x7|e6|biggest": {
         "canDo": true,
-        "total": 19.0,
+        "total": 34.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 18.0,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Developing + low-res JPEG (1565x1037 px)"
+        "path": "separate",
+        "implied": false,
+        "scanLabel": "Scan only, high JPEG (6774x5592 px, ~30 MB)"
       },
       "120|6x7|e6|prints-4x6": {
         "canDo": true,
@@ -43139,13 +43139,13 @@
       },
       "120|6x9|c41|biggest": {
         "canDo": true,
-        "total": 9.0,
+        "total": 24.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Developing + low-res JPEG (1565x1037 px, ~1 MB)"
+        "path": "separate",
+        "implied": false,
+        "scanLabel": "Scan only, high JPEG (6774x5592 px, ~30 MB)"
       },
       "120|6x9|c41|prints-4x6": {
         "canDo": true,
@@ -43259,13 +43259,13 @@
       },
       "120|6x9|bw|biggest": {
         "canDo": true,
-        "total": 9.0,
+        "total": 24.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Developing + low-res JPEG (1565x1037 px, ~1 MB)"
+        "path": "separate",
+        "implied": false,
+        "scanLabel": "Scan only, high JPEG (6774x5592 px, ~30 MB)"
       },
       "120|6x9|bw|prints-4x6": {
         "canDo": true,
@@ -43379,13 +43379,13 @@
       },
       "120|6x9|e6|biggest": {
         "canDo": true,
-        "total": 19.0,
+        "total": 34.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 18.0,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Developing + low-res JPEG (1565x1037 px)"
+        "path": "separate",
+        "implied": false,
+        "scanLabel": "Scan only, high JPEG (6774x5592 px, ~30 MB)"
       },
       "120|6x9|e6|prints-4x6": {
         "canDo": true,
@@ -52509,13 +52509,13 @@
       },
       "120|any|c41|biggest": {
         "canDo": true,
-        "total": 23.65,
+        "total": 28.65,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.65,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Process + 18 MB TIFF"
+        "scanLabel": "Process + 24 MB TIFF"
       },
       "120|any|c41|prints-4x6": {
         "canDo": true,
@@ -52629,13 +52629,13 @@
       },
       "120|any|bw|biggest": {
         "canDo": true,
-        "total": 26.65,
+        "total": 31.65,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.65,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Process + 18 MB TIFF"
+        "scanLabel": "Process + 24 MB TIFF"
       },
       "120|any|bw|prints-4x6": {
         "canDo": true,
@@ -52749,13 +52749,13 @@
       },
       "120|any|e6|biggest": {
         "canDo": true,
-        "total": 38.15,
+        "total": 45.65,
         "kind": "exact",
         "devUnknown": false,
         "dev": 12.65,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Process + 18 MB TIFF"
+        "scanLabel": "Process + 24 MB TIFF"
       },
       "120|any|e6|prints-4x6": {
         "canDo": true,
@@ -53229,13 +53229,13 @@
       },
       "120|6x6|c41|biggest": {
         "canDo": true,
-        "total": 23.65,
+        "total": 28.65,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.65,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Process + 18 MB TIFF"
+        "scanLabel": "Process + 24 MB TIFF"
       },
       "120|6x6|c41|prints-4x6": {
         "canDo": true,
@@ -53349,13 +53349,13 @@
       },
       "120|6x6|bw|biggest": {
         "canDo": true,
-        "total": 26.65,
+        "total": 31.65,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.65,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Process + 18 MB TIFF"
+        "scanLabel": "Process + 24 MB TIFF"
       },
       "120|6x6|bw|prints-4x6": {
         "canDo": true,
@@ -53469,13 +53469,13 @@
       },
       "120|6x6|e6|biggest": {
         "canDo": true,
-        "total": 38.15,
+        "total": 45.65,
         "kind": "exact",
         "devUnknown": false,
         "dev": 12.65,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Process + 18 MB TIFF"
+        "scanLabel": "Process + 24 MB TIFF"
       },
       "120|6x6|e6|prints-4x6": {
         "canDo": true,
