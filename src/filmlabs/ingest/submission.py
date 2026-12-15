@@ -73,7 +73,7 @@ class Submission(BaseModel):
         return self.lab_name or self.lab_slug or "unnamed lab"
 
 
-def _answer_map(payload: dict[str, object]) -> dict[str, str]:
+def _answer_map(payload: dict[str, object]) -> tuple[dict[str, str], list[object]]:
     """Answers keyed by lowercase question label, from a Tally payload.
 
     Current payloads carry only ``questionId`` and ``answer``; the page's
@@ -83,6 +83,7 @@ def _answer_map(payload: dict[str, object]) -> dict[str, str]:
     does. Upload answers arrive as a list of file objects.
     """
     answers: dict[str, str] = {}
+    skipped: list[object] = []
     titles: dict[str, str] = {}
     raw_questions = payload.get("questions")
     if isinstance(raw_questions, list):
@@ -103,7 +104,7 @@ def _answer_map(payload: dict[str, object]) -> dict[str, str]:
                         titles[field["uuid"]] = field["title"]
     raw = payload.get("answers") or payload.get("responses")
     if not isinstance(raw, list):
-        return answers
+        return answers, skipped
     for answer in raw:
         if not isinstance(answer, dict):
             continue
@@ -127,7 +128,11 @@ def _answer_map(payload: dict[str, object]) -> dict[str, str]:
             first = value[0]
             if isinstance(first, dict) and isinstance(first.get("name"), str):
                 answers[str(label).strip().lower()] = first["name"]
-    return answers
+            else:
+                skipped.append(answer)
+        else:
+            skipped.append(answer)
+    return answers, skipped
 
 
 _SOURCE_LABELS: dict[str, SourceKind] = {
@@ -150,7 +155,7 @@ def parse_submission(payload: dict[str, object]) -> Submission:
     Raises ValueError when a required field is missing or unknown; the
     pipeline reports that instead of drafting from a misread submission.
     """
-    a = _answer_map(payload)
+    a, skipped = _answer_map(payload)
 
     def need(label: str) -> str:
         value = a.get(label)
@@ -159,6 +164,7 @@ def parse_submission(payload: dict[str, object]) -> Submission:
             raise ValueError(
                 f"submission {payload.get('id')!r}: missing answer {label!r}"
                 f" (parsed answers: {sorted(a)})"
+                f" (unparsed: {skipped})"
             )
         return value
 
