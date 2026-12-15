@@ -22,24 +22,18 @@ def _get_json(url: str, token: str) -> dict[str, object]:
 def fetch_submissions(form_id: str, token: str) -> list[dict[str, object]]:
     """All submissions for a form, oldest page first.
 
-    The pipeline decides what is new; Tally's filter params differ per
-    plan tier, so we page through everything and let the caller dedupe
-    against existing pull requests.
+    The pipeline decides what is new; we page through everything and
+    let the caller dedupe against existing pull requests.
     """
     out: list[dict[str, object]] = []
-    after: str | None = None
+    number = 1
     while True:
-        url = f"{TALLY_API}/submissions?formId={form_id}&page[size]=100"
-        if after:
-            url += f"&page[after]={after}"
-        page = _get_json(url, token)
+        page = _get_json(f"{TALLY_API}/forms/{form_id}/submissions?page={number}&limit=100", token)
         items = page.get("submissions", [])
         if isinstance(items, list):
             out.extend(item for item in items if isinstance(item, dict))
-        has_more = page.get("hasMore")
-        next_cursor = page.get("nextCursor")
-        if has_more is True and isinstance(next_cursor, str):
-            after = next_cursor
+        if page.get("hasMore") is True:
+            number += 1
         else:
             break
     return out
