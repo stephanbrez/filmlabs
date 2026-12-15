@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import urllib.error
 import urllib.request
 
 ENV_BASE_URL = "FILMLABS_LLM_BASE_URL"
@@ -57,8 +58,14 @@ def complete(base_url: str, model: str, api_key: str, system: str, user: str) ->
             "Content-Type": "application/json",
         },
     )
-    with urllib.request.urlopen(request, timeout=120) as response:
-        payload = json.load(response)
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            payload = json.load(response)
+    except urllib.error.HTTPError as exc:
+        # The body says why (bad key, no access to the model, wrong path).
+        # Status and a body snippet only; never the request headers.
+        detail = exc.read(300).decode("utf-8", "replace").strip()
+        raise LLMConfigError(f"model endpoint returned HTTP {exc.code}: {detail}") from exc
     choices = payload.get("choices") if isinstance(payload, dict) else None
     if not isinstance(choices, list) or not choices:
         raise LLMConfigError("model returned no choices")
