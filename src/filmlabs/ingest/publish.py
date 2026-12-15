@@ -11,7 +11,9 @@ from pathlib import Path
 
 
 def _run(args: list[str], cwd: Path) -> None:
-    subprocess.run(args, cwd=cwd, check=True, capture_output=True)
+    result = subprocess.run(args, cwd=cwd, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError(f"{args[0]} {args[1]} failed: {result.stderr.strip()[:500]}")
 
 
 def publish_pr(
@@ -30,6 +32,14 @@ def publish_pr(
         _run(["git", "add", str(path.relative_to(repo_root))], repo_root)
     _run(["git", "commit", "-m", title], repo_root)
     _run(["git", "push", "-f", "origin", branch], repo_root)
+    for label in labels:
+        # A fork's fresh repo has no custom labels yet; create it if missing.
+        subprocess.run(
+            ["gh", "label", "create", label, "--force"],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+        )
     cmd = ["gh", "pr", "create", "--title", title, "--body", body, "--head", branch]
     for label in labels:
         cmd += ["--label", label]
