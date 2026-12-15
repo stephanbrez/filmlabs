@@ -56,6 +56,8 @@ def complete(base_url: str, model: str, api_key: str, system: str, user: str) ->
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
+            # Default "Python-urllib" gets blocked by Cloudflare (error 1010).
+            "User-Agent": "filmlabs-ingest/1.0",
         },
     )
     try:
