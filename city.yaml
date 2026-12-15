@@ -14,4 +14,4 @@ locale: en-US
 units: in
 timezone: America/New_York
 phone_region: US
-# form: {tally_id: "..."}  # set when the Tally form exists (Phase 3)
+form: { tally_id: "8NdBqo" }  # the "Add or update a lab" Tally form
