@@ -579,3 +579,34 @@ def test_no_personal_data_across_all_source_types(data_dir: Path) -> None:
     assert EMAIL not in captured.body
     for path in (data_dir / "labs").glob("*.yaml"):
         assert EMAIL not in path.read_text(encoding="utf-8")
+
+
+def test_parse_submission_current_tally_payload_shape() -> None:
+    """Real API shape: page questions (id+title) and questionId/answer
+    responses; formattedAnswer carries the choice label, not an option id."""
+    from filmlabs.ingest.submission import parse_submission
+
+    questions = [
+        {
+            "id": "Q1",
+            "title": "New lab or update?",
+            "fields": [{"uuid": "f1", "title": "New lab or update?"}],
+        },
+        {"id": "Q2", "title": "Date seen", "fields": []},
+        {"id": "Q3", "title": "Where did this come from?", "fields": []},
+        {"id": "Q4", "title": "What changed / what they offer", "fields": []},
+        {"id": "Q5", "title": "Which lab", "fields": []},
+    ]
+    responses = [
+        {"questionId": "f1", "formattedAnswer": "Update an existing lab"},
+        {"questionId": "Q2", "answer": "2026-12-10"},
+        {"questionId": "Q3", "answer": "nbQb9k"},  # option id
+        {"questionId": "Q3", "formattedAnswer": "Lab website"},
+        {"questionId": "Q4", "answer": "The Standard scan went up to $19."},
+        {"questionId": "Q5", "answer": "valid-lab"},
+    ]
+    sub = parse_submission({"id": "t1", "questions": questions, "responses": responses})
+    assert sub.kind == "update"
+    assert sub.lab_slug == "valid-lab"
+    assert sub.source == "website"
+    assert sub.date_seen.isoformat() == "2026-12-10"
