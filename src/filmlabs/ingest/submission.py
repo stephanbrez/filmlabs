@@ -155,7 +155,11 @@ def parse_submission(payload: dict[str, object]) -> Submission:
     def need(label: str) -> str:
         value = a.get(label)
         if not value:
-            raise ValueError(f"submission {payload.get('id')!r}: missing answer {label!r}")
+            # Keys only: values can hold the submitter's email.
+            raise ValueError(
+                f"submission {payload.get('id')!r}: missing answer {label!r}"
+                f" (parsed answers: {sorted(a)})"
+            )
         return value
 
     sub_id = payload.get("id")
