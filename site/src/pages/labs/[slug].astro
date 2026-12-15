@@ -528,7 +528,7 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
         </>
       ) : (
         <div class="info-card">
-          <p class="meta">No prices listed yet. {formHref ? <a href={formHref}>Tell us.</a> : null}</p>
+          <p class="meta">No prices listed yet. {formHref ? <a href={formHref} target="_blank" rel="noopener">Tell us.</a> : null}</p>
         </div>
       )}
     </SectionFrame>
@@ -559,7 +559,7 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
             ))}
           </dl>
         ) : (
-          <p class="meta">None listed. {formHref ? <a href={formHref}>Tell us.</a> : null}</p>
+          <p class="meta">None listed. {formHref ? <a href={formHref} target="_blank" rel="noopener">Tell us.</a> : null}</p>
         )}
       </div>
 
@@ -587,7 +587,7 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
             {lab.sheet_film.notes ? <p class="meta">{lab.sheet_film.notes}</p> : null}
           </>
         ) : (
-          <p class="meta">Not listed. {formHref ? <a href={formHref}>Tell us.</a> : null}</p>
+          <p class="meta">Not listed. {formHref ? <a href={formHref} target="_blank" rel="noopener">Tell us.</a> : null}</p>
         )}
       </div>
 

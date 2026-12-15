@@ -392,3 +392,9 @@
 .group-heading + .meta {
   margin-bottom: var(--sp-2);
 }
+/* List items inside grouped sections (Size not published, specialty scans)
+   sit outside the .finder-list flex gap, so space them to match the plain
+   list above. */
+.finder-list section .list-item + .list-item {
+  margin-top: var(--sp-4);
+}

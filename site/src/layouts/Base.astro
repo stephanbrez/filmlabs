@@ -43,7 +43,7 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
         <p class="tagline edge-print">Film labs of {city.name}</p>
         <nav class="site-nav" id="site-nav" aria-label="Main">
           {navLinks.map((link) => <a href={link.href}>{link.label}</a>)}
-          {formHref && <a class="btn btn-edge" href={formHref}>Add or update a lab</a>}
+          {formHref && <a class="btn btn-edge" href={formHref} target="_blank" rel="noopener">Add or update a lab</a>}
         </nav>
         <button class="menu-btn" aria-expanded="false" aria-controls="site-nav">
           <span class="sr-only">Menu</span>
