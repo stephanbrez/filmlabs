@@ -43,7 +43,9 @@ def publish_pr(
     cmd = ["gh", "pr", "create", "--title", title, "--body", body, "--head", branch]
     for label in labels:
         cmd += ["--label", label]
-    result = subprocess.run(cmd, cwd=repo_root, check=True, capture_output=True, text=True)
+    result = subprocess.run(cmd, cwd=repo_root, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError(f"gh pr create failed: {result.stderr.strip()[:500]}")
     url = result.stdout.strip().splitlines()[-1] if result.stdout.strip() else None
     return url
 
