@@ -146,15 +146,24 @@ def process_submission(payload: dict[str, object], options: Options) -> Outcome:
     if not options.dry_run and options.branch_exists(branch):
         return Outcome(sub_id, "skipped", f"branch {branch} already exists")
 
+    labs = _load_labs_for(data_dir)
     current_yaml: str | None = None
     if sub.kind == "update":
         slug_guess = sub.lab_slug or ""
         path = _lab_path(data_dir, slug_guess)
+        if not path.is_file():
+            # The form's lab picker may send the display name; resolve it.
+            path = next(
+                (
+                    _lab_path(data_dir, slug)
+                    for slug, lab in labs
+                    if slugify(lab.name).lower() == slugify(slug_guess).lower()
+                ),
+                Path(),
+            )
         if not slug_guess or not path.is_file():
             return Outcome(sub_id, "error", f"update target {slug_guess!r} has no lab file")
         current_yaml = path.read_text(encoding="utf-8")
-
-    labs = _load_labs_for(data_dir)
     try:
         draft = draft_change(
             sub,
