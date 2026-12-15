@@ -505,6 +505,16 @@ def test_invalid_draft_flagged_and_still_published(data_dir: Path) -> None:
     assert captured.labels == ["needs-follow-up"]
 
 
+def test_update_target_by_display_name_resolves(data_dir: Path) -> None:
+    # The form's lab picker can send the lab's display name (plan 8.1);
+    # it must resolve to the file the same way the slug does.
+    outcomes, captured, _ = run(
+        data_dir, [payload("sub-name", **{"which lab": "Valid Lab"})], lab_draft(data_dir)
+    )
+    assert outcomes[0].status == "opened"
+    assert captured.title == "Lab submission: Valid Lab [sub-name]"
+
+
 def test_update_target_missing_is_error(data_dir: Path) -> None:
     outcomes, captured, _ = run(
         data_dir,
