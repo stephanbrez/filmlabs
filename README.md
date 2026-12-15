@@ -32,6 +32,25 @@ uv run python scripts/migrate_notion.py  # Notion snapshot -> data/labs/*.yaml
 uv run python scripts/geocode.py         # fill missing location coordinates
 ```
 
+## Submissions (Phase 3)
+
+The Tally form ([`/contribute`](https://filmlabsnyc.com/contribute/)) feeds
+the `ingest` workflow: each new submission is drafted into a lab-file
+change by an AI model, validated and flagged by plain code, and opened as
+one pull request per submission. Flagged pull requests get a
+`needs-follow-up` label; the submitter's email and files never enter the
+repo.
+
+Setup:
+
+1. Create the Tally form (fields per [PLAN.md](PLAN.md) 8.1) and put its
+   id in `city.yaml` (`form: {tally_id: ...}`).
+2. Repository secrets: `TALLY_API_KEY`, and for the drafting model
+   `FILMLABS_LLM_BASE_URL`, `FILMLABS_LLM_MODEL`, `FILMLABS_LLM_API_KEY`
+   (any OpenAI-compatible chat endpoint).
+3. The workflow runs hourly; `uv run filmlabs ingest --dry-run` tests the
+   pipeline locally (writes nothing).
+
 ## Start your own city
 
 Fork this repo, replace `city.yaml` and `data/` (start from

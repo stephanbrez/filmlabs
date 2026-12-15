@@ -5,10 +5,10 @@ where they are, what they charge, what equipment they use, and how their
 prices change over time. Open source (MIT) so anyone can fork it for their
 own city. **New York City is the first instance** (`filmlabs.nyc`).
 
-Status: **Phase 2 (site MVP) implemented**; Phase 1 (data foundation) and
-Phase 0 (setup) done. Phases 2b (standard comparison), 2c (scan size and
-depth) and 2d (scan guide) implemented. **Phase 2e (scan levels by use,
-agent-friendly pages) planned**, to be done before Phase 3.
+Status: **Phase 3 (contributions) implemented**; Phase 0 (setup), Phase 1
+(data foundation), Phase 2 (site MVP) and 2b–2e (standard comparison,
+scan size and depth, scan guide, scan levels by use, agent-friendly
+pages) done.
 This document is the reference for sign-off; change it before changing
 the code.
 
@@ -1319,7 +1319,14 @@ site readable by agents. Supersedes the size-class parts of 2b–2d.
    `filmlabs.nyc`, no NYC nexus attestation, and the name generalises to
    other cities' forks (`filmlabs<city>.com`). If `filmlabs.nyc` is bought
    later, redirect it here.
-2. **AI model and cost** for the drafting step: decide in Phase 3.
+2. **AI model and cost — decided 2026-12-14:** the drafting step calls
+   any OpenAI-compatible chat endpoint, configured by environment
+   variables (`FILMLABS_LLM_BASE_URL`, `FILMLABS_LLM_MODEL`,
+   `FILMLABS_LLM_API_KEY`; default model `gpt-4o-mini`). One call per
+   submission, a few thousand tokens each — a small cheap model is
+   enough, because the model only drafts; validation and flags decide
+   correctness. The `ingest` workflow reads the three variables from
+   repository secrets.
 3. **Server details — decided 2026-12-07:** existing Vultr machine with
    CyberPanel (OpenLiteSpeed); deploy via the site's CyberPanel user and a
    dedicated SSH key. DNS provider: wherever `filmlabsnyc.com` is registered.

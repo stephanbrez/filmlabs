@@ -1,0 +1,118 @@
+---
+// About (plan section 2, row 5; "What this site adds" per 2.3). Static
+// text; the dynamic numbers referenced here live on the pages it links.
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  description="How filmlabs collects film lab prices, what the site adds to raw price lists, and the disclaimer."
+  title="About · filmlabs"
+>
+  <article class="page about">
+    <p class="back"><a href="/">← All labs</a></p>
+    <h1>About</h1>
+    <p class="headline">
+      Film lab prices are scattered across websites, Instagram posts and
+      counter signs. This site collects them in one place, in a form you can
+      actually compare.
+    </p>
+
+    <h2>How the data is collected</h2>
+    <p>
+      Everything here comes from two sources: submissions through
+      <a href="/contribute/">the contribute form</a> (from lab visitors and
+      lab staff) and checks against each lab's own website. Every price is a
+      dated reading with its source — when it was seen, and where. The newest
+      reading is shown; older ones stay so you can see what changed. The date
+      each lab's prices were last verified is on every lab page, and old
+      dates are shown as old.
+    </p>
+
+    <h2>What this site adds</h2>
+    <ul>
+      <li>
+        <strong>Sizes in print terms.</strong> Labs publish scan sizes as
+        pixels, megapixels, DPI, "4K" or file sizes. We convert every one to
+        what it can actually do: the largest print it fills at 300 DPI, and
+        whether it is big enough for posting online. The conversions are the
+        same everywhere on the site, and
+        <a href="/guides/scans/">the scan guide</a> shows how each one works.
+      </li>
+      <li>
+        <strong>Detail and depth kept separate.</strong> A scan's size (how
+        big you can print) and bit depth (how far you can edit the file) are
+        different measures and never merged into one score. You choose what
+        matters with the filters.
+      </li>
+      <li>
+        <strong>Confidence shown.</strong> When a size is converted from
+        another unit, estimated for a different frame, or known only as a
+        range, the page says so — with a ≈ or a range, never a rounded,
+        confident-looking number.
+      </li>
+      <li>
+        <strong>Standard quotes.</strong> Labs sell the same job in different
+        shapes: some bundle developing into the scan, some sell them
+        separately. Every comparison on this site prices the job the same way
+        at every lab — developing + scan, by the cheapest way the lab sells
+        it — so totals actually compare.
+      </li>
+    </ul>
+
+    <h2>Disclaimer</h2>
+    <p>
+      Prices change without notice. Always check with the lab before you go;
+      each lab page links to the lab's own site and shows when its prices
+      were last verified. If something here is wrong,
+      <a href="/contribute/">tell us</a> — that is how the site stays right.
+    </p>
+
+    <h2>Licence and reuse</h2>
+    <p>
+      The code is MIT. The data (everything under <code>data/</code>) is
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>:
+      use it freely, credit the project. Every lab has a JSON file, and the
+      whole data set is at <code>/data/labs.json</code> — see
+      <a href="/llms.txt">llms.txt</a> for the full list. To run this for
+      another city, fork the repository and replace the city settings and
+      data; the README explains how.
+    </p>
+  </article>
+</Base>
+
+<style>
+  .about {
+    max-width: 720px;
+    padding-top: var(--sp-5);
+    padding-bottom: var(--sp-6);
+  }
+  h1 {
+    font-size: 52px;
+    line-height: 1.05;
+    margin-bottom: var(--sp-3);
+  }
+  @media (max-width: 640px) {
+    h1 {
+      font-size: 34px;
+    }
+  }
+  .headline {
+    font-size: 18px;
+    color: var(--ink-2);
+    margin-bottom: var(--sp-5);
+  }
+  h2 {
+    font-size: 22px;
+    margin: var(--sp-5) 0 var(--sp-2);
+  }
+  p,
+  li {
+    line-height: 1.5;
+  }
+  ul {
+    padding-left: 20px;
+  }
+  li + li {
+    margin-top: var(--sp-2);
+  }
+</style>

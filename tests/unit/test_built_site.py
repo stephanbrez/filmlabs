@@ -100,6 +100,18 @@ def test_lab_page_row_order_is_consistent_across_frame_sizes(built: Path) -> Non
     assert len(by_option) == 1, f"row order differs between frame sizes: {orders}"
 
 
+def test_about_and_contribute_pages_exist_and_are_linked(built: Path) -> None:
+    for page in ("about", "contribute"):
+        html = (built / page / "index.html").read_text(encoding="utf-8")
+        assert "<h1" in html, f"{page} has no heading"
+        assert f"<loc>https://filmlabsnyc.com/{page}/</loc>" in (
+            built / "sitemap.xml"
+        ).read_text(encoding="utf-8")
+    # The nav links to About on every page (plan 4.3).
+    index = (built / "index.html").read_text(encoding="utf-8")
+    assert 'href="/about/"' in index
+
+
 def test_every_job_page_and_data_file_is_linked(built: Path) -> None:
     sitemap = (built / "sitemap.xml").read_text(encoding="utf-8")
     llms = (built / "llms.txt").read_text(encoding="utf-8")
