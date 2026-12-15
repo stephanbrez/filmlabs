@@ -1,7 +1,7 @@
 # Tally API client (plan 8.2 step 1). stdlib only; the API shape lives
-# in this module so a Tally change is a one-file fix. Unverified against
-# the live API: written from Tally's documented v1 endpoints
-# (GET /submissions?formId=..., cursor pagination).
+# in this module so a Tally change is a one-file fix. Verified against
+# Tally's documented v1 endpoints (GET /forms/{formId}/submissions,
+# page/limit pagination) and its openapi.json, 2026-12-15.
 
 from __future__ import annotations
 
@@ -31,7 +31,11 @@ def fetch_submissions(form_id: str, token: str) -> list[dict[str, object]]:
         page = _get_json(f"{TALLY_API}/forms/{form_id}/submissions?page={number}&limit=100", token)
         items = page.get("submissions", [])
         if isinstance(items, list):
-            out.extend(item for item in items if isinstance(item, dict))
+            out.extend(
+                dict(item, questions=page.get("questions", []))
+                for item in items
+                if isinstance(item, dict)
+            )
         if page.get("hasMore") is True:
             number += 1
         else:

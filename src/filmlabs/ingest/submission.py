@@ -76,29 +76,57 @@ class Submission(BaseModel):
 def _answer_map(payload: dict[str, object]) -> dict[str, str]:
     """Answers keyed by lowercase question label, from a Tally payload.
 
-    Tally answer objects carry the label in ``questionLabel`` (older
-    payloads use ``fieldName``); values are strings, option ids or
-    upload dicts. Only the string form is useful here.
+    Current payloads carry only ``questionId`` and ``answer``; the page's
+    ``questions`` list (attached by ``fetch_submissions``) maps ids to
+    titles, including the titles of grouped fields. Choice answers may
+    carry an option id; ``formattedAnswer`` holds the label text when it
+    does. Upload answers arrive as a list of file objects.
     """
     answers: dict[str, str] = {}
-    raw = payload.get("answers")
+    titles: dict[str, str] = {}
+    raw_questions = payload.get("questions")
+    if isinstance(raw_questions, list):
+        for question in raw_questions:
+            if not isinstance(question, dict):
+                continue
+            title = question.get("title")
+            if isinstance(question.get("id"), str) and isinstance(title, str):
+                titles[question["id"]] = title
+            fields = question.get("fields")
+            if isinstance(fields, list):
+                for field in fields:
+                    if (
+                        isinstance(field, dict)
+                        and isinstance(field.get("uuid"), str)
+                        and isinstance(field.get("title"), str)
+                    ):
+                        titles[field["uuid"]] = field["title"]
+    raw = payload.get("answers") or payload.get("responses")
     if not isinstance(raw, list):
         return answers
     for answer in raw:
         if not isinstance(answer, dict):
             continue
         label = answer.get("questionLabel") or answer.get("fieldName")
-        value = answer.get("value")
-        if not label or not isinstance(value, str):
-            # Upload answers arrive as a list of file objects in some
-            # payloads; keep the file name when we can read one.
-            files = answer.get("value")
-            if label and isinstance(files, list) and files:
-                first = files[0]
-                if isinstance(first, dict) and isinstance(first.get("name"), str):
-                    answers[str(label).strip().lower()] = first["name"]
+        if not label and isinstance(answer.get("questionId"), str):
+            label = titles.get(answer["questionId"])
+        if not label:
             continue
-        answers[str(label).strip().lower()] = value
+        value: object = None
+        for key in ("formattedAnswer", "value", "answer"):
+            candidate = answer.get(key)
+            if isinstance(candidate, str) and candidate:
+                value = candidate
+                break
+            if isinstance(candidate, list) and candidate:
+                value = candidate
+        if isinstance(value, str):
+            answers[str(label).strip().lower()] = value
+        elif isinstance(value, list):
+            # Upload answers: keep the file name when we can read one.
+            first = value[0]
+            if isinstance(first, dict) and isinstance(first.get("name"), str):
+                answers[str(label).strip().lower()] = first["name"]
     return answers
 
 
@@ -135,7 +163,12 @@ def parse_submission(payload: dict[str, object]) -> Submission:
         raise ValueError("submission payload without an id")
 
     kind_raw = need("new lab or update?").strip().lower()
-    kind = "update" if "update" in kind_raw else "new"
+    if "update" in kind_raw:
+        kind = "update"
+    elif "new" in kind_raw:
+        kind = "new"
+    else:
+        raise ValueError(f"submission {sub_id}: unknown kind {kind_raw!r}")
 
     date_raw = need("date seen")
     try:
