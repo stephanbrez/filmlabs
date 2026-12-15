@@ -104,9 +104,9 @@ def test_about_and_contribute_pages_exist_and_are_linked(built: Path) -> None:
     for page in ("about", "contribute"):
         html = (built / page / "index.html").read_text(encoding="utf-8")
         assert "<h1" in html, f"{page} has no heading"
-        assert f"<loc>https://filmlabsnyc.com/{page}/</loc>" in (
-            built / "sitemap.xml"
-        ).read_text(encoding="utf-8")
+        assert f"<loc>https://filmlabsnyc.com/{page}/</loc>" in (built / "sitemap.xml").read_text(
+            encoding="utf-8"
+        )
     # The nav links to About on every page (plan 4.3).
     index = (built / "index.html").read_text(encoding="utf-8")
     assert 'href="/about/"' in index
