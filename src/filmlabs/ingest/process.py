@@ -172,7 +172,13 @@ def process_submission(payload: dict[str, object], options: Options) -> Outcome:
             sorted(_load_equipment_for(data_dir)),
             options.llm,
         )
-    except (json.JSONDecodeError, ValidationError, KeyError, TypeError) as exc:
+    except (
+        json.JSONDecodeError,
+        ValidationError,
+        KeyError,
+        TypeError,
+        llm_mod.LLMConfigError,
+    ) as exc:
         return Outcome(sub_id, "error", f"drafting failed: {exc}")
 
     lab, parse_errors = _parse_lab(draft)
