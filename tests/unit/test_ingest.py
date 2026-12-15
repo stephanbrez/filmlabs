@@ -496,9 +496,27 @@ def test_email_in_draft_refuses_to_publish(data_dir: Path) -> None:
     assert not captured.called
 
 
+def test_stub_draft_merges_over_existing_lab(data_dir: Path) -> None:
+    """A draft that returns only the changed fields must not drop the
+    lab's existing data (plan 8.2: never delete data unasked)."""
+    outcomes, _, _ = run(
+        data_dir,
+        [payload("sub-merge")],
+        {"name": "Valid Lab", "website": "https://validlab.example.com/"},
+    )
+    assert outcomes[0].status == "opened"
+    text = (data_dir / "labs" / "valid-lab.yaml").read_text(encoding="utf-8")
+    assert "roll_scans" in text  # existing data survived the merge
+
+
 def test_invalid_draft_flagged_and_still_published(data_dir: Path) -> None:
     outcomes, captured, _ = run(
-        data_dir, [payload("sub-bad")], {"name": "Valid Lab", "locations": []}
+        data_dir,
+        [payload("sub-bad")],
+        {
+            "name": "Valid Lab",
+            "locations": [{"address": "1 Nowhere St", "area": "nowhere"}],
+        },
     )
     assert outcomes[0].status == "opened"
     assert any("does not validate" in flag for flag in outcomes[0].flags)
