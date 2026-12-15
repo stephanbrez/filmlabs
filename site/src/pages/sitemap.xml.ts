@@ -19,6 +19,8 @@ export const GET: APIRoute = () => {
     "/guides/scans/file-size/",
     "/guides/scans/translation-table/",
     "/guides/scans/120-detail/",
+    "/about/",
+    "/contribute/",
   ];
   const urls = paths
     .map((p) => `  <url><loc>${base}${p.replace(/\/$/, "")}/</loc></url>`)

@@ -1,0 +1,123 @@
+---
+// Contribute (plan section 2, row 5): the Tally form, what happens after
+// a submission, and what we keep. The form id comes from city.yaml; the
+// page degrades to an email-style ask when the form is not configured.
+import Base from "../layouts/Base.astro";
+import { siteData } from "../data";
+
+const { city } = siteData;
+const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
+---
+
+<Base
+  description="Add or update a film lab: what to send, what happens to a submission, and what we keep (never your email or photos)."
+  title="Contribute · filmlabs"
+>
+  <article class="page contribute">
+    <p class="back"><a href="/">← All labs</a></p>
+    <h1>Add or update a lab</h1>
+    <p class="headline">
+      This site is only as right as its data. If a price changed, a lab
+      closed, or your favourite lab is missing, tell us — it takes two
+      minutes.
+    </p>
+
+    {formHref ? (
+      <p class="form-cta">
+        <a class="btn btn-edge" href={formHref}>Open the submission form</a>
+      </p>
+    ) : (
+      <p class="form-cta">
+        The submission form is being set up. Until then, prices you can check
+        on a lab's own website are the most useful kind — once the form is
+        live this page links to it.
+      </p>
+    )}
+
+    <h2>What the form asks</h2>
+    <ul>
+      <li>Whether this is a new lab or an update, and which lab.</li>
+      <li>
+        What changed or what they offer — free text, plus quick fields for
+        service, price, per roll or per frame, and whether the price includes
+        developing.
+      </li>
+      <li>
+        Where the information came from: the lab's website (with the URL),
+        a price list or receipt (photo), in person, by phone, or you work at
+        or own the lab.
+      </li>
+      <li>
+        Optionally, a sample scan you received from the lab: its pixel
+        dimensions, file type and bit depth. For a large TIFF, typing the
+        numbers is easier than uploading the file.
+      </li>
+      <li>The date you saw it, and an email when we can't check the source.</li>
+    </ul>
+
+    <h2>What makes a good submission</h2>
+    <p>
+      Sizes exactly as the lab publishes them — pixels, megapixels, DPI, "4K"
+      or file size, in the lab's own words. We do the converting. Whether the
+      price includes developing matters as much as the price itself.
+    </p>
+
+    <h2>What happens after you submit</h2>
+    <p>
+      Each submission becomes a proposed change to the lab's data file,
+      checked automatically (does the source page still load, does the draft
+      fit the data format, does a sample scan match the published size) and
+      then reviewed by a person before it appears on the site. Prices keep
+      their old readings, so nothing you overwrite is lost.
+    </p>
+
+    <h2>What we keep</h2>
+    <p>
+      The data file records the source type, the URL if there is one, and the
+      submission's ID — never your email address, name or photos. Those stay
+      with the form service and are used only to follow up on a submission.
+      The sample scan's dimensions, file type and bit depth are kept; the
+      file itself is not.
+    </p>
+  </article>
+</Base>
+
+<style>
+  .contribute {
+    max-width: 720px;
+    padding-top: var(--sp-5);
+    padding-bottom: var(--sp-6);
+  }
+  h1 {
+    font-size: 52px;
+    line-height: 1.05;
+    margin-bottom: var(--sp-3);
+  }
+  @media (max-width: 640px) {
+    h1 {
+      font-size: 34px;
+    }
+  }
+  .headline {
+    font-size: 18px;
+    color: var(--ink-2);
+    margin-bottom: var(--sp-4);
+  }
+  .form-cta {
+    margin-bottom: var(--sp-5);
+  }
+  h2 {
+    font-size: 22px;
+    margin: var(--sp-5) 0 var(--sp-2);
+  }
+  p,
+  li {
+    line-height: 1.5;
+  }
+  ul {
+    padding-left: 20px;
+  }
+  li + li {
+    margin-top: var(--sp-2);
+  }
+</style>

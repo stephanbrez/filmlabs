@@ -30,6 +30,8 @@ export const GET: APIRoute = () => {
     "",
     `- All labs: ${city.site_url}/data/labs.json`,
     `- Standard quotes per lab and job: ${city.site_url}/data/quotes.json`,
+    `- About the project and the data: ${city.site_url}/about/`,
+    `- Contribute a price or a lab: ${city.site_url}/contribute/`,
     `- Sitemap: ${city.site_url}/sitemap.xml`,
   ];
   return new Response(lines.filter((l) => l !== "").join("\n") + "\n", {
