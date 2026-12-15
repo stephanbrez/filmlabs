@@ -51,6 +51,13 @@ Setup:
 3. The workflow runs hourly; `uv run filmlabs ingest --dry-run` tests the
    pipeline locally (writes nothing).
 
+The form's lab picker is a static dropdown — refresh it when a lab is
+added by pasting the output of:
+
+```sh
+grep -h '^name:' data/labs/*.yaml | sed 's/^name: *//' | sort
+```
+
 ## Start your own city
 
 Fork this repo, replace `city.yaml` and `data/` (start from
