@@ -129,6 +129,99 @@ def _validation_messages(exc: ValidationError) -> list[str]:
     return [f"{'.'.join(str(p) for p in e['loc'])}: {e['msg']}" for e in exc.errors()]
 
 
+def _update_target(data_dir: Path, slug_guess: str, labs: list[tuple[str, Lab]]) -> Path | None:
+    path = _lab_path(data_dir, slug_guess)
+    if path.is_file():
+        return path
+    # The form's lab picker may send the display name; resolve it.
+    return next(
+        (
+            _lab_path(data_dir, slug)
+            for slug, lab in labs
+            if slugify(lab.name).lower() == slugify(slug_guess).lower()
+        ),
+        None,
+    )
+
+
+def _merge_lab(current: dict[str, object], draft: dict[str, object]) -> dict[str, object]:
+    """Merge a draft over the current lab mapping.
+
+    Dicts merge recursively; price reading lists combine (deduped, newest
+    first); locations, developing and scan options merge by their key
+    (address / format+process / label); string lists union. Anything else
+    the draft supplies wins.
+    """
+    merged: dict[str, object] = dict(current)
+    for key, value in draft.items():
+        existing = merged.get(key)
+        if key == "price" and isinstance(value, list) and isinstance(existing, list):
+            merged[key] = _merge_readings(existing, value)
+        elif key == "locations" and isinstance(value, list) and isinstance(existing, list):
+            known = {
+                loc.get("address")
+                for loc in existing
+                if isinstance(loc, dict) and isinstance(loc.get("address"), str)
+            }
+            merged[key] = existing + [
+                loc for loc in value if not (isinstance(loc, dict) and loc.get("address") in known)
+            ]
+        elif (
+            key in ("developing", "roll_scans", "specialty_scans")
+            and isinstance(value, list)
+            and isinstance(existing, list)
+        ):
+            merged[key] = _merge_option_list(key, existing, value)
+        elif isinstance(value, dict) and isinstance(existing, dict):
+            merged[key] = _merge_lab(existing, value)
+        elif (
+            isinstance(value, list)
+            and isinstance(existing, list)
+            and existing
+            and all(isinstance(x, str) for x in (*existing, *value))
+        ):
+            merged[key] = existing + [x for x in value if x not in existing]
+        else:
+            merged[key] = value
+    return merged
+
+
+def _merge_readings(existing: list[object], draft: list[object]) -> list[object]:
+    readings = [*existing, *[r for r in draft if r not in existing]]
+    return sorted(
+        readings,
+        key=lambda r: str(r.get("date", "")) if isinstance(r, dict) else "",
+        reverse=True,
+    )
+
+
+def _option_key(kind: str, entry: object) -> object:
+    if not isinstance(entry, dict):
+        return None
+    if kind == "developing":
+        return (entry.get("format"), entry.get("process"))
+    return entry.get("label")
+
+
+def _merge_option_list(kind: str, existing: list[object], draft: list[object]) -> list[object]:
+    merged = list(existing)
+    index = {
+        _option_key(kind, entry): i
+        for i, entry in enumerate(merged)
+        if _option_key(kind, entry) is not None
+    }
+    for entry in draft:
+        if not isinstance(entry, dict):
+            merged.append(entry)
+            continue
+        i = index.get(_option_key(kind, entry))
+        if i is None:
+            merged.append(entry)
+        else:
+            merged[i] = _merge_lab(merged[i], entry)  # type: ignore[arg-type]
+    return merged
+
+
 def process_submission(payload: dict[str, object], options: Options) -> Outcome:
     try:
         sub = parse_submission(payload)
@@ -147,23 +240,14 @@ def process_submission(payload: dict[str, object], options: Options) -> Outcome:
         return Outcome(sub_id, "skipped", f"branch {branch} already exists")
 
     labs = _load_labs_for(data_dir)
+    target: Path | None = None
     current_yaml: str | None = None
     if sub.kind == "update":
         slug_guess = sub.lab_slug or ""
-        path = _lab_path(data_dir, slug_guess)
-        if not path.is_file():
-            # The form's lab picker may send the display name; resolve it.
-            path = next(
-                (
-                    _lab_path(data_dir, slug)
-                    for slug, lab in labs
-                    if slugify(lab.name).lower() == slugify(slug_guess).lower()
-                ),
-                Path(),
-            )
-        if not slug_guess or not path.is_file():
+        target = _update_target(data_dir, slug_guess, labs)
+        if not slug_guess or target is None:
             return Outcome(sub_id, "error", f"update target {slug_guess!r} has no lab file")
-        current_yaml = path.read_text(encoding="utf-8")
+        current_yaml = target.read_text(encoding="utf-8")
     try:
         draft = draft_change(
             sub,
@@ -180,6 +264,17 @@ def process_submission(payload: dict[str, object], options: Options) -> Outcome:
         llm_mod.LLMConfigError,
     ) as exc:
         return Outcome(sub_id, "error", f"drafting failed: {exc}")
+
+    if target is None and draft.action == "update":
+        # A "new lab" the draft recognised as an existing lab: treat it
+        # as an update so nothing in the file is lost (plan 8.2).
+        target = _update_target(data_dir, draft.slug, labs)
+    if target is not None:
+        current = yaml.safe_load(target.read_text(encoding="utf-8"))
+        if isinstance(current, dict):
+            # Mechanical merge: the draft adds or changes fields; data it
+            # left out survives (plan 6.6: never delete data unasked).
+            draft.lab = _merge_lab(current, draft.lab)
 
     lab, parse_errors = _parse_lab(draft)
     flags = compute_flags(sub, lab, draft.unclear, labs, city, options.fetch, options.geocode)
