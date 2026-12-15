@@ -73,17 +73,15 @@ class Submission(BaseModel):
         return self.lab_name or self.lab_slug or "unnamed lab"
 
 
-def _answer_map(payload: dict[str, object]) -> tuple[dict[str, str], list[object]]:
+def _answer_map(payload: dict[str, object]) -> dict[str, str]:
     """Answers keyed by lowercase question label, from a Tally payload.
 
     Current payloads carry only ``questionId`` and ``answer``; the page's
     ``questions`` list (attached by ``fetch_submissions``) maps ids to
-    titles, including the titles of grouped fields. Choice answers may
-    carry an option id; ``formattedAnswer`` holds the label text when it
-    does. Upload answers arrive as a list of file objects.
+    titles, including the titles of grouped fields. Choice answers are a
+    list of option label strings; upload answers a list of file objects.
     """
     answers: dict[str, str] = {}
-    skipped: list[object] = []
     titles: dict[str, str] = {}
     raw_questions = payload.get("questions")
     if isinstance(raw_questions, list):
@@ -104,7 +102,7 @@ def _answer_map(payload: dict[str, object]) -> tuple[dict[str, str], list[object
                         titles[field["uuid"]] = field["title"]
     raw = payload.get("answers") or payload.get("responses")
     if not isinstance(raw, list):
-        return answers, skipped
+        return answers
     for answer in raw:
         if not isinstance(answer, dict):
             continue
@@ -119,20 +117,24 @@ def _answer_map(payload: dict[str, object]) -> tuple[dict[str, str], list[object
             if isinstance(candidate, str) and candidate:
                 value = candidate
                 break
+            if isinstance(candidate, (int, float)) and not isinstance(candidate, bool):
+                value = str(candidate)
+                break
             if isinstance(candidate, list) and candidate:
                 value = candidate
+                break
         if isinstance(value, str):
             answers[str(label).strip().lower()] = value
         elif isinstance(value, list):
+            # Choice answers arrive as a list of option label strings.
+            if value and all(isinstance(item, str) for item in value):
+                answers[str(label).strip().lower()] = ", ".join(value)
+                continue
             # Upload answers: keep the file name when we can read one.
             first = value[0]
             if isinstance(first, dict) and isinstance(first.get("name"), str):
                 answers[str(label).strip().lower()] = first["name"]
-            else:
-                skipped.append(answer)
-        else:
-            skipped.append(answer)
-    return answers, skipped
+    return answers
 
 
 _SOURCE_LABELS: dict[str, SourceKind] = {
@@ -155,7 +157,7 @@ def parse_submission(payload: dict[str, object]) -> Submission:
     Raises ValueError when a required field is missing or unknown; the
     pipeline reports that instead of drafting from a misread submission.
     """
-    a, skipped = _answer_map(payload)
+    a = _answer_map(payload)
 
     def need(label: str) -> str:
         value = a.get(label)
@@ -164,7 +166,6 @@ def parse_submission(payload: dict[str, object]) -> Submission:
             raise ValueError(
                 f"submission {payload.get('id')!r}: missing answer {label!r}"
                 f" (parsed answers: {sorted(a)})"
-                f" (unparsed: {skipped})"
             )
         return value
 

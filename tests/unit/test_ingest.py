@@ -583,7 +583,8 @@ def test_no_personal_data_across_all_source_types(data_dir: Path) -> None:
 
 def test_parse_submission_current_tally_payload_shape() -> None:
     """Real API shape: page questions (id+title) and questionId/answer
-    responses; formattedAnswer carries the choice label, not an option id."""
+    responses; choice answers are lists of option label strings (as seen
+    in submission BEMNq5Y)."""
     from filmlabs.ingest.submission import parse_submission
 
     questions = [
@@ -598,10 +599,9 @@ def test_parse_submission_current_tally_payload_shape() -> None:
         {"id": "Q5", "title": "Which lab", "fields": []},
     ]
     responses = [
-        {"questionId": "f1", "formattedAnswer": "Update an existing lab"},
+        {"questionId": "f1", "answer": ["Update an existing lab"]},
         {"questionId": "Q2", "answer": "2026-12-10"},
-        {"questionId": "Q3", "answer": "nbQb9k"},  # option id
-        {"questionId": "Q3", "formattedAnswer": "Lab website"},
+        {"questionId": "Q3", "answer": ["Lab website"]},
         {"questionId": "Q4", "answer": "The Standard scan went up to $19."},
         {"questionId": "Q5", "answer": "valid-lab"},
     ]
