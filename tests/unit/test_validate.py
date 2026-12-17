@@ -417,3 +417,33 @@ def test_bundle_without_developing_entry_warns(tmp_path: Path) -> None:
     report = validate_all(data_dir)
     assert report.ok
     assert any("bundle 'Develop & Scan E-6' covers [('120', 'e6')]" in w for w in report.warnings)
+
+
+def test_scanner_category_must_match_scan_type(tmp_path: Path) -> None:
+    # A named scanner must be a machine of the scan's type category;
+    # otherwise the equipment page would list the lab under the wrong
+    # machine (plan 7).
+    data_dir = city_copy(tmp_path)
+    lab = load_lab(data_dir)
+    first(lab, "specialty_scans")["scanner"] = "example-minilab-scanner"
+    save_lab(data_dir, lab)
+    report = validate_all(data_dir)
+    assert not report.ok
+    assert any("is a minilab machine" in e for e in report.errors)
+
+
+def test_ambiguous_category_warns_when_unnamed(tmp_path: Path) -> None:
+    # Deriving the machine from a scan's type only works while the category
+    # has one machine; the day it gains a second, the validator flags the
+    # unnamed scans so machines get named (plan 7).
+    data_dir = city_copy(tmp_path)
+    equip = data_dir / "equipment.yaml"
+    equip.write_text(
+        equip.read_text(encoding="utf-8")
+        + "\n- id: example-drum-2\n  name: Example Drum 2\n  kind: scanner\n"
+        "  category: drum\n  description: Second drum machine.\n",
+        encoding="utf-8",
+    )
+    report = validate_all(data_dir)
+    assert report.ok, report.errors
+    assert any("drum now has 2 machines" in w for w in report.warnings)

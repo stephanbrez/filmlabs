@@ -75,6 +75,7 @@ def test_sqlite_export(tmp_path: Path) -> None:
         ]
         assert conn.execute("SELECT id, name FROM equipment ORDER BY id").fetchall() == [
             ("example-dip-dunk", "Example dip & dunk line"),
+            ("example-drum-scanner", "Example Drum Scanner"),
             ("example-minilab-scanner", "Example Minilab Scanner"),
         ]
     finally:
@@ -188,3 +189,17 @@ def test_json_schema_export(tmp_path: Path) -> None:
     out = tmp_path / "schema.json"
     export_schema(out)
     assert json.loads(out.read_text(encoding="utf-8")) == schema
+
+
+def test_lab_equipment_ids_resolve_type_to_single_machine() -> None:
+    # A specialty scan with no named machine attributes to the type's single
+    # machine — labs rarely publish a drum scanner's make and model. Named
+    # machines and processing equipment pass through unchanged.
+    data = build_site_json(FIXTURES)
+    entries = cast(list[dict[str, object]], data["equipment"])
+    by_id = {e["id"]: e for e in entries}
+    # The lab names the minilab scanner and the dip & dunk line; its drum
+    # scan names no machine, so it attributes to the single drum machine.
+    assert by_id["example-minilab-scanner"]["used_by"] == ["valid-lab"]
+    assert by_id["example-dip-dunk"]["used_by"] == ["valid-lab"]
+    assert by_id["example-drum-scanner"]["used_by"] == ["valid-lab"]

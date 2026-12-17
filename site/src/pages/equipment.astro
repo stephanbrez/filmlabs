@@ -12,16 +12,23 @@ import { DETAIL_RANK, PRINT_ORDER, printLabel } from "../lib/derive";
 import type { EquipmentEntry } from "../lib/types";
 
 const { equipment, labs } = siteData;
+const labBySlug = new Map(labs.map((lab) => [lab.slug, lab]));
 
-const usedBy = new Map<string, typeof labs>();
-for (const lab of labs) {
-  const ids = new Set<string>();
-  for (const scan of lab.roll_scans) if (scan.scanner) ids.add(scan.scanner);
-  for (const scan of lab.specialty_scans) if (scan.scanner) ids.add(scan.scanner);
-  for (const id of lab.processing_equipment) ids.add(id);
-  for (const id of ids) {
-    if (!usedBy.has(id)) usedBy.set(id, []);
-    usedBy.get(id)!.push(lab);
+// `used_by` comes resolved from the export: named machines plus, for
+// scans with no named machine, the single machine of the scan's type
+// category — drum scanners are rarely named, so `type: drum` means that
+// machine (export.py `_used_by_labs`).
+const usedBy = new Map<string, typeof labs>(
+  equipment.map((e) => [
+    e.id,
+    (e.used_by ?? []).map((slug) => labBySlug.get(slug)!).filter(Boolean),
+  ]),
+);
+const idsByLab = new Map<string, string[]>();
+for (const e of equipment) {
+  for (const slug of e.used_by ?? []) {
+    if (!idsByLab.has(slug)) idsByLab.set(slug, []);
+    idsByLab.get(slug)!.push(e.id);
   }
 }
 
@@ -89,13 +96,11 @@ const PROCESSOR_GROUPS: { category: string; label: string; note?: string }[] = [
 // --- Labs and their machines ----------------------------------------------
 
 const labMachines = labs.map((lab) => {
-  const ids = new Set<string>();
-  for (const scan of lab.roll_scans) if (scan.scanner) ids.add(scan.scanner);
-  for (const scan of lab.specialty_scans) if (scan.scanner) ids.add(scan.scanner);
-  for (const id of lab.processing_equipment) ids.add(id);
   const name = (id: string) => equipment.find((e) => e.id === id)?.name ?? id;
   const pick = (kind: string) =>
-    [...ids].filter((id) => machineKind.get(id) === kind).map(name);
+    (idsByLab.get(lab.slug) ?? [])
+      .filter((id) => machineKind.get(id) === kind)
+      .map(name);
   return {
     lab,
     scanners: pick("scanner"),
