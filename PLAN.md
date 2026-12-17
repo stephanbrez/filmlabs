@@ -5,10 +5,10 @@ where they are, what they charge, what equipment they use, and how their
 prices change over time. Open source (MIT) so anyone can fork it for their
 own city. **New York City is the first instance** (`filmlabs.nyc`).
 
-Status: **Phase 3 (contributions) implemented**; Phase 0 (setup), Phase 1
-(data foundation), Phase 2 (site MVP) and 2b–2e (standard comparison,
+Status: **Phase 4 (extras) implemented**; Phase 0 (setup), Phase 1
+(data foundation), Phase 2 (site MVP), 2b–2e (standard comparison,
 scan size and depth, scan guide, scan levels by use, agent-friendly
-pages) done.
+pages) and Phase 3 (contributions) done.
 This document is the reference for sign-off; change it before changing
 the code.
 

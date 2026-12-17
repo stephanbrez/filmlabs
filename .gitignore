@@ -17,5 +17,9 @@ dist/
 # Generated data export for the site build (uv run filmlabs export)
 site/src/data/site.json
 
+# Generated SQLite download (built by deploy: uv run filmlabs sqlite)
+site/public/data/*
+!site/public/data/.gitkeep
+
 # Verification screenshots (regenerate: build the site and screenshot)
 shots/

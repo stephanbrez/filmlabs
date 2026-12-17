@@ -30,7 +30,11 @@ export const GET: APIRoute = () => {
     "",
     `- All labs: ${city.site_url}/data/labs.json`,
     `- Standard quotes per lab and job: ${city.site_url}/data/quotes.json`,
+    `- Everything as one SQLite database: ${city.site_url}/data/filmlabs.db`,
+    `- Equipment glossary: ${city.site_url}/equipment/`,
+    `- Compare labs (up to four, in the URL): ${city.site_url}/compare/`,
     `- About the project and the data: ${city.site_url}/about/`,
+    `- Data downloads and the city price index: ${city.site_url}/data/`,
     `- Contribute a price or a lab: ${city.site_url}/contribute/`,
     `- Sitemap: ${city.site_url}/sitemap.xml`,
   ];

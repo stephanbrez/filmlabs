@@ -100,16 +100,16 @@ def test_lab_page_row_order_is_consistent_across_frame_sizes(built: Path) -> Non
     assert len(by_option) == 1, f"row order differs between frame sizes: {orders}"
 
 
-def test_about_and_contribute_pages_exist_and_are_linked(built: Path) -> None:
-    for page in ("about", "contribute"):
+def test_phase4_pages_exist_and_are_linked(built: Path) -> None:
+    for page in ("about", "contribute", "equipment", "data", "compare"):
         html = (built / page / "index.html").read_text(encoding="utf-8")
         assert "<h1" in html, f"{page} has no heading"
         assert f"<loc>https://filmlabsnyc.com/{page}/</loc>" in (built / "sitemap.xml").read_text(
             encoding="utf-8"
         )
-    # The nav links to About on every page (plan 4.3).
+    # The nav links to Equipment on every page (plan 4.3).
     index = (built / "index.html").read_text(encoding="utf-8")
-    assert 'href="/about/"' in index
+    assert 'href="/equipment/"' in index
 
 
 def test_every_job_page_and_data_file_is_linked(built: Path) -> None:
@@ -123,7 +123,12 @@ def test_every_job_page_and_data_file_is_linked(built: Path) -> None:
         url = f"https://filmlabsnyc.com/prices/{rel}/"
         assert f"<loc>{url}</loc>" in sitemap, f"{url} missing from sitemap.xml"
     # Data files: linked from llms.txt (plan 2.6: sitemap or llms.txt).
-    for path in ("/data/labs.json", "/data/quotes.json", "/labs/west-lab.json"):
+    for path in (
+        "/data/labs.json",
+        "/data/quotes.json",
+        "/data/filmlabs.db",
+        "/labs/west-lab.json",
+    ):
         assert f"https://filmlabsnyc.com{path}" in llms, path
 
 

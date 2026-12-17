@@ -1,0 +1,365 @@
+---
+// /data (plan 2.6, Phase 4): downloads (SQLite, JSON) and the city
+// price index. Static page: the chart is inline SVG built from
+// siteData.price_index, and the table below repeats every number as
+// visible text, so no information is SVG-only.
+import Base from "../layouts/Base.astro";
+import { siteData } from "../data";
+import { money, monthYear } from "../lib/format";
+
+const { city, price_index } = siteData;
+const { months, totals, dev_totals, labs } = price_index;
+
+// Chart geometry (viewBox units; colours come from the tokens).
+const W = 760;
+const H = 340;
+const M = { top: 16, right: 16, bottom: 34, left: 56 };
+const innerW = W - M.left - M.right;
+const innerH = H - M.top - M.bottom;
+
+const values = [...totals, ...dev_totals].filter((v): v is number => v !== null);
+const yMin = values.length ? Math.floor(Math.min(...values) / 5) * 5 : 0;
+const yMax = values.length ? Math.ceil(Math.max(...values) / 5) * 5 : 10;
+const x = (i: number) =>
+  M.left + (months.length < 2 ? innerW / 2 : (i / (months.length - 1)) * innerW);
+const y = (v: number) => M.top + innerH - ((v - yMin) / (yMax - yMin || 1)) * innerH;
+
+// Y gridlines: a $ step that keeps the axis to a handful of labels.
+const span = yMax - yMin;
+const step = [1, 2, 5, 10, 20, 50].find((s) => span / s <= 6) ?? 50;
+const yTicks: number[] = [];
+for (let t = Math.ceil(yMin / step) * step; t <= yMax; t += step) yTicks.push(t);
+
+// X labels: January of each year, plus the first month.
+const xTicks = months
+  .map((m, i) => ({ i, year: m.slice(0, 4), label: m.endsWith("-01") || i === 0 }))
+  .filter((t) => t.label);
+
+// One polyline per run of months that have a value; nulls break the line.
+function segments(series: (number | null)[]): string[][] {
+  const runs: string[][] = [];
+  let run: string[] = [];
+  series.forEach((v, i) => {
+    if (v === null) {
+      if (run.length) runs.push(run);
+      run = [];
+    } else {
+      run.push(`${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+    }
+  });
+  if (run.length) runs.push(run);
+  return runs;
+}
+const totalRuns = segments(totals);
+const devRuns = segments(dev_totals);
+
+const format = (v: number | null) => (v === null ? "—" : money(v, city.locale, city.currency));
+const emptyMonths = months.filter((_, i) => labs[i] === 0);
+const rows = months.map((m, i) => ({
+  month: m,
+  label: monthYear(`${m}-01`, city.locale),
+  total: format(totals[i]),
+  dev: format(dev_totals[i]),
+  labs: labs[i],
+}));
+---
+
+<Base
+  description={`Download ${city.name} film lab data as SQLite or JSON, and see how film lab prices changed month by month.`}
+  title="Data & prices · filmlabs"
+>
+  <article class="page data">
+    <h1>Data &amp; prices</h1>
+    <p class="headline">
+      Everything on this site comes from dated price readings in a public
+      repository. Download the whole dataset, or watch what has happened to
+      prices over time.
+    </p>
+
+    <h2>{city.name} price index</h2>
+    <p class="lead">
+      Median price city-wide for one job: a 35mm C-41 roll developed and
+      scanned at the online level (the default on the finder), and the same
+      roll developed only. Each month prices every lab with the readings
+      recorded by the end of that month; {price_index.job}.
+    </p>
+    {
+      months.length === 0 ? (
+        <p>No dated price readings yet, so there is no index to chart.</p>
+      ) : (
+        <>
+          <figure class="chart">
+            <svg
+              viewBox={`0 0 ${W} ${H}`}
+              role="img"
+              aria-label={`Line chart: median ${price_index.job} price per month, ${months[0]} to ${months[months.length - 1]}. The same numbers are in the table below.`}
+            >
+              {yTicks.map((t) => (
+                <g>
+                  <line
+                    x1={M.left}
+                    x2={W - M.right}
+                    y1={y(t)}
+                    y2={y(t)}
+                    class="grid"
+                  />
+                  <text x={M.left - 8} y={y(t) + 4} class="axis" text-anchor="end">
+                    ${t}
+                  </text>
+                </g>
+              ))}
+              {xTicks.map((t) => (
+                <text x={x(t.i)} y={H - 10} class="axis" text-anchor="middle">
+                  {t.year}
+                </text>
+              ))}
+              {devRuns.map((run) =>
+                run.length > 1 ? (
+                  <polyline points={run.join(" ")} class="dev" />
+                ) : (
+                  <circle
+                    cx={run[0].split(",")[0]}
+                    cy={run[0].split(",")[1]}
+                    r="3"
+                    class="dev-dot"
+                  />
+                ),
+              )}
+              {totalRuns.map((run) =>
+                run.length > 1 ? (
+                  <polyline points={run.join(" ")} class="main" />
+                ) : (
+                  <circle cx={run[0].split(",")[0]} cy={run[0].split(",")[1]} r="3" class="main-dot" />
+                ),
+              )}
+            </svg>
+            <figcaption>
+              <span class="key main">— develop + online scan</span>
+              <span class="key dev">— develop only</span>
+            </figcaption>
+          </figure>
+          {emptyMonths.length > 0 && (
+            <p class="note">
+              No lab could do this job in{" "}
+              {emptyMonths.map((m) => monthYear(`${m}-01`, city.locale)).join(", ")}.
+            </p>
+          )}
+          <div class="table-box">
+            <table>
+              <caption class="sr-only">
+                Median {price_index.job} price per month, with the develop-only
+                median and the number of labs.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Month</th>
+                  <th scope="col">Develop + scan</th>
+                  <th scope="col">Develop only</th>
+                  <th scope="col">Labs</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr>
+                    <th scope="row">{row.label}</th>
+                    <td class="num">{row.total}</td>
+                    <td class="num">{row.dev}</td>
+                    <td class="num">{row.labs}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )
+    }
+
+    <h2>Downloads</h2>
+    <ul class="downloads">
+      <li>
+        <a href="/data/filmlabs.db">filmlabs.db</a> — everything as one SQLite
+        database: labs, locations, equipment, and each lab's full record as
+        JSON in its <code>data</code> column.
+      </li>
+      <li>
+        <a href="/data/labs.json">labs.json</a> — all labs, every price
+        reading with its date and source.
+      </li>
+      <li>
+        <a href="/data/quotes.json">quotes.json</a> — the standard quote for
+        every lab and job the finder can ask.
+      </li>
+    </ul>
+    <p>
+      Each lab also has its own JSON file at <code>/labs/&lt;slug&gt;.json</code>
+      {siteData.labs[0] && (
+        <>
+          — for example{" "}
+          <a href={`/labs/${siteData.labs[0].slug}.json`}>
+            /labs/{siteData.labs[0].slug}.json
+          </a>
+        </>
+      )}.
+    </p>
+
+    <h2>Licence and citation</h2>
+    <p>
+      The data is licensed
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+      (<a href="https://github.com/stephanbrez/filmlabs/blob/main/LICENSE-DATA">
+        licence text
+      </a>): use it freely, credit the project. To cite it:
+      <code>filmlabs ({city.site_url}), retrieved {monthYear(new Date().toISOString().slice(0, 10), city.locale)}, CC BY 4.0</code>.
+    </p>
+  </article>
+</Base>
+
+<style>
+  .data {
+    max-width: 760px;
+    padding-top: var(--sp-5);
+    padding-bottom: var(--sp-6);
+  }
+  h1 {
+    font-size: 52px;
+    line-height: 1.05;
+    margin-bottom: var(--sp-3);
+  }
+  @media (max-width: 640px) {
+    h1 {
+      font-size: 34px;
+    }
+  }
+  .headline {
+    font-size: 18px;
+    color: var(--ink-2);
+    margin-bottom: var(--sp-5);
+  }
+  h2 {
+    font-size: 22px;
+    margin: var(--sp-5) 0 var(--sp-2);
+  }
+  p,
+  li {
+    line-height: 1.5;
+  }
+  .lead {
+    color: var(--ink-2);
+  }
+  .chart {
+    margin: var(--sp-4) 0 var(--sp-2);
+    border: 1.5px solid var(--film);
+    border-radius: var(--radius);
+    background: var(--paper-hi);
+    padding: var(--sp-3);
+  }
+  .chart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .grid {
+    stroke: var(--rule);
+    stroke-width: 1;
+  }
+  .axis {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: var(--ink-3);
+  }
+  .main {
+    fill: none;
+    stroke: var(--film);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .main-dot {
+    fill: var(--film);
+  }
+  .dev {
+    fill: none;
+    stroke: var(--mid);
+    stroke-width: 2;
+    stroke-dasharray: 5 4;
+    stroke-linejoin: round;
+  }
+  .dev-dot {
+    fill: var(--mid);
+  }
+  figcaption {
+    display: flex;
+    gap: var(--sp-4);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    margin-top: var(--sp-2);
+  }
+  .key.main {
+    color: var(--film);
+  }
+  .key.dev {
+    color: var(--mid);
+  }
+  .note {
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+  .table-box {
+    max-height: 420px;
+    overflow-y: auto;
+    border: 1.5px solid var(--film);
+    border-radius: var(--radius);
+    background: var(--paper-hi);
+    margin-top: var(--sp-3);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  caption.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  th,
+  td {
+    text-align: left;
+    padding: var(--sp-2) var(--sp-3);
+    font-size: 15px;
+    border-bottom: 1px solid var(--rule);
+  }
+  thead th {
+    font-size: 12px;
+    color: var(--ink-3);
+    font-weight: 500;
+    position: sticky;
+    top: 0;
+    background: var(--paper-hi);
+  }
+  tbody th {
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  .num {
+    font-family: var(--font-mono);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .downloads {
+    padding-left: 20px;
+  }
+  .downloads li + li {
+    margin-top: var(--sp-2);
+  }
+  code {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    background: var(--paper-hi);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 1px 4px;
+  }
+</style>

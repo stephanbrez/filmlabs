@@ -1,0 +1,12 @@
+---
+// Compare labs (plan 2.5). The island renders the comparison; without
+// JavaScript the static HTML shows the pick-a-lab lead (the island's
+// default state has no labs pinned).
+import Base from "../layouts/Base.astro";
+import Compare from "../components/Compare";
+import { siteData } from "../data";
+---
+
+<Base title={`Compare labs · filmlabs`}>
+  <Compare client:load data={siteData} />
+</Base>

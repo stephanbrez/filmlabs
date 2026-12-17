@@ -14,12 +14,15 @@ file is a test fixture, not site input.
 
 from __future__ import annotations
 
+import datetime as dt
 import json
+import sqlite3
+import statistics
 from pathlib import Path
 from typing import cast
 
 from . import derive
-from .schema import City, EquipmentEntry, Lab, ResolutionSpec, RollScan
+from .schema import City, EquipmentEntry, Lab, PriceReading, ResolutionSpec, RollScan
 from .validate import Report, _load_city, _load_equipment, _load_labs
 
 # The job space the parity check covers: the finder's pickers (plan 2.1).
@@ -88,7 +91,222 @@ def build_site_json(data_dir: Path) -> dict[str, object]:
         "equipment": [e.model_dump(mode="json") for e in equipment.values()],
         "labs": [{"slug": slug, **lab.model_dump(mode="json")} for slug, lab in labs],
         "guide": build_guide_json(data_dir),
+        "price_index": build_price_index(data_dir),
     }
+
+
+# --- Price index (Phase 4): monthly city-wide median for one job -------------
+
+PRICE_INDEX_JOB = "35mm C-41 · develop + online-level scan"
+
+
+def _index_readings(lab: Lab) -> list[PriceReading]:
+    """Every price reading the price index walks: developing, roll scans
+    and their variants. Specialty scans are out of scope (plan 1)."""
+    readings: list[PriceReading] = []
+    for dev in lab.developing:
+        readings.extend(dev.price)
+    for scan in lab.roll_scans:
+        readings.extend(scan.price or [])
+        for variant in scan.variants or []:
+            readings.extend(variant.price)
+    return readings
+
+
+def _lab_at(lab: Lab, month_end: dt.date) -> Lab:
+    """The lab as of ``month_end``: every price reading dated after it is
+    dropped; an entry left with no reading is removed (no price recorded
+    by then, so no quote)."""
+    snapshot = lab.model_copy(deep=True)
+    kept_dev = []
+    for dev in snapshot.developing:
+        dev.price = [r for r in dev.price if r.date <= month_end]
+        if dev.price:
+            kept_dev.append(dev)
+    snapshot.developing = kept_dev
+    kept_scans = []
+    for scan in snapshot.roll_scans:
+        if scan.price is not None:
+            scan.price = [r for r in scan.price if r.date <= month_end]
+            if not scan.price:
+                continue
+        if scan.variants is not None:
+            kept_variants = []
+            for variant in scan.variants:
+                variant.price = [r for r in variant.price if r.date <= month_end]
+                if variant.price:
+                    kept_variants.append(variant)
+            scan.variants = kept_variants
+            if not kept_variants and scan.price is None:
+                continue
+        kept_scans.append(scan)
+    snapshot.roll_scans = kept_scans
+    return snapshot
+
+
+def build_price_index(data_dir: Path) -> dict[str, object]:
+    """Monthly city-wide median price for 35mm C-41: develop + the
+    online-level scan (the finder default) and develop-only (Phase 4).
+
+    Months run from the earliest price reading in the data to the current
+    month. Month M prices every lab with its readings as of M's last day;
+    the value is the median over the labs that can do the job (null when
+    none could), with that count alongside.
+    """
+    _, _, labs = _load_everything(data_dir)
+    dates = [reading.date for _, lab in labs for reading in _index_readings(lab)]
+    if not dates:
+        return {
+            "job": PRICE_INDEX_JOB,
+            "months": [],
+            "totals": [],
+            "dev_totals": [],
+            "labs": [],
+        }
+    today = dt.date.today()
+    year, month = min(dates).year, min(dates).month
+    months: list[str] = []
+    totals: list[float | None] = []
+    dev_totals: list[float | None] = []
+    counts: list[int] = []
+    while (year, month) <= (today.year, today.month):
+        month_end = dt.date(year + month // 12, month % 12 + 1, 1) - dt.timedelta(days=1)
+        months.append(f"{year:04d}-{month:02d}")
+        online: list[float] = []
+        dev_only: list[float] = []
+        can = 0
+        for _, lab in labs:
+            snapshot = _lab_at(lab, month_end)
+            match = derive.match_job(snapshot, "35mm", "c41", None, "online")
+            if match.can_do:
+                can += 1
+                if match.total is not None:
+                    online.append(match.total)
+            dev_match = derive.match_job(snapshot, "35mm", "c41", None, "none")
+            if dev_match.can_do and dev_match.total is not None:
+                dev_only.append(dev_match.total)
+        totals.append(statistics.median(online) if online else None)
+        dev_totals.append(statistics.median(dev_only) if dev_only else None)
+        counts.append(can)
+        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+    return {
+        "job": PRICE_INDEX_JOB,
+        "months": months,
+        "totals": totals,
+        "dev_totals": dev_totals,
+        "labs": counts,
+    }
+
+
+# --- SQLite download (Phase 4) ------------------------------------------------
+
+_SQLITE_SCHEMA = """
+CREATE TABLE meta (generated_utc TEXT, licence TEXT, site_url TEXT);
+CREATE TABLE labs (
+    slug TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    status TEXT NOT NULL,
+    website TEXT,
+    email TEXT,
+    instagram TEXT,
+    minimum_charge REAL,
+    notes TEXT,
+    last_verified TEXT,
+    data TEXT NOT NULL
+);
+CREATE TABLE locations (
+    lab_slug TEXT NOT NULL,
+    address TEXT NOT NULL,
+    area TEXT NOT NULL,
+    lat REAL,
+    lng REAL,
+    phone TEXT,
+    hours TEXT,
+    hours_verified TEXT
+);
+CREATE TABLE equipment (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    category TEXT NOT NULL,
+    description TEXT NOT NULL
+);
+"""
+
+
+def _last_verified(lab: Lab) -> str | None:
+    """Newest price-reading date, what the site shows as "last verified"."""
+    dates = [reading.date for reading in _index_readings(lab)]
+    for scan in lab.roll_scans:
+        for add_on in scan.add_ons or []:
+            dates.extend(reading.date for reading in add_on.price)
+    for specialty in lab.specialty_scans:
+        for variant in specialty.variants:
+            dates.extend(reading.date for reading in variant.price or [])
+    if lab.sheet_film and lab.sheet_film.price_per_sheet:
+        dates.extend(reading.date for reading in lab.sheet_film.price_per_sheet)
+    return max(dates).isoformat() if dates else None
+
+
+def export_sqlite(data_dir: Path, out: Path) -> None:
+    """Write the SQLite download (plan 2.6): labs with flat columns plus
+    their full record as JSON (nothing lost), locations and equipment."""
+    city, equipment, labs = _load_everything(data_dir)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(out)
+    try:
+        conn.executescript(_SQLITE_SCHEMA)
+        conn.execute(
+            "INSERT INTO meta (generated_utc, licence, site_url) VALUES (?, ?, ?)",
+            (
+                dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "CC BY 4.0",
+                city.site_url,
+            ),
+        )
+        for slug, lab in sorted(labs):
+            contact = lab.contact
+            conn.execute(
+                "INSERT INTO labs (slug, name, status, website, email, instagram,"
+                " minimum_charge, notes, last_verified, data)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    slug,
+                    lab.name,
+                    lab.status,
+                    lab.website,
+                    contact.email if contact else None,
+                    contact.instagram if contact else None,
+                    lab.minimum_charge,
+                    lab.notes,
+                    _last_verified(lab),
+                    json.dumps({"slug": slug, **lab.model_dump(mode="json")}, ensure_ascii=False),
+                ),
+            )
+            for location in lab.locations:
+                conn.execute(
+                    "INSERT INTO locations (lab_slug, address, area, lat, lng,"
+                    " phone, hours, hours_verified) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        slug,
+                        location.address,
+                        location.area,
+                        location.lat,
+                        location.lng,
+                        location.phone,
+                        location.hours,
+                        location.hours_verified.isoformat() if location.hours_verified else None,
+                    ),
+                )
+        for entry in sorted(equipment.values(), key=lambda e: e.id):
+            conn.execute(
+                "INSERT INTO equipment (id, name, kind, category, description)"
+                " VALUES (?, ?, ?, ?, ?)",
+                (entry.id, entry.name, entry.kind, entry.category, entry.description),
+            )
+        conn.commit()
+    finally:
+        conn.close()
 
 
 def build_quotes_json(data_dir: Path) -> dict[str, object]:

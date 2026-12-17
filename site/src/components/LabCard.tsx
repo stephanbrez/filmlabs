@@ -2,6 +2,7 @@
 import type { JobMatch } from "../lib/derive";
 import { classMarker, lastVerified, publishedText, resolutionSpecFor } from "../lib/derive";
 import { ageText, distanceKm, distanceText, freshness, money, priceText } from "../lib/format";
+import { turnaroundText } from "../lib/jobChoices";
 import type { City } from "../lib/types";
 import type { Job } from "../lib/derive";
 
@@ -14,14 +15,24 @@ interface Props {
   selected: boolean;
   userPos: { lat: number; lng: number } | null;
   off?: boolean;
+  pinned?: boolean; // pinned on /compare (plan 2.5)
+  pinFull?: boolean; // 4 labs already pinned
+  onPin?: (slug: string) => void;
 }
 
-export function turnaroundText(turnaround: string | null): string {
-  if (!turnaround) return "turnaround —";
-  return turnaround === "same-day" ? "same-day" : `${turnaround.slice(0, -1)}-day`;
-}
-
-export default function LabCard({ match, job, city, now, position, selected, userPos, off }: Props) {
+export default function LabCard({
+  match,
+  job,
+  city,
+  now,
+  position,
+  selected,
+  userPos,
+  off,
+  pinned,
+  pinFull,
+  onPin,
+}: Props) {
   const { lab } = match;
   const scan = match.scan?.scan ?? null;
   const pos = position > 0 ? String(position).padStart(2, "0") : "··";
@@ -129,6 +140,19 @@ export default function LabCard({ match, job, city, now, position, selected, use
             ) : null}
           </div>
         </a>
+        {onPin ? (
+          <p class="pin-row">
+            <button
+              class="chip pin-chip"
+              aria-pressed={pinned}
+              disabled={pinFull && !pinned}
+              onClick={() => onPin(lab.slug)}
+            >
+              {pinned ? "✓ Compare" : "+ Compare"}
+            </button>
+            {pinFull && !pinned ? <span class="meta">4 labs pinned</span> : null}
+          </p>
+        ) : null}
       </div>
     </article>
   );

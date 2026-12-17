@@ -1,0 +1,133 @@
+/* Compare labs (plan 2.5). Frames, chips, segmented controls and the
+   data table come from global.css; this file only styles what the
+   compare page adds: sticky row labels, lowest-total marking, pin and
+   remove controls. */
+
+.compare-page {
+  padding-bottom: var(--sp-7);
+}
+
+.compare-lead {
+  max-width: 640px;
+}
+
+.compare-pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--sp-1) var(--sp-5);
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compare-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  margin: var(--sp-4) 0;
+}
+
+.compare-bar .result-count {
+  margin: 0;
+}
+
+/* Lab columns scroll sideways inside the frame on narrow screens; the
+   row-label column stays fixed (plan 2.5: no horizontal page scroll). */
+.compare-box {
+  overflow-x: auto;
+}
+
+.compare-table {
+  min-width: 640px;
+}
+
+.compare-table thead th:first-child,
+.compare-table tbody th[scope="row"] {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--paper-hi);
+  border-right: 1.5px solid var(--rule);
+}
+
+.compare-table .compare-lab-head {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.compare-table .compare-lab-head a {
+  color: var(--film);
+}
+
+.compare-section th {
+  padding-top: var(--sp-4);
+  border-bottom: 1.5px solid var(--film);
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+/* Lowest total: 3px pencil outline plus visible text, never colour
+   alone (plan 2.5). */
+.cell-lowest {
+  outline: 3px solid var(--pencil);
+  outline-offset: -3px;
+}
+
+.lowest-tag {
+  display: inline-block;
+  margin-left: var(--sp-2);
+  padding: 1px 6px;
+  border: 1.5px solid var(--pencil);
+  border-radius: 3px;
+  color: var(--pencil);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.remove-lab {
+  min-width: 28px;
+  min-height: 28px;
+  border: 1.5px solid var(--rule-2);
+  border-radius: var(--radius);
+  color: var(--ink-2);
+}
+
+.remove-lab:hover,
+.remove-lab:focus-visible {
+  border-color: var(--pencil);
+  color: var(--pencil);
+}
+
+/* Pin toggle on lab cards and table rows (plan 2.5). */
+.pin-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: var(--sp-2) 0 0;
+}
+
+.pin-chip {
+  min-height: 32px;
+  padding: 2px 10px;
+  font-size: 13px;
+}
+
+.pin-chip:disabled {
+  cursor: default;
+  border-color: var(--rule);
+  color: var(--ink-3);
+}
