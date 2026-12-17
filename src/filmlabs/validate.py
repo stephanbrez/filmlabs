@@ -515,6 +515,14 @@ def _check_lab(
     for special in lab.specialty_scans:
         if special.scanner and special.scanner not in equipment:
             report.error(f"labs/{slug}.yaml", f"unknown scanner id {special.scanner!r}")
+        elif special.scanner and special.type in _SCANNER_TYPES:
+            machine = equipment[special.scanner]
+            if machine.kind != "scanner" or machine.category != special.type:
+                report.error(
+                    f"labs/{slug}.yaml",
+                    f"scanner {special.scanner!r} is a {machine.category} machine, "
+                    f"but the scan type is {special.type!r}",
+                )
 
     for i, location in enumerate(lab.locations):
         loc_ctx = f"labs/{slug}.yaml location {i}"
@@ -628,7 +636,39 @@ def _load_labs(
             continue
         _check_lab(lab, slug, city, equipment, report)
         labs.append((slug, lab))
+    _warn_ambiguous_scanner_types(labs, equipment, report)
     return labs
+
+
+# SpecialtyType values that are machine categories (schema.py); "rental"
+# and "other" are services, and a machine named on them is extra info.
+_SCANNER_TYPES = ("drum", "virtual-drum", "flatbed", "camera")
+
+
+def _warn_ambiguous_scanner_types(
+    labs: list[tuple[str, Lab]], equipment: dict[str, EquipmentEntry], report: Report
+) -> None:
+    """Deriving the machine from a scan's type (equipment page) only works
+    while the type's category has one machine; warn once per category the
+    day it gains a second, so those labs get named machines."""
+    by_category: dict[str, list[str]] = {}
+    for entry in equipment.values():
+        if entry.kind == "scanner":
+            by_category.setdefault(entry.category, []).append(entry.id)
+    unnamed: dict[str, int] = {}
+    for _, lab in labs:
+        for special in lab.specialty_scans:
+            if special.scanner is None and special.type in by_category:
+                unnamed[special.type] = unnamed.get(special.type, 0) + 1
+    for category in sorted(unnamed):
+        machines = sorted(by_category[category])
+        if len(machines) > 1:
+            report.warn(
+                "labs/",
+                f"{unnamed[category]} specialty scans name no {category} machine, but "
+                f"{category} now has {len(machines)} machines ({', '.join(machines)}); "
+                "name the machine on those scans",
+            )
 
 
 def _check_duplicates(labs: list[tuple[str, Lab]], report: Report) -> None:

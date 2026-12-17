@@ -88,15 +88,60 @@ def build_site_json(data_dir: Path) -> dict[str, object]:
     """
     city, equipment, labs = _load_everything(data_dir)
     best = _best_scan_per_equipment(labs)
+    scanner_by_category = _scanner_by_category(equipment)
+    used_by = _used_by_labs(labs, scanner_by_category)
     return {
         "city": city.model_dump(mode="json"),
         "equipment": [
-            {**e.model_dump(mode="json"), "best_scan": best.get(e.id)} for e in equipment.values()
+            {
+                **e.model_dump(mode="json"),
+                "best_scan": best.get(e.id),
+                "used_by": used_by.get(e.id, []),
+            }
+            for e in equipment.values()
         ],
         "labs": [{"slug": slug, **lab.model_dump(mode="json")} for slug, lab in labs],
         "guide": build_guide_json(data_dir),
         "price_index": build_price_index(data_dir),
     }
+
+
+def _scanner_by_category(
+    equipment: dict[str, EquipmentEntry],
+) -> dict[str, list[str]]:
+    """Scanner machines grouped by category (drum, flatbed, ...)."""
+    by_category: dict[str, list[str]] = {}
+    for entry in equipment.values():
+        if entry.kind == "scanner":
+            by_category.setdefault(entry.category, []).append(entry.id)
+    return by_category
+
+
+def _used_by_labs(
+    labs: list[tuple[str, Lab]], scanner_by_category: dict[str, list[str]]
+) -> dict[str, list[str]]:
+    """For each machine, the slugs of the labs that run it, resolved for the
+    equipment page: named scanner/processor ids plus, for scans with no
+    named machine, the single machine of the scan's type category — labs
+    rarely publish a drum scanner's make and model, so `type: drum` means
+    that machine. A type with several machines stays unattributed; the
+    validator warns the day that happens (plan 7)."""
+    used_by: dict[str, list[str]] = {}
+    for slug, lab in labs:
+        ids = set(lab.processing_equipment)
+        for scan in lab.roll_scans:
+            if scan.scanner:
+                ids.add(scan.scanner)
+        for special in lab.specialty_scans:
+            if special.scanner:
+                ids.add(special.scanner)
+            else:
+                category = scanner_by_category.get(special.type, [])
+                if len(category) == 1:
+                    ids.add(category[0])
+        for machine_id in sorted(ids):
+            used_by.setdefault(machine_id, []).append(slug)
+    return used_by
 
 
 def _best_scan_per_equipment(

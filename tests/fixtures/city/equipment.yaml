@@ -10,3 +10,9 @@
   kind: processor
   category: dip-dunk
   description: Placeholder dip-and-dunk processor.
+
+- id: example-drum-scanner
+  name: Example Drum Scanner
+  kind: scanner
+  category: drum
+  description: Placeholder drum scanner.

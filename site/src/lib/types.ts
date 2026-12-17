@@ -157,6 +157,10 @@ export interface EquipmentEntry {
   category: string;
   description: string;
   best_scan?: BestScan | null;
+  /** Resolved on the export (export.py): labs that run the machine —
+   * named machines plus the single machine of a scan's type category
+   * (drum scanners are rarely named). */
+  used_by: string[];
 }
 
 export interface City {

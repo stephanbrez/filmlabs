@@ -113,8 +113,13 @@ def test_phase4_pages_exist_and_are_linked(built: Path) -> None:
     # Equipment page: scanners and processors in separate sections with
     # the derived best-scan tiers, and machine rows with their labs.
     equip = (built / "equipment" / "index.html").read_text(encoding="utf-8")
-    assert "Scanners — what your scans come off" in equip
-    assert "Processors — how your film is developed" in equip
+    # Short section titles; the extended phrases are subheadings.
+    assert ">Scanners</h2>" in equip
+    assert "What your scans come off" in equip
+    assert ">Processors</h2>" in equip
+    assert "How your film is developed" in equip
+    # Labs with unnamed drum scans attribute to the single drum machine.
+    assert "Drum Scanner" in equip
     assert "Best scans print to" in equip
     assert "Labs and their machines" in equip
     assert "Used by" in equip

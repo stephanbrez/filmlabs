@@ -4,6 +4,13 @@
 # Built from the Notion "Equipment" database in Phase 1; the page-id ->
 # id mapping is recorded in scripts/notion-equipment-ids.txt.
 # Descriptions are written by hand (Notion stores no description).
+#
+# Naming convention: add a machine entry when the class of service is
+# trackable (labs sell it and it has a category here); keep
+# "(model unconfirmed)" in the name until make & model are confirmed.
+# A lab's scan `type` is the machine's category: while a category has
+# exactly one machine, scans of that type attribute to it without the
+# lab naming the machine (drum scanners are rarely named).
 - id: agfa-dlab-1
   name: AGFA dLab.1
   kind: processor
