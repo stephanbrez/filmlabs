@@ -360,6 +360,9 @@ class City(StrictModel):
     units: Literal["in", "cm"]
     timezone: str
     phone_region: str = Field(pattern=r"^[A-Z]{2}$")
+    # Every lab address must contain a postal code matching this pattern,
+    # so a truncated address (city or ZIP missing) fails validation.
+    postal_pattern: str
     form: FormSettings | None = None
 
     @field_validator("timezone")

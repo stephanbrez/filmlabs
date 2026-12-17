@@ -582,6 +582,7 @@ locale: en-US
 units: in                 # in | cm, for print sizes in the calculator
 timezone: America/New_York # for "open now"
 phone_region: US          # default country for phone validation
+postal_pattern: '\b\d{5}(-\d{4})?\b'  # every address must contain one
 form: { tally_id: "…" }
 ```
 

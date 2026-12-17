@@ -14,4 +14,5 @@ locale: en-US
 units: in
 timezone: America/New_York
 phone_region: US
+postal_pattern: '\b\d{5}(-\d{4})?\b'  # every address must contain one
 form: { tally_id: "8NdBqo" }  # the "Add or update a lab" Tally form
