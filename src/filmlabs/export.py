@@ -3,8 +3,9 @@
 Reads city.yaml, equipment.yaml and data/labs/*.yaml exactly like
 :func:`validate_all` does (shorthand expansion + strict validation) and
 writes one JSON file the Astro build imports. The site never sees YAML;
-all calculated values (totals, size classes, open-now) are derived in
-the browser from this file.
+most calculated values (totals, measures, open-now) are derived in the
+browser from this file; the price index and the equipment pages'
+best-scan-per-machine are derived here.
 
 Also writes quotes.json: the Python reference's standard-quote totals
 for every lab and job (plan 6.5.1). The site's vitest parity test checks
@@ -104,9 +105,11 @@ def _best_scan_per_equipment(
     """The best measured scan any lab runs on each machine (equipment
     page): the largest standard print, then the higher detail level,
     then the more megapixels — the same ordering as "biggest" (plan
-    6.5). Per-roll scans only (specialty scans publish no resolution);
-    120 frame sizes are each tried, since a machine's output differs by
-    frame size (6.5.2 S4)."""
+    6.5; its depth and lowest-total tiebreaks are omitted here).
+    Per-roll scans only — specialty scans sit outside the standard
+    comparison (plan decision table) — so a machine whose scans are all
+    specialty shows no best scan. 120 frame sizes are each tried, since
+    a machine's output differs by frame size (6.5.2 S4)."""
     best: dict[str, tuple[tuple[int, int, float], dict[str, object]]] = {}
     for _, lab in labs:
         for scan in lab.roll_scans:
@@ -292,7 +295,7 @@ def _last_verified(lab: Lab) -> str | None:
 
 
 def export_sqlite(data_dir: Path, out: Path) -> None:
-    """Write the SQLite download (plan 2.6): labs with flat columns plus
+    """Write the SQLite download (Phase 4 extras): labs with flat columns plus
     their full record as JSON (nothing lost), locations and equipment."""
     city, equipment, labs = _load_everything(data_dir)
     out.parent.mkdir(parents=True, exist_ok=True)

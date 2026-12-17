@@ -258,8 +258,8 @@ export interface GuideData {
 export interface PriceIndex {
   job: string;
   months: string[]; // "2024-10", ascending, up to the current month
-  totals: (number | null)[]; // develop + online-level scan; null = no lab could do it
-  dev_totals: (number | null)[];
+  totals: (number | null)[]; // develop + online-level scan; null = no lab had a priced total
+  dev_totals: (number | null)[]; // develop only; same null rule
   labs: number[]; // labs that could do the job that month
 }
 
