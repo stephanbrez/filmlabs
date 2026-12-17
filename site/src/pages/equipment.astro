@@ -13,8 +13,6 @@ import type { EquipmentEntry } from "../lib/types";
 
 const { equipment, labs } = siteData;
 
-// Which labs reference each machine: `scanner` on scan options and
-// `processing_equipment` on the lab.
 const usedBy = new Map<string, typeof labs>();
 for (const lab of labs) {
   const ids = new Set<string>();
@@ -59,7 +57,6 @@ const scannerGroups: ScannerGroup[] = [...grouped.entries()]
       key === ""
         ? "Below 4×6 · or size not published"
         : `Best scans print to ${key}`,
-    // Higher detail first, then more megapixels, then the name.
     entries: entries.sort(
       (a, b) =>
         (DETAIL_RANK[b.best_scan?.detail ?? ""] ?? -1) -
