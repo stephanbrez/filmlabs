@@ -79,11 +79,11 @@ const bestScanText = (e: EquipmentEntry): string => {
 
 // --- Processors: grouped by what the choice means for the customer --------
 
-const PROCESSOR_GROUPS: { category: string; label: string }[] = [
-  { category: "dip-dunk", label: "Dip & dunk — the film never touches rollers" },
+const PROCESSOR_GROUPS: { category: string; label: string; note?: string }[] = [
+  { category: "dip-dunk", label: "Dip & dunk", note: "the film never touches rollers" },
   { category: "rotary", label: "Rotary processors" },
   { category: "roller-transport", label: "Roller transport processors" },
-  { category: "minilab", label: "Minilab processors — developing runs inside the print machine" },
+  { category: "minilab", label: "Minilab processors", note: "developing runs inside the print machine" },
 ];
 
 // --- Labs and their machines ----------------------------------------------
@@ -115,11 +115,11 @@ const labMachines = labs.map((lab) => {
       The machines a lab runs decide what you get back: the scanner sets how
       good your scans look, the processor how consistent the developing is and
       how quickly it comes back. Below, scanners are grouped by what their
-      scans actually deliver — measured from the labs' published scan sizes —
+      scans actually deliver (measured from the labs' published scan sizes)
       and processors by what the choice means for your film.
     </p>
 
-    <SectionFrame index={1} name="Scanners — what your scans come off">
+    <SectionFrame index={1} name="Scanners" sub="What your scans come off">
       {scannerGroups.map((group) => (
         <div class="machine-group">
           <h3>{group.label}</h3>
@@ -168,11 +168,12 @@ const labMachines = labs.map((lab) => {
       </p>
     </SectionFrame>
 
-    <SectionFrame index={2} name="Processors — how your film is developed">
+    <SectionFrame index={2} name="Processors" sub="How your film is developed">
       {PROCESSOR_GROUPS.filter((g) => processors.some((e) => e.category === g.category)).map(
         (group) => (
           <div class="machine-group">
             <h3>{group.label}</h3>
+            {group.note && <p class="meta">{group.note}</p>}
             <div class="table-box">
               <table class="data">
                 <thead>

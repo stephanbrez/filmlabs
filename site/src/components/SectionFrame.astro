@@ -4,8 +4,9 @@
 interface Props {
   index: number;
   name: string;
+  sub?: string;
 }
-const { index, name } = Astro.props;
+const { index, name, sub } = Astro.props;
 const num = String(index).padStart(2, "0");
 ---
 <section class="frame section-frame">
@@ -15,6 +16,7 @@ const num = String(index).padStart(2, "0");
   </div>
   <div class="frame-inner">
     <h2 class="section-title">{name}</h2>
+    {sub && <p class="section-sub">{sub}</p>}
     <slot />
   </div>
 </section>
@@ -27,5 +29,10 @@ const num = String(index).padStart(2, "0");
     font-size: 22px;
     font-weight: 700;
     margin-bottom: var(--sp-3);
+  }
+  .section-sub {
+    font-size: 17px;
+    color: var(--ink-2);
+    margin: calc(-1 * var(--sp-3)) 0 var(--sp-4);
   }
 </style>
