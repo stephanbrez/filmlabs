@@ -150,6 +150,29 @@ roll_scans:
     assert not _lab_at(labs[0][1], dt.date(2026, 9, 30)).developing
 
 
+def test_equipment_best_scan_matches_derive() -> None:
+    # Equipment page (Phase 4): every machine carries the best measured
+    # scan any lab runs on it (per-roll scans; 120 frame sizes tried).
+    # Hand-checked expectation for the fixture, in the plan 6.5 "biggest"
+    # ordering (largest print, then detail, then MP): the Large 120 scan
+    # fills 11x14 at 300 DPI. Its "any frame size" reading keeps the
+    # 645/6x6 variant's short side on the 645 aspect: 4000 x 5397 =
+    # 21.6 MP, estimated, which reaches "Beyond 35mm" and ranks above
+    # the exact 6x7 reading ("Less detail than a 35mm scan", 20 MP).
+    data = build_site_json(FIXTURES)
+    entries = cast(list[dict[str, object]], data["equipment"])
+    by_id = {e["id"]: e for e in entries}
+    best = cast(dict[str, object] | None, by_id["example-minilab-scanner"]["best_scan"])
+    assert best == {
+        "print_size": [11, 14],
+        "detail": "Beyond 35mm",
+        "mp": 21.59036144578313,
+        "confidence": "estimated",
+    }
+    # A processor with no roll scans referencing it has no best scan.
+    assert by_id["example-dip-dunk"]["best_scan"] is None
+
+
 def test_export_fails_on_broken_data(tmp_path: Path) -> None:
     (tmp_path / "city.yaml").write_text("name: X\n")
     with pytest.raises(ValueError, match="validation failed"):

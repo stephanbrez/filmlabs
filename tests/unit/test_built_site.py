@@ -110,6 +110,13 @@ def test_phase4_pages_exist_and_are_linked(built: Path) -> None:
     # The nav links to Equipment on every page (plan 4.3).
     index = (built / "index.html").read_text(encoding="utf-8")
     assert 'href="/equipment/"' in index
+    # Equipment page: scanners and processors in separate sections, each
+    # machine row carries its "Used by" labs.
+    equip = (built / "equipment" / "index.html").read_text(encoding="utf-8")
+    assert "Scanners — what your scans come off" in equip
+    assert "Processors — how your film is developed" in equip
+    assert "Best scans print to" in equip
+    assert "Labs and their machines" in equip
 
 
 def test_every_job_page_and_data_file_is_linked(built: Path) -> None:

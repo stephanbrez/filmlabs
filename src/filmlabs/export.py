@@ -86,13 +86,56 @@ def build_site_json(data_dir: Path) -> dict[str, object]:
     so a bad data file can never reach the site build.
     """
     city, equipment, labs = _load_everything(data_dir)
+    best = _best_scan_per_equipment(labs)
     return {
         "city": city.model_dump(mode="json"),
-        "equipment": [e.model_dump(mode="json") for e in equipment.values()],
+        "equipment": [
+            {**e.model_dump(mode="json"), "best_scan": best.get(e.id)} for e in equipment.values()
+        ],
         "labs": [{"slug": slug, **lab.model_dump(mode="json")} for slug, lab in labs],
         "guide": build_guide_json(data_dir),
         "price_index": build_price_index(data_dir),
     }
+
+
+def _best_scan_per_equipment(
+    labs: list[tuple[str, Lab]],
+) -> dict[str, dict[str, object]]:
+    """The best measured scan any lab runs on each machine (equipment
+    page): the largest standard print, then the higher detail level,
+    then the more megapixels — the same ordering as "biggest" (plan
+    6.5). Per-roll scans only (specialty scans publish no resolution);
+    120 frame sizes are each tried, since a machine's output differs by
+    frame size (6.5.2 S4)."""
+    best: dict[str, tuple[tuple[int, int, float], dict[str, object]]] = {}
+    for _, lab in labs:
+        for scan in lab.roll_scans:
+            if not scan.scanner:
+                continue
+            for film_format in scan.formats:
+                frame_sizes: list[str | None] = [None]
+                if film_format == "120":
+                    frame_sizes += list(derive.FRAME_MM)
+                for frame_size in frame_sizes:
+                    res = derive.resolution_for(scan, film_format, frame_size)
+                    if res.print_size is None:
+                        continue
+                    key = (
+                        derive.PRINT_ORDER[res.print_size],
+                        derive.DETAIL_RANK[res.detail] if res.detail else -1,
+                        res.mp or 0.0,
+                    )
+                    if scan.scanner not in best or key > best[scan.scanner][0]:
+                        best[scan.scanner] = (
+                            key,
+                            {
+                                "print_size": list(res.print_size),
+                                "detail": res.detail,
+                                "mp": res.mp,
+                                "confidence": res.confidence,
+                            },
+                        )
+    return {machine: payload for machine, (_, payload) in best.items()}
 
 
 # --- Price index (Phase 4): monthly city-wide median for one job -------------
