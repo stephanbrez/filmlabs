@@ -19,6 +19,9 @@ export const GET: APIRoute = () => {
     "/guides/scans/file-size/",
     "/guides/scans/translation-table/",
     "/guides/scans/120-detail/",
+    "/equipment/",
+    "/data/",
+    "/compare/",
     "/about/",
     "/contribute/",
   ];

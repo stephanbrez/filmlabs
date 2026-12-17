@@ -7,10 +7,11 @@ import sys
 from pathlib import Path
 
 from .audit import audit_all
-from .export import export_quotes, export_schema, export_site
+from .export import export_quotes, export_schema, export_site, export_sqlite
 from .ingest import Options, process_submissions
 from .ingest.llm import LLMConfigError, config_from_env
 from .ingest.tally import fetch_submissions
+from .stale import run as run_stale_check
 from .validate import Report, _load_city, validate_all
 
 
@@ -37,6 +38,22 @@ def main(argv: list[str] | None = None) -> int:
     subparsers.add_parser(
         "audit", help="audit scan sizes and depth (plan 2c step 2)", parents=[common]
     )
+    sqlite = subparsers.add_parser(
+        "sqlite",
+        help="write the SQLite download (Phase 4)",
+        parents=[common],
+    )
+    sqlite.add_argument("--out", type=Path, default=Path("site/public/data/filmlabs.db"))
+    stale = subparsers.add_parser(
+        "stale-check",
+        help="re-check website-sourced prices and report changed pages (plan 8.3)",
+        parents=[common],
+    )
+    stale.add_argument("--state", type=Path, default=Path("data/stale-check.json"))
+    stale.add_argument(
+        "--write", action="store_true", help="update the state file with fresh hashes"
+    )
+    stale.add_argument("--report", type=Path, help="write the markdown report here")
     ingest = subparsers.add_parser(
         "ingest",
         help="process new Tally submissions into pull requests (plan 8.2)",
@@ -72,6 +89,19 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "audit":
         print(audit_all(args.data_dir))
+        return 0
+    if args.command == "sqlite":
+        export_sqlite(args.data_dir, args.out)
+        print(f"wrote {args.out}")
+        return 0
+    if args.command == "stale-check":
+        stale_report = run_stale_check(args.data_dir, args.state, write=args.write)
+        text = stale_report.to_markdown()
+        if args.report:
+            args.report.write_text(text + "\n", encoding="utf-8")
+            print(f"wrote {args.report}")
+        else:
+            print(text)
         return 0
     if args.command == "ingest":
         return _ingest(args)

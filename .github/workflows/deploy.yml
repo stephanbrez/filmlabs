@@ -16,7 +16,9 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - name: Export data for the site
-        run: uv run filmlabs export --out site/src/data/site.json
+        run: |
+          uv run filmlabs export --out site/src/data/site.json
+          uv run filmlabs sqlite --out site/public/data/filmlabs.db
       - name: Build site
         run: |
           cd site

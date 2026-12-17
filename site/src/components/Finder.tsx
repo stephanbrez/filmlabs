@@ -19,62 +19,17 @@ import { isOpenNow } from "../lib/hours";
 import { dateText, priceText } from "../lib/format";
 import LabCard from "./LabCard";
 import FinderMap, { type MarkerLab } from "./FinderMap";
+import { MAX_LABS, compareHref, readPins } from "../lib/compare";
+import {
+  DELIVERY_LABELS,
+  FRAME_SIZES,
+  PRINT_SIZES,
+  PROCESSES,
+  SPECIALTY_CHIPS,
+  TURNAROUND_RANK,
+  USE_CHOICES,
+} from "../lib/jobChoices";
 import "./finder.css";
-
-const PROCESSES: { value: Process; label: string }[] = [
-  { value: "c41", label: "C-41" },
-  { value: "bw", label: "B&W" },
-  { value: "e6", label: "E-6" },
-];
-
-// Scan uses (plan 2.1): what the scan is for. "Prints up to" is a
-// separate select (PRINT_SIZES below) that sets scan to "prints-<w>x<h>".
-const USE_CHOICES: { value: ScanChoice; label: string }[] = [
-  { value: "none", label: "Develop only" },
-  { value: "online", label: "Posting online" },
-  { value: "cheapest", label: "Cheapest, any size" },
-  { value: "full-detail", label: "Full detail" },
-  { value: "biggest", label: "Biggest scan" },
-];
-
-const PRINT_SIZES: { value: string; label: string }[] = [
-  { value: "4x6", label: "4×6" },
-  { value: "5x7", label: "5×7" },
-  { value: "8x10", label: "8×10" },
-  { value: "11x14", label: "11×14" },
-  { value: "16x20", label: "16×20" },
-  { value: "20x24", label: "20×24" },
-  { value: "24x36", label: "24×36" },
-];
-
-const FRAME_SIZES = ["645", "6x6", "6x7", "6x9"] as const;
-
-const TURNAROUND_RANK: Record<string, number> = {
-  "same-day": 0,
-  "1d": 1,
-  "2d": 2,
-  "3d": 3,
-  "4d": 4,
-  "5d": 5,
-  "6d": 6,
-  "7d": 7,
-};
-
-const DELIVERY_LABELS: Record<string, string> = {
-  download: "Download",
-  email: "Email",
-  usb: "USB",
-  cd: "CD",
-  ftp: "FTP",
-};
-
-const SPECIALTY_CHIPS: { value: string; label: string }[] = [
-  { value: "drum", label: "Drum" },
-  { value: "virtual-drum", label: "Flextight/Imacon" },
-  { value: "flatbed", label: "Flatbed" },
-  { value: "rental", label: "Scanner rental" },
-  { value: "sheet", label: "Develops sheet film" },
-];
 
 interface State {
   job: Job;
@@ -164,6 +119,7 @@ export default function Finder({ data }: { data: SiteData }) {
   const [userPos, setUserPos] = useState<{ lat: number; lng: number } | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [geoNote, setGeoNote] = useState<string | null>(null);
+  const [pins, setPins] = useState<string[]>([]);
   const synced = useRef(false);
   const now = useMemo(() => new Date(), []);
   const { city } = data;
@@ -177,6 +133,21 @@ export default function Finder({ data }: { data: SiteData }) {
   useEffect(() => {
     setState(parseState(window.location.search));
   }, []);
+
+  // Pinned labs live on the compare page's URL; this mirror drives the
+  // pin buttons' pressed state and cap.
+  useEffect(() => {
+    setPins(readPins());
+  }, []);
+
+  // Pin toggle: /compare with the lab added or removed (plan 2.5).
+  const togglePin = (slug: string) => {
+    const next = pins.includes(slug)
+      ? pins.filter((s) => s !== slug)
+      : [...pins, slug].slice(0, MAX_LABS);
+    setPins(next);
+    window.location.assign(compareHref(next, state.job));
+  };
 
   useEffect(() => {
     if (!synced.current) {
@@ -629,7 +600,7 @@ export default function Finder({ data }: { data: SiteData }) {
         <div class={`finder-grid view-${state.view}`}>
           <div class="finder-list" role={state.view === "list" ? undefined : "none"}>
             {state.view === "table" ? (
-              <TableView matches={shown} city={city} flags={specialtyFlags} />
+              <TableView matches={shown} city={city} flags={specialtyFlags} pins={pins} onPin={togglePin} />
             ) : (
               <>
                 {keeps.length ? (
@@ -648,6 +619,9 @@ export default function Finder({ data }: { data: SiteData }) {
                           position={i + 1}
                           selected={selected === m.lab.slug}
                           userPos={userPos}
+                          pinned={pins.includes(m.lab.slug)}
+                          pinFull={pins.length >= MAX_LABS}
+                          onPin={togglePin}
                         />
                       </div>
                     ))}
@@ -674,6 +648,9 @@ export default function Finder({ data }: { data: SiteData }) {
                           position={i + 1}
                           selected={selected === m.lab.slug}
                           userPos={userPos}
+                          pinned={pins.includes(m.lab.slug)}
+                          pinFull={pins.length >= MAX_LABS}
+                          onPin={togglePin}
                         />
                       </div>
                     ))}
@@ -689,6 +666,9 @@ export default function Finder({ data }: { data: SiteData }) {
                       position={i + 1}
                       selected={selected === m.lab.slug}
                       userPos={userPos}
+                      pinned={pins.includes(m.lab.slug)}
+                      pinFull={pins.length >= MAX_LABS}
+                      onPin={togglePin}
                     />
                   </div>
                 ))}
@@ -707,34 +687,40 @@ export default function Finder({ data }: { data: SiteData }) {
                       ) : null}
                     </p>
                     {unsized.map((m, i) => (
-                      <div id={`lab-${m.lab.slug}`} key={m.lab.slug} class="list-item">
-                        <LabCard
-                          match={m}
-                          job={{ ...state.job, scan: "cheapest" }}
-                          city={city}
-                          now={now}
-                          position={i + 1}
-                          selected={selected === m.lab.slug}
-                          userPos={userPos}
-                        />
-                      </div>
+                    <div id={`lab-${m.lab.slug}`} key={m.lab.slug} class="list-item">
+                      <LabCard
+                        match={m}
+                        job={{ ...state.job, scan: "cheapest" }}
+                        city={city}
+                        now={now}
+                        position={i + 1}
+                        selected={selected === m.lab.slug}
+                        userPos={userPos}
+                        pinned={pins.includes(m.lab.slug)}
+                        pinFull={pins.length >= MAX_LABS}
+                        onPin={togglePin}
+                      />
+                    </div>
                     ))}
                   </section>
                 ) : null}
                 {!state.hideOff &&
                   offMatches.map((m) => (
-                    <div id={`lab-${m.lab.slug}`} key={m.lab.slug} class="list-item off">
-                      <LabCard
-                        match={m}
-                        job={state.job}
-                        city={city}
-                        now={now}
-                        position={0}
-                        selected={selected === m.lab.slug}
-                        userPos={userPos}
-                        off
-                      />
-                    </div>
+                  <div id={`lab-${m.lab.slug}`} key={m.lab.slug} class="list-item off">
+                    <LabCard
+                      match={m}
+                      job={state.job}
+                      city={city}
+                      now={now}
+                      position={0}
+                      selected={selected === m.lab.slug}
+                      userPos={userPos}
+                      off
+                      pinned={pins.includes(m.lab.slug)}
+                      pinFull={pins.length >= MAX_LABS}
+                      onPin={togglePin}
+                    />
+                  </div>
                   ))}
                 {specialtyFlags.length ? (
                   <section>
@@ -808,10 +794,14 @@ function TableView({
   matches,
   city,
   flags,
+  pins,
+  onPin,
 }: {
   matches: JobMatch[];
   city: SiteData["city"];
   flags?: SpecialtyFlag[];
+  pins: string[];
+  onPin: (slug: string) => void;
 }) {
   return (
     <div class="frame">
@@ -824,6 +814,7 @@ function TableView({
           <thead>
             <tr>
               <th scope="col">Lab</th>
+              <th scope="col">Compare</th>
               <th scope="col">{city.area_label}</th>
               <th scope="col" class="num">
                 Developing
@@ -840,6 +831,21 @@ function TableView({
               <tr key={m.lab.slug}>
                 <td>
                   <a href={`/labs/${m.lab.slug}/`}>{m.lab.name}</a>
+                </td>
+                <td>
+                  <span class="pin-row">
+                    <button
+                      class="chip pin-chip"
+                      aria-pressed={pins.includes(m.lab.slug)}
+                      disabled={!pins.includes(m.lab.slug) && pins.length >= MAX_LABS}
+                      onClick={() => onPin(m.lab.slug)}
+                    >
+                      {pins.includes(m.lab.slug) ? "✓" : "+"} Compare
+                    </button>
+                    {!pins.includes(m.lab.slug) && pins.length >= MAX_LABS ? (
+                      <span class="meta">4 pinned</span>
+                    ) : null}
+                  </span>
                 </td>
                 <td>{m.lab.locations[0]?.area}</td>
                 <td class="num">

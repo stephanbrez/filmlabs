@@ -1,0 +1,135 @@
+---
+// Equipment glossary (plan page #4): what each scanner and processor is,
+// which labs run one. Static text — everything visible, no JavaScript.
+import Base from "../layouts/Base.astro";
+import SectionFrame from "../components/SectionFrame.astro";
+import { siteData } from "../data";
+
+const { equipment, labs } = siteData;
+
+const CATEGORY_ORDER = [
+  "drum",
+  "virtual-drum",
+  "minilab",
+  "flatbed",
+  "camera",
+  "dip-dunk",
+  "roller-transport",
+  "rotary",
+];
+const CATEGORY_LABEL: Record<string, string> = {
+  drum: "Drum scanners",
+  "virtual-drum": "Virtual drum scanners",
+  minilab: "Minilabs",
+  flatbed: "Flatbed scanners",
+  camera: "Camera scanning",
+  "dip-dunk": "Dip & dunk processors",
+  "roller-transport": "Roller transport processors",
+  rotary: "Rotary processors",
+};
+
+// Which labs reference each machine: `scanner` on scan options and
+// `processing_equipment` on the lab.
+const usedBy = new Map<string, typeof labs>();
+for (const lab of labs) {
+  const ids = new Set<string>();
+  for (const scan of lab.roll_scans) if (scan.scanner) ids.add(scan.scanner);
+  for (const scan of lab.specialty_scans) if (scan.scanner) ids.add(scan.scanner);
+  for (const id of lab.processing_equipment) ids.add(id);
+  for (const id of ids) {
+    if (!usedBy.has(id)) usedBy.set(id, []);
+    usedBy.get(id)!.push(lab);
+  }
+}
+
+const sections = CATEGORY_ORDER.map((category, index) => ({
+  index: index + 1,
+  category,
+  label: CATEGORY_LABEL[category],
+  entries: equipment.filter((entry) => entry.category === category),
+})).filter((section) => section.entries.length > 0);
+---
+
+<Base description="Film scanners and processors used by New York City labs: what each machine is, and which labs have one." title="Equipment · filmlabs">
+  <article class="page equipment">
+    <p class="back"><a href="/">← All labs</a></p>
+    <h1>Equipment</h1>
+    <p class="headline">
+      The machines a lab runs decide what you get back: the scanner sets how
+      good your scans look, the processor how consistent the developing is
+      and how quickly it comes back. Here is what each one is, and which labs
+      use it.
+    </p>
+
+    {sections.map((section) => (
+      <SectionFrame index={section.index} name={section.label}>
+        <div class="entries">
+          {section.entries.map((entry) => {
+            const users = usedBy.get(entry.id) ?? [];
+            return (
+              <div class="entry">
+                <h3>{entry.name}</h3>
+                <p class="edge-print meta">{entry.kind} · {entry.category}</p>
+                <p>{entry.description}</p>
+                {users.length > 0 && (
+                  <p class="used-by">
+                    Used by:{" "}
+                    {users.map((lab, i) => (
+                      <>
+                        {i > 0 && ", "}
+                        <a href={`/labs/${lab.slug}/`}>{lab.name}</a>
+                      </>
+                    ))}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </SectionFrame>
+    ))}
+  </article>
+</Base>
+
+<style>
+  .equipment {
+    max-width: 720px;
+    padding-top: var(--sp-5);
+    padding-bottom: var(--sp-6);
+  }
+  h1 {
+    font-size: 52px;
+    line-height: 1.05;
+    margin-bottom: var(--sp-3);
+  }
+  @media (max-width: 640px) {
+    h1 {
+      font-size: 34px;
+    }
+  }
+  .headline {
+    font-size: 18px;
+    color: var(--ink-2);
+    margin-bottom: var(--sp-5);
+  }
+  .entry + .entry {
+    border-top: 1px solid var(--rule-2);
+    margin-top: var(--sp-4);
+    padding-top: var(--sp-4);
+  }
+  .entry h3 {
+    font-size: 17px;
+  }
+  .meta {
+    color: var(--edge);
+    margin: 2px 0 var(--sp-2);
+  }
+  .entry p {
+    line-height: 1.5;
+  }
+  .used-by {
+    font-size: 14px;
+    color: var(--ink-3);
+    margin-top: var(--sp-2);
+  }
+</style>

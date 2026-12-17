@@ -1,0 +1,47 @@
+name: stale-check
+
+# Monthly re-fetch of website-sourced URLs; opens an issue with what
+# changed, moved or went unreachable (plan 8.3).
+on:
+  schedule:
+    - cron: "0 9 3 * *" # 3rd of the month, 09:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install Python dependencies
+        run: uv sync
+      - name: Check website-sourced prices
+        run: |
+          uv run python -m filmlabs.stale --state data/stale-check.json --write --report stale-report.md
+      - name: Commit updated state
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$(git status --porcelain -- data/stale-check.json)" ]; then
+            git add data/stale-check.json
+            git -c user.name="filmlabs-bot" -c user.email="bot@filmlabsnyc.com" \
+              commit -m "stale-check: refresh page hashes"
+            git push
+          else
+            echo "state unchanged"
+          fi
+      - name: Open the monthly issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f stale-report.md ]; then
+            gh issue create --title "Stale price check — $(date +%Y-%m)" --body-file stale-report.md
+          else
+            echo "Nothing to report; no issue opened."
+          fi

@@ -247,9 +247,18 @@ export interface GuideData {
   levels: GuideLevels;
 }
 
+export interface PriceIndex {
+  job: string;
+  months: string[]; // "2024-10", ascending, up to the current month
+  totals: (number | null)[]; // develop + online-level scan; null = no lab could do it
+  dev_totals: (number | null)[];
+  labs: number[]; // labs that could do the job that month
+}
+
 export interface SiteData {
   city: City;
   equipment: EquipmentEntry[];
   labs: Lab[];
   guide: GuideData;
+  price_index: PriceIndex;
 }

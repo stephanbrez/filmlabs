@@ -339,6 +339,9 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
           {lab.locations.map((l) => l.area).join(" · ")}
         </p>
         <h1>{lab.name}</h1>
+        <p class="compare-cta">
+          <a class="chip" href={`/compare?labs=${lab.slug}`}>+ Compare</a>
+        </p>
         <p class="where">
           {openBadge ? (
             <span class="badge badge-open" data-hours={lab.locations.map((l) => l.hours ?? "").join("||")} data-tz={city.timezone}
@@ -661,6 +664,15 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
     align-items: flex-start;
     margin-bottom: var(--sp-6);
   }
+  .compare-cta {
+    margin: var(--sp-2) 0 0;
+  }
+
+  .compare-cta a {
+    text-decoration: none;
+    min-height: 36px;
+  }
+
   .lab-intro {
     flex: 999 1 520px;
     min-width: 0;
