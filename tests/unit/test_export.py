@@ -85,8 +85,8 @@ def test_price_index_single_month() -> None:
     index = build_price_index(FIXTURES)
     assert index["job"] == "35mm C-41 · develop + online-level scan"
     months = cast(list[str], index["months"])
-    assert months == sorted(months)  # ascending
-    assert months[-1] <= dt.date.today().strftime("%Y-%m")  # no future months
+    assert months == sorted(months)
+    assert months[-1] <= dt.date.today().strftime("%Y-%m")
     for series in (index["totals"], index["dev_totals"], index["labs"]):
         assert len(cast(list[object], series)) == len(months)
     # Last month is the current one: the value is the median of the
@@ -102,7 +102,7 @@ def test_price_index_single_month() -> None:
 
 
 def test_price_index_drops_later_readings(tmp_path: Path) -> None:
-    # Two readings five months apart: earlier months must price the lab
+    # Two readings two months apart: earlier months must price the lab
     # with the readings it had then, so the December scan price cannot
     # leak into October.
     shutil.copytree(FIXTURES, tmp_path, dirs_exist_ok=True)
@@ -145,7 +145,6 @@ roll_scans:
     assert cast(list[object], index["totals"]) == [None, None, 18.0]
     assert cast(list[object], index["dev_totals"]) == [7.0, 7.0, 8.0]
     assert cast(list[object], index["labs"]) == [0, 0, 1]
-    # The snapshot helper drops readings dated after the cutoff.
     _, _, labs = _load_everything(tmp_path)
     assert not _lab_at(labs[0][1], dt.date(2026, 9, 30)).developing
 

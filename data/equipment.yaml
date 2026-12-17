@@ -166,7 +166,7 @@
   kind: processor
   category: rotary
   name: Jobo processor
-  # Model unspecified (Full Spectrum runs B&W and E-6 in one).
+  # Model unspecified; Full Spectrum runs B&W and E-6 on Jobo processors.
   description: >-
     Rotary processor: the film rotates in a tank of chemistry. Runs B&W
     and E-6.
