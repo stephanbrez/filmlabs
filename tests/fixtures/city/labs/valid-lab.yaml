@@ -41,6 +41,7 @@ roll_scans:
     processes: [c41]
     includes_dev: false
     file_type: tiff
+    scanner: example-minilab-scanner
     variants:
       - frame_sizes: ["645", 6x6]
         resolution: { pixels: [4000, 4000] }

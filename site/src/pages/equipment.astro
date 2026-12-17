@@ -1,32 +1,17 @@
 ---
 // Equipment glossary (plan page #4): what each scanner and processor is,
-// which labs run one. Static text — everything visible, no JavaScript.
+// which labs have one. Static text — everything visible, no JavaScript.
+// Scanners are grouped by the best measured scan any lab gets from them
+// (the exported `best_scan`, derived in Python); processors by what the
+// choice means for the customer. Descriptions describe the machine only:
+// per-lab facts live in "Used by" and the lab files.
 import Base from "../layouts/Base.astro";
 import SectionFrame from "../components/SectionFrame.astro";
 import { siteData } from "../data";
+import { DETAIL_RANK, PRINT_ORDER, printLabel } from "../lib/derive";
+import type { EquipmentEntry } from "../lib/types";
 
 const { equipment, labs } = siteData;
-
-const CATEGORY_ORDER = [
-  "drum",
-  "virtual-drum",
-  "minilab",
-  "flatbed",
-  "camera",
-  "dip-dunk",
-  "roller-transport",
-  "rotary",
-];
-const CATEGORY_LABEL: Record<string, string> = {
-  drum: "Drum scanners",
-  "virtual-drum": "Virtual drum scanners",
-  minilab: "Minilabs",
-  flatbed: "Flatbed scanners",
-  camera: "Camera scanning",
-  "dip-dunk": "Dip & dunk processors",
-  "roller-transport": "Roller transport processors",
-  rotary: "Rotary processors",
-};
 
 // Which labs reference each machine: `scanner` on scan options and
 // `processing_equipment` on the lab.
@@ -42,58 +27,226 @@ for (const lab of labs) {
   }
 }
 
-const sections = CATEGORY_ORDER.map((category, index) => ({
-  index: index + 1,
-  category,
-  label: CATEGORY_LABEL[category],
-  entries: equipment.filter((entry) => entry.category === category),
-})).filter((section) => section.entries.length > 0);
+const machineKind = new Map(equipment.map((e) => [e.id, e.kind]));
+
+const scanners = equipment.filter((e) => e.kind === "scanner");
+const processors = equipment.filter((e) => e.kind === "processor");
+
+// --- Scanners: group by the best print their scans reach -------------------
+
+interface ScannerGroup {
+  key: string; // print label, or "" for the below-4x6 / unsized group
+  label: string;
+  entries: EquipmentEntry[];
+}
+
+const bestKey = (e: EquipmentEntry): string =>
+  e.best_scan?.print_size ? printLabel(e.best_scan.print_size) : "";
+
+const groupOrder = (key: string): number =>
+  key === "" ? -1 : (PRINT_ORDER.get(key) ?? -1);
+
+const grouped = new Map<string, EquipmentEntry[]>();
+for (const e of scanners) {
+  const key = bestKey(e);
+  if (!grouped.has(key)) grouped.set(key, []);
+  grouped.get(key)!.push(e);
+}
+const scannerGroups: ScannerGroup[] = [...grouped.entries()]
+  .map(([key, entries]) => ({
+    key,
+    label:
+      key === ""
+        ? "Below 4×6 · or size not published"
+        : `Best scans print to ${key}`,
+    // Higher detail first, then more megapixels, then the name.
+    entries: entries.sort(
+      (a, b) =>
+        (DETAIL_RANK[b.best_scan?.detail ?? ""] ?? -1) -
+          (DETAIL_RANK[a.best_scan?.detail ?? ""] ?? -1) ||
+        (b.best_scan?.mp ?? 0) - (a.best_scan?.mp ?? 0) ||
+        a.name.localeCompare(b.name),
+    ),
+  }))
+  .sort((a, b) => groupOrder(b.key) - groupOrder(a.key));
+
+const bestScanText = (e: EquipmentEntry): string => {
+  const s = e.best_scan;
+  if (!s) return "—";
+  const parts: string[] = [];
+  if (s.print_size) parts.push(`Prints to ${printLabel(s.print_size)}`);
+  if (s.detail) parts.push(`${s.confidence === "estimated" ? "≈ " : ""}${s.detail}`);
+  if (s.mp != null) parts.push(`${s.mp.toFixed(1).replace(/\.0$/, "")} MP`);
+  return parts.join(" · ") || "—";
+};
+
+// --- Processors: grouped by what the choice means for the customer --------
+
+const PROCESSOR_GROUPS: { category: string; label: string }[] = [
+  { category: "dip-dunk", label: "Dip & dunk — the film never touches rollers" },
+  { category: "rotary", label: "Rotary processors" },
+  { category: "roller-transport", label: "Roller transport processors" },
+  { category: "minilab", label: "Minilab processors — developing runs inside the print machine" },
+];
+
+// --- Labs and their machines ----------------------------------------------
+
+const labMachines = labs.map((lab) => {
+  const ids = new Set<string>();
+  for (const scan of lab.roll_scans) if (scan.scanner) ids.add(scan.scanner);
+  for (const scan of lab.specialty_scans) if (scan.scanner) ids.add(scan.scanner);
+  for (const id of lab.processing_equipment) ids.add(id);
+  const name = (id: string) => equipment.find((e) => e.id === id)?.name ?? id;
+  const pick = (kind: string) =>
+    [...ids].filter((id) => machineKind.get(id) === kind).map(name);
+  return {
+    lab,
+    scanners: pick("scanner"),
+    processors: pick("processor"),
+  };
+});
 ---
 
-<Base description="Film scanners and processors used by New York City labs: what each machine is, and which labs have one." title="Equipment · filmlabs">
+<Base
+  description="Film scanners and processors used by New York City labs: what each machine is, what it delivers, and which labs have one."
+  title="Equipment · filmlabs"
+>
   <article class="page equipment">
     <p class="back"><a href="/">← All labs</a></p>
     <h1>Equipment</h1>
     <p class="headline">
       The machines a lab runs decide what you get back: the scanner sets how
-      good your scans look, the processor how consistent the developing is
-      and how quickly it comes back. Here is what each one is, and which labs
-      use it.
+      good your scans look, the processor how consistent the developing is and
+      how quickly it comes back. Below, scanners are grouped by what their
+      scans actually deliver — measured from the labs' published scan sizes —
+      and processors by what the choice means for your film.
     </p>
 
-    {sections.map((section) => (
-      <SectionFrame index={section.index} name={section.label}>
-        <div class="entries">
-          {section.entries.map((entry) => {
-            const users = usedBy.get(entry.id) ?? [];
-            return (
-              <div class="entry">
-                <h3>{entry.name}</h3>
-                <p class="edge-print meta">{entry.kind} · {entry.category}</p>
-                <p>{entry.description}</p>
-                {users.length > 0 && (
-                  <p class="used-by">
-                    Used by:{" "}
-                    {users.map((lab, i) => (
-                      <>
-                        {i > 0 && ", "}
-                        <a href={`/labs/${lab.slug}/`}>{lab.name}</a>
-                      </>
-                    ))}
-                  </p>
-                )}
-              </div>
-            );
-          })}
+    <SectionFrame index={1} name="Scanners — what your scans come off">
+      {scannerGroups.map((group) => (
+        <div class="machine-group">
+          <h3>{group.label}</h3>
+          <div class="table-box">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th scope="col">Machine</th>
+                  <th scope="col">Best scan on it</th>
+                  <th scope="col">Used by</th>
+                </tr>
+              </thead>
+              <tbody>
+                {group.entries.map((entry) => {
+                  const users = usedBy.get(entry.id) ?? [];
+                  return (
+                    <tr>
+                      <td>
+                        <strong>{entry.name}</strong>
+                        <p class="meta desc">{entry.description}</p>
+                      </td>
+                      <td class="mono">{bestScanText(entry)}</td>
+                      <td class="used-by">
+                        {users.length
+                          ? users.map((lab, i) => (
+                              <>
+                                {i > 0 && ", "}
+                                <a href={`/labs/${lab.slug}/`}>{lab.name}</a>
+                              </>
+                            ))
+                          : "—"}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </SectionFrame>
-    ))}
+      ))}
+      <p class="meta">
+        "Best scan on it" is the largest standard print (300 DPI) any lab's
+        published scans on that machine reach, with the detail captured from
+        the negative — see <a href="/guides/scans/">Understanding scans</a>.
+        Machines only used for scans with no published size show "—".
+      </p>
+    </SectionFrame>
+
+    <SectionFrame index={2} name="Processors — how your film is developed">
+      {PROCESSOR_GROUPS.filter((g) => processors.some((e) => e.category === g.category)).map(
+        (group) => (
+          <div class="machine-group">
+            <h3>{group.label}</h3>
+            <div class="table-box">
+              <table class="data">
+                <thead>
+                  <tr>
+                    <th scope="col">Machine</th>
+                    <th scope="col">What it is</th>
+                    <th scope="col">Used by</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {processors
+                    .filter((e) => e.category === group.category)
+                    .map((entry) => {
+                      const users = usedBy.get(entry.id) ?? [];
+                      return (
+                        <tr>
+                          <td><strong>{entry.name}</strong></td>
+                          <td>{entry.description}</td>
+                          <td class="used-by">
+                            {users.length
+                              ? users.map((lab, i) => (
+                                  <>
+                                    {i > 0 && ", "}
+                                    <a href={`/labs/${lab.slug}/`}>{lab.name}</a>
+                                  </>
+                                ))
+                              : "—"}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ),
+      )}
+    </SectionFrame>
+
+    <SectionFrame index={3} name="Labs and their machines">
+      <div class="table-box">
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">Lab</th>
+              <th scope="col">Scanner(s)</th>
+              <th scope="col">Processor(s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {labMachines.map(({ lab, scanners: labScanners, processors: labProcessors }) => (
+              <tr>
+                <td><a href={`/labs/${lab.slug}/`}>{lab.name}</a></td>
+                <td>{labScanners.length ? labScanners.join(" · ") : "—"}</td>
+                <td>{labProcessors.length ? labProcessors.join(" · ") : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="meta">
+        Machine names as recorded; "—" means the lab doesn't say. Know a
+        lab's machines? <a href="/contribute/">Tell us</a>.
+      </p>
+    </SectionFrame>
   </article>
 </Base>
 
 <style>
   .equipment {
-    max-width: 720px;
+    max-width: 960px;
     padding-top: var(--sp-5);
     padding-bottom: var(--sp-6);
   }
@@ -112,24 +265,24 @@ const sections = CATEGORY_ORDER.map((category, index) => ({
     color: var(--ink-2);
     margin-bottom: var(--sp-5);
   }
-  .entry + .entry {
-    border-top: 1px solid var(--rule-2);
-    margin-top: var(--sp-4);
-    padding-top: var(--sp-4);
+  .machine-group + .machine-group {
+    margin-top: var(--sp-5);
   }
-  .entry h3 {
+  .machine-group h3 {
     font-size: 17px;
+    margin-bottom: var(--sp-2);
   }
-  .meta {
-    color: var(--edge);
-    margin: 2px 0 var(--sp-2);
+  .desc {
+    font-weight: 400;
+    margin-top: 2px;
   }
-  .entry p {
-    line-height: 1.5;
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    white-space: nowrap;
   }
   .used-by {
     font-size: 14px;
     color: var(--ink-3);
-    margin-top: var(--sp-2);
   }
 </style>

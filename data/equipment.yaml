@@ -9,16 +9,14 @@
   kind: processor
   category: minilab
   description: >-
-    Compact minilab for C-41. Exposure Therapy's low-res scans come off
-    its built-in scanner.
+    Compact minilab for C-41 with a built-in scanner.
 
 - id: agfa-fp-1-44
   name: AGFA FP 1-44
   kind: processor
   category: dip-dunk
-  description: >-
-    B&W film processor at Exposure Therapy. Notion records no model
-    details; confirm the machine type during review.
+  # Notion records no model details; confirm the machine type during review.
+  description: B&W film processor.
 
 - id: creo-eversmart-supreme
   name: Creo Eversmart Supreme
@@ -32,9 +30,11 @@
   name: Drum Scanner (model unconfirmed)
   kind: scanner
   category: drum
+  # Notion lists a drum scanner without a model; confirm which machine at review.
   description: >-
-    Notion lists a drum scanner without a model for Bleecker Digital,
-    Picture House and Contact Photo; confirm which machine at review.
+    Drum scans mount the film on a rotating drum for the sharpest, most
+    detailed scans; slow and priced per frame. The model here is
+    unconfirmed.
 
 - id: dslr
   name: DSLR copy stand
@@ -83,9 +83,8 @@
   category: minilab
   description: >-
     Common minilab scanner family; basic scans are small JPEGs that
-    reach the online level but rarely print past 5x7. Photodom runs a
-    Frontier SP-3000 with full-border scans; other labs' exact models
-    may differ.
+    reach the online level but rarely print past 5x7. Models and exact
+    output vary by lab.
 
 - id: imacon-949
   name: Imacon 949 (Flextight)
@@ -162,20 +161,17 @@
   kind: processor
   category: minilab
   name: Fuji FP 360B AL
-  description: >-
-    Fujifilm minilab film processor (Full Spectrum runs C-41 in it with
-    Fuji C-16FA chemistry).
+  description: Fujifilm minilab film processor for C-41.
 - id: jobo
   kind: processor
   category: rotary
   name: Jobo processor
+  # Model unspecified (Full Spectrum runs B&W and E-6 in one).
   description: >-
-    Rotary processor line; Full Spectrum uses one for B&W (Jobo Alpha
-    developer) and E-6 (Kodak E-6 chemistry). Model unspecified.
+    Rotary processor: the film rotates in a tank of chemistry. Runs B&W
+    and E-6.
 - id: colenta-roboline-9t
   kind: processor
   category: dip-dunk
   name: Colenta RoboLine 9T
-  description: >-
-    Universal dip-and-dunk film processor line (Picture House processes
-    B&W in a RoboLine 9T).
+  description: Universal dip-and-dunk film processor line.

@@ -143,12 +143,20 @@ export interface Lab {
   processing_equipment: string[];
 }
 
+export interface BestScan {
+  print_size: [number, number] | null;
+  detail: string | null;
+  mp: number | null;
+  confidence: string;
+}
+
 export interface EquipmentEntry {
   id: string;
   name: string;
   kind: "scanner" | "processor";
   category: string;
   description: string;
+  best_scan?: BestScan | null;
 }
 
 export interface City {
