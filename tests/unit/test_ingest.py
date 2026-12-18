@@ -188,6 +188,19 @@ def test_price_list_source_uses_submission_id(data_dir: Path) -> None:
     assert EMAIL not in captured.body
 
 
+def test_update_preserves_yaml_comments(data_dir: Path) -> None:
+    """An update re-dumps the merged file through ruamel, so the header
+    and inline comments on untouched fields survive (they hold migration
+    and derivation history)."""
+    lab_file = data_dir / "labs" / "valid-lab.yaml"
+    before = lab_file.read_text(encoding="utf-8")
+    assert "#" in before  # the fixture has comments to lose
+    outcomes, _captured, _ = run(data_dir, [payload("sub-cmt")], lab_draft(data_dir))
+    assert outcomes[0].status == "opened"
+    after = lab_file.read_text(encoding="utf-8")
+    assert all(line in after for line in before.splitlines() if line.lstrip().startswith("#"))
+
+
 def test_photo_submission_sends_image_to_llm(data_dir: Path) -> None:
     draft = lab_draft(data_dir)
     outcomes, _captured, seen = run(

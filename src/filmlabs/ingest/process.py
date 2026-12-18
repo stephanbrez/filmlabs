@@ -10,10 +10,13 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from io import StringIO
 from pathlib import Path
 
 import yaml
 from pydantic import ValidationError
+from ruamel.yaml import YAML
+from ruamel.yaml.comments import CommentedMap
 
 from ..schema import City, Lab, expand_lab, slugify
 from ..validate import Report, _load_city, _load_equipment, _load_labs, validate_all
@@ -93,6 +96,31 @@ def _dump_lab(lab: Lab) -> str:
     return yaml.safe_dump(data, sort_keys=False, allow_unicode=True)
 
 
+_RUAMEL = YAML()
+_RUAMEL.preserve_quotes = True
+# Don't wrap long values (addresses, notes) when re-dumping.
+_RUAMEL.width = 4096
+
+
+def _load_commented(path: Path) -> dict[str, object] | None:
+    """The lab file as a ruamel CommentedMap, comments attached.
+
+    Unparsable or non-mapping files return None: the merge is skipped,
+    as it is today for non-dict files.
+    """
+    try:
+        data = _RUAMEL.load(path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _dump_commented(data: dict[str, object]) -> str:
+    stream = StringIO()
+    _RUAMEL.dump(data, stream)
+    return stream.getvalue()
+
+
 def _validate_draft(data_dir: Path, slug: str) -> tuple[list[str], list[str]]:
     """Section 7 checks on the tree with the drafted file (plan 8.2 step 3)."""
     report = validate_all(data_dir)
@@ -154,8 +182,11 @@ def _merge_lab(current: dict[str, object], draft: dict[str, object]) -> dict[str
     first); locations, developing and scan options merge by their key
     (address / format+process / label); string lists union. Anything else
     the draft supplies wins.
+
+    `current` may be a ruamel CommentedMap: `.copy()` keeps its comment
+    attachments, so comments on untouched fields survive the merge.
     """
-    merged: dict[str, object] = dict(current)
+    merged: dict[str, object] = current.copy()
     for key, value in draft.items():
         existing = merged.get(key)
         if key == "price" and isinstance(value, list) and isinstance(existing, list):
@@ -276,10 +307,12 @@ def process_submission(payload: dict[str, object], options: Options) -> Outcome:
         # as an update so nothing in the file is lost (plan 8.2).
         target = _update_target(data_dir, draft.slug, labs)
     if target is not None:
-        current = yaml.safe_load(target.read_text(encoding="utf-8"))
-        if isinstance(current, dict):
+        current = _load_commented(target)
+        if current is not None:
             # Mechanical merge: the draft adds or changes fields; data it
             # left out survives (plan 6.6: never delete data unasked).
+            # Loading through ruamel keeps the file's comments attached;
+            # the update is dumped back through ruamel below.
             draft.lab = _merge_lab(current, draft.lab)
 
     lab, parse_errors = _parse_lab(draft)
@@ -287,11 +320,14 @@ def process_submission(payload: dict[str, object], options: Options) -> Outcome:
     flags.flags.extend(f"draft does not validate: {e}" for e in parse_errors)
 
     path = _lab_path(data_dir, draft.slug)
-    yaml_text = (
-        _dump_lab(lab)
-        if lab is not None
-        else yaml.safe_dump(draft.lab, sort_keys=False, allow_unicode=True)
-    )
+    if isinstance(draft.lab, CommentedMap):
+        # Update of an existing file: dump the merged commented map so
+        # its comments survive. The validated model checked this content.
+        yaml_text = _dump_commented(draft.lab)
+    elif lab is not None:
+        yaml_text = _dump_lab(lab)
+    else:
+        yaml_text = yaml.safe_dump(draft.lab, sort_keys=False, allow_unicode=True)
     if pii := _pii_check([yaml_text], sub):
         return Outcome(sub_id, "error", pii)
 
