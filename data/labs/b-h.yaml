@@ -22,12 +22,12 @@ developing:
   process: c41
   price:
   - amount: 10.99
-    date: '2026-12-17'
+    date: 2026-12-17
     source:
       type: price_list
       submission: zEaZ1e0
   - amount: 9.99
-    date: '2024-10-28'
+    date: 2024-10-28
     source:
       type: snapshot
       ref: notion-labs-2024
@@ -35,12 +35,12 @@ developing:
   process: bw
   price:
   - amount: 10.99
-    date: '2026-12-17'
+    date: 2026-12-17
     source:
       type: price_list
       submission: zEaZ1e0
   - amount: 9.99
-    date: '2024-10-28'
+    date: 2024-10-28
     source:
       type: snapshot
       ref: notion-labs-2024
@@ -48,12 +48,12 @@ developing:
   process: c41
   price:
   - amount: 10.99
-    date: '2026-12-17'
+    date: 2026-12-17
     source:
       type: price_list
       submission: zEaZ1e0
   - amount: 9.99
-    date: '2024-10-28'
+    date: 2024-10-28
     source:
       type: snapshot
       ref: notion-labs-2024
@@ -61,12 +61,12 @@ developing:
   process: bw
   price:
   - amount: 10.99
-    date: '2026-12-17'
+    date: 2026-12-17
     source:
       type: price_list
       submission: zEaZ1e0
   - amount: 9.99
-    date: '2024-10-28'
+    date: 2024-10-28
     source:
       type: snapshot
       ref: notion-labs-2024
@@ -74,7 +74,7 @@ developing:
   process: e6
   price:
   - amount: 15.99
-    date: '2026-12-17'
+    date: 2026-12-17
     source:
       type: price_list
       submission: zEaZ1e0
@@ -82,7 +82,7 @@ developing:
   process: e6
   price:
   - amount: 15.99
-    date: '2026-12-17'
+    date: 2026-12-17
     source:
       type: price_list
       submission: zEaZ1e0
@@ -177,19 +177,19 @@ roll_scans:
   - bw
   - e6
   resolution:
-    pixel_dimensions:
+    pixels:
     - 2048
     - 3088
   add_ons:
   - label: TIFF instead of JPEG
     price:
     - amount: 5.0
-      date: '2026-12-17'
+      date: 2026-12-17
       source:
         type: price_list
         submission: zEaZ1e0
     - amount: 5.0
-      date: '2024-10-28'
+      date: 2024-10-28
       source:
         type: snapshot
         ref: notion-labs-2024
@@ -200,12 +200,12 @@ roll_scans:
     - c41
     price:
     - amount: 19.99
-      date: '2026-12-17'
+      date: 2026-12-17
       source:
         type: price_list
         submission: zEaZ1e0
     - amount: 19.99
-      date: '2024-10-28'
+      date: 2024-10-28
       source:
         type: snapshot
         ref: notion-labs-2024
@@ -215,12 +215,12 @@ roll_scans:
     - bw
     price:
     - amount: 19.99
-      date: '2026-12-17'
+      date: 2026-12-17
       source:
         type: price_list
         submission: zEaZ1e0
     - amount: 24.99
-      date: '2024-10-28'
+      date: 2024-10-28
       source:
         type: snapshot
         ref: notion-labs-2024
@@ -230,7 +230,7 @@ roll_scans:
     - e6
     price:
     - amount: 24.99
-      date: '2026-12-17'
+      date: 2026-12-17
       source:
         type: price_list
         submission: zEaZ1e0
@@ -241,12 +241,12 @@ roll_scans:
     - bw
     price:
     - amount: 21.99
-      date: '2026-12-17'
+      date: 2026-12-17
       source:
         type: price_list
         submission: zEaZ1e0
     - amount: 21.99
-      date: '2024-10-28'
+      date: 2024-10-28
       source:
         type: snapshot
         ref: notion-labs-2024
@@ -256,7 +256,7 @@ roll_scans:
     - e6
     price:
     - amount: 26.99
-      date: '2026-12-17'
+      date: 2026-12-17
       source:
         type: price_list
         submission: zEaZ1e0
@@ -271,14 +271,14 @@ roll_scans:
   - bw
   - e6
   resolution:
-    pixel_dimensions:
+    pixels:
     - 2376
     - 3583
   add_ons:
   - label: TIFF instead of JPEG
     price:
     - amount: 5.0
-      date: '2026-12-17'
+      date: 2026-12-17
       source:
         type: price_list
         submission: zEaZ1e0
@@ -287,12 +287,12 @@ roll_scans:
     - c41
     price:
     - amount: 24.99
-      date: '2026-12-17'
+      date: 2026-12-17
       source:
         type: price_list
         submission: zEaZ1e0
     - amount: 37.99
-      date: '2024-10-28'
+      date: 2024-10-28
       source:
         type: snapshot
         ref: notion-labs-2024
@@ -300,12 +300,12 @@ roll_scans:
     - bw
     price:
     - amount: 24.99
-      date: '2026-12-17'
+      date: 2026-12-17
       source:
         type: price_list
         submission: zEaZ1e0
     - amount: 51.99
-      date: '2024-10-28'
+      date: 2024-10-28
       source:
         type: snapshot
         ref: notion-labs-2024
@@ -313,7 +313,7 @@ roll_scans:
     - e6
     price:
     - amount: 29.99
-      date: '2026-12-17'
+      date: 2026-12-17
       source:
         type: price_list
         submission: zEaZ1e0
@@ -329,14 +329,14 @@ roll_scans:
   - bw
   - e6
   resolution:
-    pixel_dimensions:
+    pixels:
     - 3339
     - 5035
   add_ons:
   - label: TIFF instead of JPEG
     price:
     - amount: 5.0
-      date: '2026-12-17'
+      date: 2026-12-17
       source:
         type: price_list
         submission: zEaZ1e0
@@ -347,12 +347,12 @@ roll_scans:
     - c41
     price:
     - amount: 32.99
-      date: '2026-12-17'
+      date: 2026-12-17
       source:
         type: price_list
         submission: zEaZ1e0
     - amount: 51.99
-      date: '2024-10-28'
+      date: 2024-10-28
       source:
         type: snapshot
         ref: notion-labs-2024
@@ -362,12 +362,12 @@ roll_scans:
     - bw
     price:
     - amount: 32.99
-      date: '2026-12-17'
+      date: 2026-12-17
       source:
         type: price_list
         submission: zEaZ1e0
     - amount: 72.99
-      date: '2024-10-28'
+      date: 2024-10-28
       source:
         type: snapshot
         ref: notion-labs-2024
@@ -377,7 +377,7 @@ roll_scans:
     - e6
     price:
     - amount: 37.99
-      date: '2026-12-17'
+      date: 2026-12-17
       source:
         type: price_list
         submission: zEaZ1e0
@@ -388,12 +388,12 @@ roll_scans:
     - bw
     price:
     - amount: 36.99
-      date: '2026-12-17'
+      date: 2026-12-17
       source:
         type: price_list
         submission: zEaZ1e0
     - amount: 36.99
-      date: '2024-10-28'
+      date: 2024-10-28
       source:
         type: snapshot
         ref: notion-labs-2024
@@ -403,7 +403,7 @@ roll_scans:
     - e6
     price:
     - amount: 41.99
-      date: '2026-12-17'
+      date: 2026-12-17
       source:
         type: price_list
         submission: zEaZ1e0
@@ -418,14 +418,14 @@ roll_scans:
   - bw
   - e6
   resolution:
-    pixel_dimensions:
+    pixels:
     - 4492
     - 6774
   add_ons:
   - label: TIFF instead of JPEG
     price:
     - amount: 5.0
-      date: '2026-12-17'
+      date: 2026-12-17
       source:
         type: price_list
         submission: zEaZ1e0
@@ -435,7 +435,7 @@ roll_scans:
     - bw
     price:
     - amount: 45.99
-      date: '2026-12-17'
+      date: 2026-12-17
       source:
         type: price_list
         submission: zEaZ1e0
@@ -443,14 +443,14 @@ roll_scans:
     - e6
     price:
     - amount: 50.99
-      date: '2026-12-17'
+      date: 2026-12-17
       source:
         type: price_list
         submission: zEaZ1e0
 notes: >-
   Film-lab prices are posted in store, not online; confirm by visiting the SuperStore (film services were previously on imaging-services pages that are no longer on the site). Scans are JPEG; $5 fee for TIFF.
 prices_as_of:
-  date: '2024-10-28'
+  date: 2024-10-28
   source:
     type: snapshot
     ref: notion-labs-2024
