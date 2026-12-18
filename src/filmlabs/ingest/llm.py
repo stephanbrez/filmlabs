@@ -16,7 +16,7 @@ ENV_MODEL = "FILMLABS_LLM_MODEL"
 ENV_VISION_MODEL = "FILMLABS_LLM_VISION_MODEL"
 ENV_API_KEY = "FILMLABS_LLM_API_KEY"
 
-DEFAULT_MODEL = "gpt-4o-mini"
+DEFAULT_MODEL = "glm-5.3-flash"
 # Used for submissions that include a photo (price list / receipt); it
 # must read the image, so it has to be a vision-capable model.
 DEFAULT_VISION_MODEL = "gemini-3.8-flash"
