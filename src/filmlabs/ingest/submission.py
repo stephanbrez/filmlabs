@@ -46,6 +46,7 @@ class Submission(BaseModel):
     source: SourceKind
     source_url: str | None = None
     upload_name: str | None = None  # receipt / price-list photo, kept in Tally
+    upload_url: str | None = None  # the photo's Tally URL, for the vision model
     sample: SampleScan | None = None
     email: str | None = None  # never written to the repo
 
@@ -73,8 +74,9 @@ class Submission(BaseModel):
         return self.lab_name or self.lab_slug or "unnamed lab"
 
 
-def _answer_map(payload: dict[str, object]) -> dict[str, str]:
-    """Answers keyed by lowercase question label, from a Tally payload.
+def _answer_map(payload: dict[str, object]) -> tuple[dict[str, str], dict[str, str]]:
+    """(answers, upload_urls), both keyed by lowercase question label,
+    from a Tally payload.
 
     Current payloads carry only ``questionId`` and ``answer``; the page's
     ``questions`` list (attached by ``fetch_submissions``) maps ids to
@@ -82,6 +84,7 @@ def _answer_map(payload: dict[str, object]) -> dict[str, str]:
     list of option label strings; upload answers a list of file objects.
     """
     answers: dict[str, str] = {}
+    upload_urls: dict[str, str] = {}
     titles: dict[str, str] = {}
     raw_questions = payload.get("questions")
     if isinstance(raw_questions, list):
@@ -102,7 +105,7 @@ def _answer_map(payload: dict[str, object]) -> dict[str, str]:
                         titles[field["uuid"]] = field["title"]
     raw = payload.get("answers") or payload.get("responses")
     if not isinstance(raw, list):
-        return answers
+        return answers, upload_urls
     for answer in raw:
         if not isinstance(answer, dict):
             continue
@@ -130,11 +133,15 @@ def _answer_map(payload: dict[str, object]) -> dict[str, str]:
             if value and all(isinstance(item, str) for item in value):
                 answers[str(label).strip().lower()] = ", ".join(value)
                 continue
-            # Upload answers: keep the file name when we can read one.
+            # Upload answers: keep the file name when we can read one,
+            # and its URL for the vision model.
             first = value[0]
-            if isinstance(first, dict) and isinstance(first.get("name"), str):
-                answers[str(label).strip().lower()] = first["name"]
-    return answers
+            if isinstance(first, dict):
+                if isinstance(first.get("name"), str):
+                    answers[str(label).strip().lower()] = first["name"]
+                if isinstance(first.get("url"), str) and first["url"]:
+                    upload_urls[str(label).strip().lower()] = first["url"]
+    return answers, upload_urls
 
 
 _SOURCE_LABELS: dict[str, SourceKind] = {
@@ -157,7 +164,7 @@ def parse_submission(payload: dict[str, object]) -> Submission:
     Raises ValueError when a required field is missing or unknown; the
     pipeline reports that instead of drafting from a misread submission.
     """
-    a = _answer_map(payload)
+    a, upload_urls = _answer_map(payload)
 
     def need(label: str) -> str:
         value = a.get(label)
@@ -200,8 +207,12 @@ def parse_submission(payload: dict[str, object]) -> Submission:
 
     source_url = a.get("source url") or a.get("lab website url")
     upload_name = a.get("price list or receipt photo") or a.get("upload")
+    upload_url = (
+        upload_urls.get("price list or receipt photo") or upload_urls.get("upload")
+    )
     if source in _SOURCE_REQUIRES_PHOTO and not upload_name:
         upload_name = a.get("photo")
+        upload_url = upload_urls.get("photo")
 
     sample: SampleScan | None = None
     if a.get("which scan option") or a.get("pixel width"):
@@ -259,6 +270,7 @@ def parse_submission(payload: dict[str, object]) -> Submission:
         source=source,
         source_url=source_url,
         upload_name=upload_name,
+        upload_url=upload_url,
         sample=sample,
         email=email,
     )

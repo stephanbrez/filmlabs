@@ -13,20 +13,25 @@ import urllib.request
 
 ENV_BASE_URL = "FILMLABS_LLM_BASE_URL"
 ENV_MODEL = "FILMLABS_LLM_MODEL"
+ENV_VISION_MODEL = "FILMLABS_LLM_VISION_MODEL"
 ENV_API_KEY = "FILMLABS_LLM_API_KEY"
 
 DEFAULT_MODEL = "gpt-4o-mini"
+# Used for submissions that include a photo (price list / receipt); it
+# must read the image, so it has to be a vision-capable model.
+DEFAULT_VISION_MODEL = "gemini-3.8-flash"
 
 
 class LLMConfigError(RuntimeError):
     pass
 
 
-def config_from_env(env: dict[str, str] | None = None) -> tuple[str, str, str]:
-    """(base_url, model, api_key); raises LLMConfigError when unset."""
+def config_from_env(env: dict[str, str] | None = None) -> tuple[str, str, str, str]:
+    """(base_url, model, vision_model, api_key); raises LLMConfigError when unset."""
     source = os.environ if env is None else env
     base_url = source.get(ENV_BASE_URL)
     model = source.get(ENV_MODEL, DEFAULT_MODEL)
+    vision_model = source.get(ENV_VISION_MODEL, DEFAULT_VISION_MODEL)
     api_key = source.get(ENV_API_KEY)
     missing = [
         name for name, value in ((ENV_BASE_URL, base_url), (ENV_API_KEY, api_key)) if not value
@@ -34,19 +39,36 @@ def config_from_env(env: dict[str, str] | None = None) -> tuple[str, str, str]:
     if missing:
         raise LLMConfigError("drafting needs " + ", ".join(missing) + " (plan 8.2 step 2)")
     assert base_url is not None and api_key is not None
-    return base_url, model, api_key
+    return base_url, model, vision_model, api_key
 
 
-def complete(base_url: str, model: str, api_key: str, system: str, user: str) -> str:
-    """One chat completion; returns the assistant message text."""
+def complete(
+    base_url: str,
+    model: str,
+    api_key: str,
+    system: str,
+    user: str,
+    images: list[str] | None = None,
+) -> str:
+    """One chat completion; returns the assistant message text.
+
+    `images` are URLs sent alongside the text as OpenAI-style image_url
+    parts; a non-empty list selects a call the vision model can read.
+    """
     url = base_url.rstrip("/") + "/chat/completions"
+    images = images or []
+    user_content: object = user
+    if images:
+        user_content = [{"type": "text", "text": user}] + [
+            {"type": "image_url", "image_url": {"url": image}} for image in images
+        ]
     body = json.dumps(
         {
             "model": model,
             "temperature": 0,
             "messages": [
                 {"role": "system", "content": system},
-                {"role": "user", "content": user},
+                {"role": "user", "content": user_content},
             ],
         }
     ).encode()

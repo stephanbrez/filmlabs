@@ -47,7 +47,9 @@ Setup:
    id in `city.yaml` (`form: {tally_id: ...}`).
 2. Repository secrets: `TALLY_API_KEY`, and for the drafting model
    `FILMLABS_LLM_BASE_URL`, `FILMLABS_LLM_MODEL`, `FILMLABS_LLM_API_KEY`
-   (any OpenAI-compatible chat endpoint).
+   (any OpenAI-compatible chat endpoint). Submissions with a photo go to
+   the vision model `FILMLABS_LLM_VISION_MODEL` (default
+   `gemini-3.8-flash`) with the photo attached.
 3. The workflow runs hourly; `uv run filmlabs ingest --dry-run` tests the
    pipeline locally (writes nothing).
 

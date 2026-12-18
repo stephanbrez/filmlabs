@@ -67,9 +67,11 @@ def lab_draft(data_dir: Path, **tweaks: object) -> dict[str, object]:
     return lab
 
 
-def make_llm(draft: dict[str, object], seen: list[str]) -> Callable[[str, str], str]:
-    def llm(system: str, user: str) -> str:
+def make_llm(draft: dict[str, object], seen: list[str]) -> Callable[[str, str, list[str]], str]:
+    def llm(system: str, user: str, images: list[str]) -> str:
         seen.append(user)
+        if images:
+            seen.append(f"IMAGES:{images}")
         return json.dumps(
             {"action": "update", "lab": draft, "unclear": [], "notes": "Price updated."},
             default=str,
@@ -184,6 +186,28 @@ def test_price_list_source_uses_submission_id(data_dir: Path) -> None:
     assert "type: price_list" in text and "submission: sub-list" in text
     assert "receipt.jpg" not in text  # the photo itself stays in Tally
     assert EMAIL not in captured.body
+
+
+def test_photo_submission_sends_image_to_llm(data_dir: Path) -> None:
+    draft = lab_draft(data_dir)
+    outcomes, _captured, seen = run(
+        data_dir,
+        [
+            payload(
+                "sub-photo",
+                **{
+                    "where did this come from?": "Price list or receipt",
+                    "upload": [{"name": "receipt.jpg", "url": "https://tally.example/r.jpg"}],
+                },
+            )
+        ],
+        draft,
+    )
+    assert outcomes[0].status == "opened"
+    # The photo rides along as an image part; _env_llm picks the vision
+    # model for that call (the client side is covered in test_llm.py).
+    assert "IMAGES:['https://tally.example/r.jpg']" in seen
+    assert "read the products and prices from it" in seen[0]
 
 
 def test_receipt_source_flagged_without_email(data_dir: Path) -> None:
@@ -444,7 +468,7 @@ def test_unclear_items_flagged(data_dir: Path) -> None:
     seen: list[str] = []
     captured = Captured()
 
-    def llm(system: str, user: str) -> str:
+    def llm(system: str, user: str, images: list[str]) -> str:
         seen.append(user)
         draft = lab_draft(data_dir)
         return json.dumps(
