@@ -20,101 +20,437 @@ delivery:
 developing:
 - format: 35mm
   process: c41
-  price: 9.99
+  price:
+  - amount: 10.99
+    date: '2026-12-17'
+    source:
+      type: price_list
+      submission: zEaZ1e0
+  - amount: 9.99
+    date: '2024-10-28'
+    source:
+      type: snapshot
+      ref: notion-labs-2024
 - format: 35mm
   process: bw
-  price: 9.99
+  price:
+  - amount: 10.99
+    date: '2026-12-17'
+    source:
+      type: price_list
+      submission: zEaZ1e0
+  - amount: 9.99
+    date: '2024-10-28'
+    source:
+      type: snapshot
+      ref: notion-labs-2024
 - format: '120'
   process: c41
-  price: 9.99
+  price:
+  - amount: 10.99
+    date: '2026-12-17'
+    source:
+      type: price_list
+      submission: zEaZ1e0
+  - amount: 9.99
+    date: '2024-10-28'
+    source:
+      type: snapshot
+      ref: notion-labs-2024
 - format: '120'
   process: bw
-  price: 9.99
+  price:
+  - amount: 10.99
+    date: '2026-12-17'
+    source:
+      type: price_list
+      submission: zEaZ1e0
+  - amount: 9.99
+    date: '2024-10-28'
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+- format: 35mm
+  process: e6
+  price:
+  - amount: 15.99
+    date: '2026-12-17'
+    source:
+      type: price_list
+      submission: zEaZ1e0
+- format: '120'
+  process: e6
+  price:
+  - amount: 15.99
+    date: '2026-12-17'
+    source:
+      type: price_list
+      submission: zEaZ1e0
 roll_scans:
-  - label: Low
-    formats:
-      - 35mm
-      - '120'
+- label: Low
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  file_type: jpeg
+  resolution:
+    not_published: "tier name only: Low (prices posted in store, not online)"
+  add_ons:
+  - label: TIFF instead of JPEG
+    price:
+    - amount: 5.0
+      date: 2024-10-28
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  variants:
+  - formats:
+    - 35mm
     processes:
-      - c41
-      - bw
-    includes_dev: unknown
-    billing: per_roll
-    file_type: jpeg
-    resolution:
-      not_published: "tier name only: Low (prices posted in store, not online)"
-    add_ons:
-      - label: TIFF instead of JPEG
-        price:
-          - amount: 5.0
-            date: 2024-10-28
-            source:
-              type: snapshot
-              ref: notion-labs-2024
-    variants:
-      - formats:
-          - 35mm
-        processes:
-          - c41
-        price: 19.99
-      - formats:
-          - 35mm
-        processes:
-          - bw
-        price: 24.99
-      - formats:
-          - '120'
-        price: 21.99
-  - label: Medium
-    formats:
-      - 35mm
+    - c41
+    price: 19.99
+  - formats:
+    - 35mm
     processes:
-      - c41
-      - bw
-    includes_dev: unknown
-    billing: per_roll
-    file_type: jpeg
-    resolution:
-      not_published: "tier name only: Medium (prices posted in store, not online)"
-    variants:
-      - processes:
-          - c41
-        price: 37.99
-      - processes:
-          - bw
-        price: 51.99
-  - label: High
-    formats:
-      - 35mm
-      - '120'
+    - bw
+    price: 24.99
+  - formats:
+    - '120'
+    price: 21.99
+- label: Medium
+  formats:
+  - 35mm
+  processes:
+  - c41
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  file_type: jpeg
+  resolution:
+    not_published: "tier name only: Medium (prices posted in store, not online)"
+  variants:
+  - processes:
+    - c41
+    price: 37.99
+  - processes:
+    - bw
+    price: 51.99
+- label: High
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  - bw
+  includes_dev: unknown
+  billing: per_roll
+  file_type: jpeg
+  resolution:
+    not_published: "tier name only: High (prices posted in store, not online)"
+  variants:
+  - formats:
+    - 35mm
     processes:
-      - c41
-      - bw
-    includes_dev: unknown
-    billing: per_roll
-    file_type: jpeg
-    resolution:
-      not_published: "tier name only: High (prices posted in store, not online)"
-    variants:
-      - formats:
-          - 35mm
-        processes:
-          - c41
-        price: 51.99
-      - formats:
-          - 35mm
-        processes:
-          - bw
-        price: 72.99
-      - formats:
-          - '120'
-        price: 36.99
+    - c41
+    price: 51.99
+  - formats:
+    - 35mm
+    processes:
+    - bw
+    price: 72.99
+  - formats:
+    - '120'
+    price: 36.99
+- label: Moderate
+  billing: per_roll
+  includes_dev: true
+  file_type: jpeg
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  - bw
+  - e6
+  resolution:
+    pixel_dimensions:
+    - 2048
+    - 3088
+  add_ons:
+  - label: TIFF instead of JPEG
+    price:
+    - amount: 5.0
+      date: '2026-12-17'
+      source:
+        type: price_list
+        submission: zEaZ1e0
+    - amount: 5.0
+      date: '2024-10-28'
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  variants:
+  - formats:
+    - 35mm
+    processes:
+    - c41
+    price:
+    - amount: 19.99
+      date: '2026-12-17'
+      source:
+        type: price_list
+        submission: zEaZ1e0
+    - amount: 19.99
+      date: '2024-10-28'
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - formats:
+    - 35mm
+    processes:
+    - bw
+    price:
+    - amount: 19.99
+      date: '2026-12-17'
+      source:
+        type: price_list
+        submission: zEaZ1e0
+    - amount: 24.99
+      date: '2024-10-28'
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - formats:
+    - 35mm
+    processes:
+    - e6
+    price:
+    - amount: 24.99
+      date: '2026-12-17'
+      source:
+        type: price_list
+        submission: zEaZ1e0
+  - formats:
+    - '120'
+    processes:
+    - c41
+    - bw
+    price:
+    - amount: 21.99
+      date: '2026-12-17'
+      source:
+        type: price_list
+        submission: zEaZ1e0
+    - amount: 21.99
+      date: '2024-10-28'
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - formats:
+    - '120'
+    processes:
+    - e6
+    price:
+    - amount: 26.99
+      date: '2026-12-17'
+      source:
+        type: price_list
+        submission: zEaZ1e0
+- label: Large
+  billing: per_roll
+  includes_dev: true
+  file_type: jpeg
+  formats:
+  - 35mm
+  processes:
+  - c41
+  - bw
+  - e6
+  resolution:
+    pixel_dimensions:
+    - 2376
+    - 3583
+  add_ons:
+  - label: TIFF instead of JPEG
+    price:
+    - amount: 5.0
+      date: '2026-12-17'
+      source:
+        type: price_list
+        submission: zEaZ1e0
+  variants:
+  - processes:
+    - c41
+    price:
+    - amount: 24.99
+      date: '2026-12-17'
+      source:
+        type: price_list
+        submission: zEaZ1e0
+    - amount: 37.99
+      date: '2024-10-28'
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - processes:
+    - bw
+    price:
+    - amount: 24.99
+      date: '2026-12-17'
+      source:
+        type: price_list
+        submission: zEaZ1e0
+    - amount: 51.99
+      date: '2024-10-28'
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - processes:
+    - e6
+    price:
+    - amount: 29.99
+      date: '2026-12-17'
+      source:
+        type: price_list
+        submission: zEaZ1e0
+- label: Grand
+  billing: per_roll
+  includes_dev: true
+  file_type: jpeg
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  - bw
+  - e6
+  resolution:
+    pixel_dimensions:
+    - 3339
+    - 5035
+  add_ons:
+  - label: TIFF instead of JPEG
+    price:
+    - amount: 5.0
+      date: '2026-12-17'
+      source:
+        type: price_list
+        submission: zEaZ1e0
+  variants:
+  - formats:
+    - 35mm
+    processes:
+    - c41
+    price:
+    - amount: 32.99
+      date: '2026-12-17'
+      source:
+        type: price_list
+        submission: zEaZ1e0
+    - amount: 51.99
+      date: '2024-10-28'
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - formats:
+    - 35mm
+    processes:
+    - bw
+    price:
+    - amount: 32.99
+      date: '2026-12-17'
+      source:
+        type: price_list
+        submission: zEaZ1e0
+    - amount: 72.99
+      date: '2024-10-28'
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - formats:
+    - 35mm
+    processes:
+    - e6
+    price:
+    - amount: 37.99
+      date: '2026-12-17'
+      source:
+        type: price_list
+        submission: zEaZ1e0
+  - formats:
+    - '120'
+    processes:
+    - c41
+    - bw
+    price:
+    - amount: 36.99
+      date: '2026-12-17'
+      source:
+        type: price_list
+        submission: zEaZ1e0
+    - amount: 36.99
+      date: '2024-10-28'
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - formats:
+    - '120'
+    processes:
+    - e6
+    price:
+    - amount: 41.99
+      date: '2026-12-17'
+      source:
+        type: price_list
+        submission: zEaZ1e0
+- label: Deluxe
+  billing: per_roll
+  includes_dev: true
+  file_type: jpeg
+  formats:
+  - 35mm
+  processes:
+  - c41
+  - bw
+  - e6
+  resolution:
+    pixel_dimensions:
+    - 4492
+    - 6774
+  add_ons:
+  - label: TIFF instead of JPEG
+    price:
+    - amount: 5.0
+      date: '2026-12-17'
+      source:
+        type: price_list
+        submission: zEaZ1e0
+  variants:
+  - processes:
+    - c41
+    - bw
+    price:
+    - amount: 45.99
+      date: '2026-12-17'
+      source:
+        type: price_list
+        submission: zEaZ1e0
+  - processes:
+    - e6
+    price:
+    - amount: 50.99
+      date: '2026-12-17'
+      source:
+        type: price_list
+        submission: zEaZ1e0
 notes: >-
-  Film-lab prices are posted in store, not online; confirm by visiting the
-  SuperStore (film services were previously on imaging-services pages that
-  are no longer on the site). Scans are JPEG; $5 fee for TIFF.
+  Film-lab prices are posted in store, not online; confirm by visiting the SuperStore (film services were previously on imaging-services pages that are no longer on the site). Scans are JPEG; $5 fee for TIFF.
 prices_as_of:
-  date: 2024-10-28
+  date: '2024-10-28'
   source:
     type: snapshot
     ref: notion-labs-2024
