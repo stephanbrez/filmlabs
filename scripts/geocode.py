@@ -42,6 +42,8 @@ ADDRESS_FIXES: tuple[tuple[str, str], ...] = (
     # '1717 Broadway #310 Brooklyn' geocoded to Midtown Manhattan; the
     # zip says Brooklyn 11207.
     ("1717 Broadway #310 Brooklyn, NY 11207", "1717 Broadway, Brooklyn, NY 11207"),
+    # "Unit 2" is not an OSM address part; the zip says Williamsburg.
+    ("185 Broadway, Unit 2, Brooklyn, NY 11211", "185 Broadway, Brooklyn, NY 11211"),
 )
 _FIX_MAP = dict(ADDRESS_FIXES)
 

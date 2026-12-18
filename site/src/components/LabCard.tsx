@@ -38,6 +38,16 @@ export default function LabCard({
   const pos = position > 0 ? String(position).padStart(2, "0") : "··";
   const verified = lastVerified(lab);
   const area = lab.locations[0]?.area ?? "";
+  // Distance is to the nearest geocoded address (labs with two
+  // storefronts: the customer walks to the closer one).
+  const nearestKm =
+    userPos && lab.locations.some((l) => l.lat != null && l.lng != null)
+      ? Math.min(
+          ...lab.locations
+            .filter((l) => l.lat != null && l.lng != null)
+            .map((l) => distanceKm(userPos, { lat: l.lat as number, lng: l.lng as number })),
+        )
+      : null;
 
   let total: string;
   if (match.total == null) {
@@ -87,7 +97,9 @@ export default function LabCard({
           <div class="lab-card-top">
             <div class="lab-card-name">
               <h2>{lab.name}</h2>
-              <p class="meta">{lab.locations[0]?.address}</p>
+              {lab.locations.map((l) => (
+                <p class="meta">{l.address}</p>
+              ))}
             </div>
             <div class="lab-card-price">
               {off ? (
@@ -126,14 +138,8 @@ export default function LabCard({
             {depth ? <span class="mono">{depth}</span> : null}
             <span class="meta-sep">·</span>
             <span>{turnaroundText(match.turnaround)}</span>
-            {userPos && lab.locations[0]?.lat != null ? (
-              <span class="mono">
-                {distanceText(
-                  distanceKm(userPos, { lat: lab.locations[0].lat!, lng: lab.locations[0].lng! }),
-                  city.locale,
-                )}{" "}
-                km
-              </span>
+            {nearestKm != null ? (
+              <span class="mono">{distanceText(nearestKm, city.locale)} km</span>
             ) : null}
             {verified ? (
               <span class={`checked ${freshness(verified, now)}`}>{ageText(verified, now)}</span>

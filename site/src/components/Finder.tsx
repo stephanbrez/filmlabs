@@ -221,15 +221,19 @@ export default function Finder({ data }: { data: SiteData }) {
     });
     const sortValue = (m: JobMatch): number => {
       if (state.sort === "distance" && userPos) {
-        const loc = m.lab.locations.find((l) => l.lat != null && l.lng != null);
-        if (loc?.lat != null && loc.lng != null) {
+        const located = m.lab.locations.filter((l) => l.lat != null && l.lng != null);
+        if (located.length) {
           const rad = Math.PI / 180;
-          const dLat = (loc.lat - userPos.lat) * rad;
-          const dLng = (loc.lng - userPos.lng) * rad;
-          const s =
-            Math.sin(dLat / 2) ** 2 +
-            Math.cos(userPos.lat * rad) * Math.cos(loc.lat * rad) * Math.sin(dLng / 2) ** 2;
-          return 6371 * 2 * Math.asin(Math.sqrt(s));
+          const km = (loc: (typeof located)[number]) => {
+            const dLat = (loc.lat! - userPos.lat) * rad;
+            const dLng = (loc.lng! - userPos.lng) * rad;
+            const s =
+              Math.sin(dLat / 2) ** 2 +
+              Math.cos(userPos.lat * rad) * Math.cos(loc.lat! * rad) * Math.sin(dLng / 2) ** 2;
+            return 6371 * 2 * Math.asin(Math.sqrt(s));
+          };
+          // Nearest address wins for labs with several locations.
+          return Math.min(...located.map(km));
         }
         return Number.POSITIVE_INFINITY;
       }
@@ -326,8 +330,13 @@ export default function Finder({ data }: { data: SiteData }) {
   const set = (patch: Partial<State>) => setState((s) => ({ ...s, ...patch }));
   const setJob = (patch: Partial<Job>) => setState((s) => ({ ...s, job: { ...s.job, ...patch } }));
 
-  const markers: MarkerLab[] = shown
-    .flatMap((m) =>
+  const markers: MarkerLab[] = [
+    // "Size not published" labs plot with a dash: their cheapest total
+    // would imply a scan size the lab never published.
+    ...shown.map((m) => ({ match: m, total: m.total })),
+    ...unsized.map((m) => ({ match: m, total: null })),
+  ]
+    .flatMap(({ match: m, total }) =>
       m.lab.locations
         .filter((l) => l.lat != null && l.lng != null)
         .map((l) => ({
@@ -335,17 +344,16 @@ export default function Finder({ data }: { data: SiteData }) {
           name: m.lab.name,
           lat: l.lat as number,
           lng: l.lng as number,
-          total: m.total,
+          total,
           kind: m.kind,
           specialty: hasSpecialty(m.lab, "drum", equipmentCategories) || hasSpecialty(m.lab, "virtual-drum", equipmentCategories),
           area: l.area,
         })),
     )
-    // One marker per lab: the first located address.
-    .filter((m, i, all) => all.findIndex((x) => x.slug === m.slug) === i);
+    // One marker per located address: a two-location lab gets both pins.
   // Flagged labs (full detail via specialty scan) get their own marker
   // style: the per-frame price, not a comparison total. One per lab,
-  // first located address, same as results.
+  // first located address.
   if (specialtyFlags.length) {
     const base = markers;
     for (const f of specialtyFlags) {
