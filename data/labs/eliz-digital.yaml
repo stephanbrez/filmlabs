@@ -16,99 +16,269 @@ locations:
   area: manhattan
   lat: 40.7179357
   lng: -73.9963112
-  phone: "+12123433669"
-  hours: "Mo-Fr 10:00-19:00; Sa-Su 11:00-19:00"
+  phone: '+12123433669'
+  hours: Mo-Fr 10:00-19:00; Sa-Su 11:00-19:00
   hours_verified: 2026-12-08
-developing:
-- format: 35mm
-  process: c41
-  price: 7
-  turnaround: 2d
-- format: 35mm
-  process: bw
-  price: 9
-  turnaround: 2d
-- format: '120'
-  process: c41
-  price: 8
-  turnaround: 2d
-- format: '120'
-  process: bw
-  price: 10
-  turnaround: 2d
-roll_scans:
-  - label: Low
-    formats:
-      - 35mm
-      - '120'
-    processes:
-      - c41
-      - bw
-    includes_dev: yes
-    billing: per_roll
-    resolution:
-      not_published: "tier name only: Low (site lists no scan sizes)"
-    variants:
-      - formats:
-          - 35mm
-        processes:
-          - c41
-        price: 11.5
-      - formats:
-          - 35mm
-        processes:
-          - bw
-        price: 13.5
-      - formats:
-          - '120'
-        processes:
-          - c41
-        price: 15
-      - formats:
-          - '120'
-        processes:
-          - bw
-        price: 17
-  - label: Medium
-    formats:
-      - 35mm
-    processes:
-      - c41
-      - bw
-    includes_dev: yes
-    billing: per_roll
-    resolution:
-      not_published: "tier name only: Medium (site lists no scan sizes)"
-    variants:
-      - processes:
-          - c41
-        price: 16
-      - processes:
-          - bw
-        price: 17
-  - label: High
-    formats:
-      - 35mm
-      - '120'
-    processes:
-      - c41
-      - bw
-    includes_dev: yes
-    billing: per_roll
-    resolution:
-      not_published: "tier name only: High (site lists no scan sizes)"
-    variants:
-      - processes:
-          - c41
-        price: 25
-      - processes:
-          - bw
-        price: 27
-notes: Cash only, tax included.
-processing_equipment:
-- noritsu-v30
+- address: 77 Elizabeth St, New York, NY 10013
+  area: manhattan
+  lat: 40.7179357
+  lng: -73.9963112
+  phone: '+12123433669'
+  hours: Mo-Fr 10:00-19:00; Sa-Su 11:00-19:00
+  hours_verified: 2026-12-08
+notes: Cash only. Prices do not include tax.
 prices_as_of:
-  date: 2024-11-05
+  date: &id001 2024-11-05
   source:
     type: snapshot
     ref: notion-labs-2024
+developing:
+- format: 35mm
+  process: c41
+  price:
+  - amount: 7.0
+    date: 2024-11-05
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+  turnaround: 2d
+- format: 35mm
+  process: bw
+  price:
+  - amount: 9.0
+    date: 2024-11-05
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+  turnaround: 2d
+- format: '120'
+  process: c41
+  price:
+  - amount: 8.0
+    date: 2024-11-05
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+  turnaround: 2d
+- format: '120'
+  process: bw
+  price:
+  - amount: 10.0
+    date: 2024-11-05
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+  turnaround: 2d
+roll_scans:
+- label: Low
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  - bw
+  includes_dev: true
+  resolution:
+    not_published: 'tier name only: Low (scan size unknown)'
+  variants:
+  - formats:
+    - 35mm
+    processes:
+    - c41
+    price:
+    - amount: 11.5
+      date: *id001
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - formats:
+    - 35mm
+    processes:
+    - bw
+    price:
+    - amount: 13.5
+      date: *id001
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - formats:
+    - '120'
+    processes:
+    - c41
+    price:
+    - amount: 15.0
+      date: *id001
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - formats:
+    - '120'
+    processes:
+    - bw
+    price:
+    - amount: 17.0
+      date: *id001
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+- label: Medium
+  formats:
+  - 35mm
+  processes:
+  - c41
+  - bw
+  includes_dev: true
+  resolution:
+    not_published: 'tier name only: Medium (scan size unknown)'
+  variants:
+  - processes:
+    - c41
+    price:
+    - amount: 16.0
+      date: *id001
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - processes:
+    - bw
+    price:
+    - amount: 17.0
+      date: *id001
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+- label: High
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  - bw
+  includes_dev: true
+  resolution:
+    not_published: 'tier name only: High (scan size unknown)'
+  variants:
+  - processes:
+    - c41
+    price:
+    - amount: 25.0
+      date: 2024-11-05
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - processes:
+    - bw
+    price:
+    - amount: 27.0
+      date: 2024-11-05
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+- label: Standard
+  formats:
+  - 35mm
+  processes:
+  - c41
+  - bw
+  includes_dev: true
+  resolution:
+    not_published: 'tier name only: Standard'
+  variants:
+  - formats:
+    - 35mm
+    processes:
+    - c41
+    price:
+    - amount: 12.0
+      date: 2026-12-17
+      source:
+        type: price_list
+        submission: PRaljoQ
+    - amount: 11.5
+      date: 2024-11-05
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - formats:
+    - 35mm
+    processes:
+    - bw
+    price:
+    - amount: 13.5
+      date: 2024-11-05
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+- label: Hi-res
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  - bw
+  includes_dev: true
+  resolution:
+    not_published: 'tier name only: Hi-res'
+  variants:
+  - formats:
+    - 35mm
+    processes:
+    - c41
+    price:
+    - amount: 16.5
+      date: 2026-12-17
+      source:
+        type: price_list
+        submission: PRaljoQ
+    - amount: 16.0
+      date: 2024-11-05
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - formats:
+    - 35mm
+    processes:
+    - bw
+    price:
+    - amount: 18.0
+      date: 2026-12-17
+      source:
+        type: price_list
+        submission: PRaljoQ
+    - amount: 17.0
+      date: 2024-11-05
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - formats:
+    - '120'
+    processes:
+    - c41
+    price:
+    - amount: 15.5
+      date: 2026-12-17
+      source:
+        type: price_list
+        submission: PRaljoQ
+    - amount: 15.0
+      date: 2024-11-05
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - formats:
+    - '120'
+    processes:
+    - bw
+    price:
+    - amount: 18.0
+      date: 2026-12-17
+      source:
+        type: price_list
+        submission: PRaljoQ
+    - amount: 17.0
+      date: 2024-11-05
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+processing_equipment:
+- noritsu-v30
