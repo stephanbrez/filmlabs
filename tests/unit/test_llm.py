@@ -52,9 +52,7 @@ def test_config_defaults_vision_model() -> None:
 def test_complete_text_only_user_content_is_a_string() -> None:
     captured: dict[str, object] = {}
     reply = json.dumps({"choices": [{"message": {"content": "ok"}}]}).encode()
-    with mock.patch.object(
-        llm.urllib.request, "urlopen", _capture_urlopen(captured, reply)
-    ):
+    with mock.patch.object(llm.urllib.request, "urlopen", _capture_urlopen(captured, reply)):
         out = llm.complete("https://llm.example/v1", "m1", "k", "sys", "hi")
     body = captured["body"]
     assert body["model"] == "m1"
@@ -65,9 +63,7 @@ def test_complete_text_only_user_content_is_a_string() -> None:
 def test_complete_with_images_sends_image_parts() -> None:
     captured: dict[str, object] = {}
     reply = json.dumps({"choices": [{"message": {"content": "ok"}}]}).encode()
-    with mock.patch.object(
-        llm.urllib.request, "urlopen", _capture_urlopen(captured, reply)
-    ):
+    with mock.patch.object(llm.urllib.request, "urlopen", _capture_urlopen(captured, reply)):
         llm.complete(
             "https://llm.example/v1",
             "gemini-3.8-flash",

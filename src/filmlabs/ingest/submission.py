@@ -207,9 +207,7 @@ def parse_submission(payload: dict[str, object]) -> Submission:
 
     source_url = a.get("source url") or a.get("lab website url")
     upload_name = a.get("price list or receipt photo") or a.get("upload")
-    upload_url = (
-        upload_urls.get("price list or receipt photo") or upload_urls.get("upload")
-    )
+    upload_url = upload_urls.get("price list or receipt photo") or upload_urls.get("upload")
     if source in _SOURCE_REQUIRES_PHOTO and not upload_name:
         upload_name = a.get("photo")
         upload_url = upload_urls.get("photo")
