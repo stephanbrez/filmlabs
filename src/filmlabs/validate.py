@@ -269,6 +269,61 @@ def _check_split_options(lab: Lab, ctx: str, report: Report) -> None:
         )
 
 
+def _renamed_option(old: RollScan, new: RollScan) -> bool:
+    """True when every product of `old` (its variants, or the whole
+    option when it has none) appears in `new` at the same format/process
+    coverage with the same amount in `new`'s *past* readings. Matching
+    only today's prices would fire on any two products that happen to
+    cost the same; the rename evidence is the old price living on in the
+    new option's history."""
+
+    def price_sets(
+        scan: RollScan,
+    ) -> dict[tuple[tuple[str, ...], tuple[str, ...]], tuple[set[float], set[float]]]:
+        # Per format/process coverage: what the option charges now, and
+        # what its earlier readings charged.
+        prices: dict[tuple[tuple[str, ...], tuple[str, ...]], tuple[set[float], set[float]]] = {}
+        for v in scan.variants or [ScanVariant(price=scan.price or [])]:
+            key = (
+                tuple(sorted(v.formats or scan.formats)),
+                tuple(sorted(v.processes or scan.processes)),
+            )
+            current, past = prices.setdefault(key, (set(), set()))
+            if v.price:
+                current.add(v.price[0].amount)
+                past.update(r.amount for r in v.price[1:])
+        return prices
+
+    old_prices = price_sets(old)
+    if not any(current for current, _ in old_prices.values()):
+        return False
+    new_prices = price_sets(new)
+    for key, (current, _) in old_prices.items():
+        if not current <= new_prices.get(key, (set(), set()))[1]:
+            return False
+    return True
+
+
+def _check_renamed_options(lab: Lab, ctx: str, report: Report) -> None:
+    """6.6 rule 2: an option whose products all appear in another
+    option's price history is probably that option under its old name;
+    keeping both doubles every job in the compare (the B&H ingest of
+    2026-12 kept Low/Medium/High next to their renames
+    Moderate/Large/Grand)."""
+    for i, a in enumerate(lab.roll_scans):
+        for b in lab.roll_scans[i + 1 :]:
+            a_old = _renamed_option(a, b)
+            if a_old or _renamed_option(b, a):
+                old, new = (a, b) if a_old else (b, a)
+                report.warn(
+                    ctx,
+                    f"scan {old.label!r} looks like an earlier price list of "
+                    f"{new.label!r}: same products at prices found in "
+                    f"{new.label!r}'s history — probably a rename, keep one "
+                    f"option (6.6 rule 2)",
+                )
+
+
 def _check_bundle_developing(lab: Lab, ctx: str, report: Report) -> None:
     """7.2: a bundle for a format/process the lab has no developing entry for."""
     if not lab.developing:
@@ -440,6 +495,7 @@ def _check_roll_scans(lab: Lab, ctx: str, report: Report) -> None:
             f"size not published for scans: {', '.join(not_published)} (6.5.2 S8)",
         )
     _check_split_options(lab, ctx, report)
+    _check_renamed_options(lab, ctx, report)
     _check_bundle_developing(lab, ctx, report)
     _check_same_pixels_measures(lab, ctx, report)
     # An option that prints larger must not cost less than one that
