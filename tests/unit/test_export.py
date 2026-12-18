@@ -150,6 +150,43 @@ roll_scans:
     assert not _lab_at(labs[0][1], dt.date(2026, 9, 30)).developing
 
 
+def test_price_index_drops_ended_services(tmp_path: Path) -> None:
+    # `ended` ends the entry at that date: the November month must not
+    # quote it, even though an October reading would still cover it.
+    shutil.copytree(FIXTURES, tmp_path, dirs_exist_ok=True)
+    (tmp_path / "labs" / "valid-lab.yaml").write_text(
+        """
+name: Valid Lab
+status: open
+locations:
+  - address: 1 Test St, Example City, EC 00001
+    area: north
+prices_as_of:
+  date: 2026-10-01
+  source: { type: website, url: https://validlab.example.com/prices }
+roll_scans:
+  - label: Standard
+    formats: [35mm]
+    processes: [c41]
+    includes_dev: true
+    resolution: { pixels: [3000, 2000] }
+    ended: 2026-11-30
+    price:
+      - amount: 19
+        date: 2026-12-01
+        source: { type: website, url: https://validlab.example.com/prices }
+      - amount: 18
+        date: 2026-10-01
+        source: { type: website, url: https://validlab.example.com/prices }
+""",
+        encoding="utf-8",
+    )
+    index = build_price_index(tmp_path)
+    assert cast(list[str], index["months"]) == ["2026-10", "2026-11", "2026-12"]
+    assert cast(list[object], index["totals"]) == [18.0, None, None]
+    assert cast(list[object], index["labs"]) == [1, 0, 0]
+
+
 def test_equipment_best_scan_matches_derive() -> None:
     # Equipment page (Phase 4): every machine carries the best measured
     # scan any lab runs on it (per-roll scans; 120 frame sizes tried).

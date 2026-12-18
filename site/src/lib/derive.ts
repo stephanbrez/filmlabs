@@ -392,6 +392,7 @@ export function rollScansFor(lab: Lab, format: string, process: Process): RollSc
   return lab.roll_scans.filter(
     (s) =>
       s.billing === "per_roll" &&
+      !s.ended &&
       s.formats.includes(format as RollFormat) &&
       s.processes.includes(process),
   );
@@ -626,7 +627,9 @@ export function calculatorReport(
 }
 
 export function devPriceFor(lab: Lab, format: string, process: string): Developing | undefined {
-  return lab.developing.find((d) => d.format === format && d.process === process);
+  return lab.developing.find(
+    (d) => !d.ended && d.format === format && d.process === process,
+  );
 }
 
 /** Newest price reading date anywhere in the lab file (plan 6.5). */
@@ -1111,7 +1114,7 @@ export function specialtyFullDetail(
 ): { label: string; price: number; kind: PriceKind } | null {
   let best: { label: string; price: number; kind: PriceKind } | null = null;
   for (const special of lab.specialty_scans) {
-    if (special.billing !== "per_frame" || special.resolution == null) continue;
+    if (special.ended || special.billing !== "per_frame" || special.resolution == null) continue;
     const res = deriveResolution(special.resolution, format, [], null, null, frameSize);
     if (res.detail !== DETAIL_FULL) continue;
     for (const v of special.variants) {

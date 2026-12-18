@@ -17,6 +17,8 @@ import {
   jobPagePaths,
   parseJobPagePath,
   quoteForUse,
+  devPriceFor,
+  rollScansFor,
   scanCandidates,
   scanPriceFor,
   specialtyFullDetail,
@@ -385,6 +387,23 @@ describe("formatting", () => {
   it("phones display in local format", () => {
     expect(phoneText("+17185550100", "US")).toBe("(718) 555-0100");
     expect(phoneText("+442071110000", "GB")).toBe("+442071110000");
+  });
+});
+
+describe("ended services (plan 6.5: discontinued, history kept)", () => {
+  const endedLab: Lab = {
+    ...crcLab,
+    developing: crcLab.developing.map((d) => ({ ...d, ended: "2026-06-30" })),
+    roll_scans: crcLab.roll_scans.map((s) => ({ ...s, ended: "2026-06-30" })),
+  };
+  it("excludes ended entries from current quotes", () => {
+    expect(devPriceFor(endedLab, "35mm", "c41")).toBeUndefined();
+    expect(rollScansFor(endedLab, "35mm", "c41")).toEqual([]);
+    expect(standardQuotes(endedLab, "35mm", "c41").dev_only).toBeNull();
+    expect(standardQuotes(endedLab, "35mm", "c41").cheapest).toBeNull();
+  });
+  it("keeps the readings as history", () => {
+    expect(lastVerified(endedLab)).toBe("2026-12-08");
   });
 });
 

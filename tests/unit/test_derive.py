@@ -494,6 +494,62 @@ def test_roll_scans_for_excludes_per_frame_options() -> None:
     assert [s.label for s in derive.roll_scans_for(lab, "35mm", "c41")] == ["Low"]
 
 
+def test_ended_entries_leave_current_quotes() -> None:
+    # `ended` marks a discontinued service: the readings stay as history,
+    # but the entry no longer quotes.
+    lab = Lab.model_validate(
+        {
+            "name": "L",
+            "locations": [{"address": "1 Test St", "area": "north"}],
+            "developing": [
+                {
+                    "format": "35mm",
+                    "process": "c41",
+                    "price": [reading(8, date(2026, 12, 1))],
+                    "ended": date(2026, 6, 30),
+                }
+            ],
+            "roll_scans": [
+                {
+                    "label": "Gone",
+                    "formats": ["35mm"],
+                    "processes": ["c41"],
+                    "price": [reading(18, date(2026, 12, 1))],
+                    "ended": date(2026, 6, 30),
+                },
+                {
+                    "label": "Live",
+                    "formats": ["35mm"],
+                    "processes": ["c41"],
+                    "includes_dev": True,
+                    "price": [reading(20, date(2026, 12, 1))],
+                },
+            ],
+        }
+    )
+    assert derive.dev_for(lab, "35mm", "c41") is None
+    assert [s.label for s in derive.roll_scans_for(lab, "35mm", "c41")] == ["Live"]
+    match = derive.match_job(lab, "35mm", "c41", None, "cheapest")
+    assert match.can_do and match.total == 20.0
+
+    gone = Lab.model_validate(
+        {
+            "name": "L",
+            "locations": [{"address": "1 Test St", "area": "north"}],
+            "roll_scans": [
+                {
+                    "label": "Gone",
+                    "formats": ["35mm"],
+                    "processes": ["c41"],
+                    "price": [reading(18, date(2026, 12, 1))],
+                    "ended": date(2026, 6, 30),
+                }
+            ],
+        }
+    )
+    assert not derive.match_job(gone, "35mm", "c41", None, "cheapest").can_do
+
+
 def test_price_per_mp() -> None:
     resolution = derive.derive_resolution(
         ResolutionSpec(pixels=(3000, 2000)), "35mm", ["35mm"], None, None
