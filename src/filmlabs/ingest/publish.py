@@ -50,6 +50,36 @@ def publish_pr(
     return url
 
 
+def pr_titles(repo_root: Path) -> list[str]:
+    """Titles of all PRs (open, merged, closed). A PR title carries the
+    Tally submission id as `[<id>]`, so this is the dedupe marker for
+    submissions whose ingest branch was deleted after merge.
+    """
+    result = subprocess.run(
+        # 1000: far past the number of submissions a form collects between
+        # cleanups; gh defaults to 30, which would silently lose older PRs.
+        [
+            "gh",
+            "pr",
+            "list",
+            "--state",
+            "all",
+            "--limit",
+            "1000",
+            "--json",
+            "title",
+            "--jq",
+            ".[].title",
+        ],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"gh pr list failed: {result.stderr.strip()[:500]}")
+    return result.stdout.splitlines()
+
+
 def branch_exists(branch: str, repo_root: Path) -> bool:
     result = subprocess.run(
         ["git", "ls-remote", "--heads", "origin", branch],
