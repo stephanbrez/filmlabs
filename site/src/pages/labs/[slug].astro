@@ -362,7 +362,7 @@ const directionsHref = (() => {
             </span>
           )}
           {directionsHref ? (
-            <a href={directionsHref} target="_blank" rel="noopener" title="Get directions in Google Maps">
+            <a href={directionsHref} target="_blank" rel="noopener" aria-label="Get directions in Google Maps">
               {lab.locations[0]!.address}
             </a>
           ) : null}
