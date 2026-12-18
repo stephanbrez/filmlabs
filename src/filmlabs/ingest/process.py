@@ -56,9 +56,12 @@ def default_geocode(address: str) -> tuple[float, float] | None:
     return None
 
 
-def _env_llm(system: str, user: str) -> str:
-    base_url, model, api_key = llm_mod.config_from_env()
-    return llm_mod.complete(base_url, model, api_key, system, user)
+def _env_llm(system: str, user: str, images: list[str]) -> str:
+    base_url, model, vision_model, api_key = llm_mod.config_from_env()
+    # A photo goes to the vision model; without its Tally URL there is
+    # nothing to see, so the text model keeps that submission.
+    chosen = vision_model if images else model
+    return llm_mod.complete(base_url, chosen, api_key, system, user, images)
 
 
 @dataclass
@@ -67,7 +70,7 @@ class Options:
     dry_run: bool = False
     fetch: FetchFn = default_fetch
     geocode: GeocodeFn = default_geocode
-    llm: Callable[[str, str], str] = _env_llm
+    llm: Callable[[str, str, list[str]], str] = _env_llm
     publish: Callable[..., str | None] = publish_pr
     branch_exists: Callable[[str], bool] = lambda branch: branch_exists(branch, Path.cwd())
 

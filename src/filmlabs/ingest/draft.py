@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict
 
 from .submission import Submission
 
-LlmFn = Callable[[str, str], str]  # (system, user) -> assistant text
+LlmFn = Callable[[str, str, list[str]], str]  # (system, user, image urls) -> text
 
 # Plan 6.6, verbatim in substance: whoever writes a lab file — people,
 # migration, this draft — stores every lab in the same shape.
@@ -127,7 +127,16 @@ rules are binding.
     if sub.source_url:
         parts.append(f"Source URL: {sub.source_url}")
     if sub.upload_name:
-        parts.append("A price list or receipt photo was uploaded (kept in Tally, not in the repo).")
+        if sub.upload_url:
+            parts.append(
+                "The price list or receipt photo is attached to this message; "
+                "read the products and prices from it and treat it as the "
+                "submission's source."
+            )
+        else:
+            parts.append(
+                "A price list or receipt photo was uploaded (kept in Tally, not in the repo)."
+            )
     parts.append("What changed / what they offer (free text):\n" + sub.changes)
     if sub.quick:
         parts.append(
@@ -165,6 +174,7 @@ rules are binding.
         "roll_scans with resolution, and so on)."
     )
 
-    text = llm(system, "\n\n".join(parts))
+    images = [sub.upload_url] if sub.upload_url else []
+    text = llm(system, "\n\n".join(parts), images)
     data = json.loads(_strip_fence(text))
     return Draft.model_validate(data)
