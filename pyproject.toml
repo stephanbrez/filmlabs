@@ -10,6 +10,7 @@ dependencies = [
     "phonenumbers>=9.0.45",
     "pydantic>=2.10",
     "pyyaml>=6.0",
+    "ruamel-yaml>=0.18",
 ]
 
 [project.scripts]
