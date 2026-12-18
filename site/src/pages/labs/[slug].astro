@@ -329,14 +329,12 @@ const openBadge = lab.status === "open";
 const locationsWithCoords = lab.locations.filter((l) => l.lat != null && l.lng != null);
 const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
 
-// Directions in Google Maps for the first location: the exact pin when
-// the location has coordinates, otherwise the address text.
-const directionsHref = (() => {
-  const loc = lab.locations[0];
-  if (!loc) return null;
+// Directions in Google Maps per location: the exact pin when the
+// location has coordinates, otherwise the address text.
+const directionsHrefs = lab.locations.map((loc) => {
   const q = loc.lat != null && loc.lng != null ? `${loc.lat},${loc.lng}` : loc.address;
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`;
-})();
+});
 ---
 
 <Base title={`${lab.name} · filmlabs`}>
@@ -345,7 +343,7 @@ const directionsHref = (() => {
     <div class="lab-head">
       <div class="lab-intro">
         <p class="edge-print area-label">
-          {lab.locations.map((l) => l.area).join(" · ")}
+          {[...new Set(lab.locations.map((l) => l.area))].join(" · ")}
         </p>
         <h1>{lab.name}</h1>
         <p class="compare-cta">
@@ -361,11 +359,14 @@ const directionsHref = (() => {
               {lab.status === "closed" ? "Closed" : "Unverified"}
             </span>
           )}
-          {directionsHref ? (
-            <a href={directionsHref} target="_blank" rel="noopener" aria-label="Get directions in Google Maps">
-              {lab.locations[0]!.address}
-            </a>
-          ) : null}
+          {lab.locations.map((loc, i) => (
+            <>
+              {i ? " · " : ""}
+              <a href={directionsHrefs[i]} target="_blank" rel="noopener" aria-label="Get directions in Google Maps">
+                {loc.address}
+              </a>
+            </>
+          ))}
           {lab.locations[0]?.phone ? (
             <>
               {" · "}
@@ -383,6 +384,7 @@ const directionsHref = (() => {
         {lab.locations.map((loc) =>
           loc.hours ? (
             <div class="hours-block">
+              {lab.locations.length > 1 ? <p class="meta">{loc.address}</p> : null}
               <table class="data hours">
                 <tbody>
                   {hoursRows(loc.hours)?.map((row) => (
@@ -404,7 +406,13 @@ const directionsHref = (() => {
         {locationsWithCoords.length ? (
           <MiniMap
             client:visible
-            markers={locationsWithCoords.map((l) => ({ lat: l.lat as number, lng: l.lng as number, label: lab.name }))}
+            markers={locationsWithCoords.map((l) => ({
+              lat: l.lat as number,
+              lng: l.lng as number,
+              // Street part only: two pins for one lab must be
+              // tellable apart on the map.
+              label: l.address.split(",")[0],
+            }))}
           />
         ) : null}
         <div class="info-card verified-card">
@@ -649,7 +657,7 @@ const directionsHref = (() => {
               },
             }
           : {}),
-        ...(directionsHref ? { hasMap: directionsHref } : {}),
+        ...(directionsHrefs[0] ? { hasMap: directionsHrefs[0] } : {}),
         ...(lab.locations[0]?.phone ? { telephone: lab.locations[0].phone } : {}),
         ...(lab.locations.some((l) => l.hours)
           ? {

@@ -84,7 +84,7 @@ export default function FinderMap({ city, markers, locale, currency, selected, o
     for (const m of markers) {
       const el = document.createElement("button");
       el.type = "button";
-      el.className = `map-marker ${m.perFrame ? "tone-flag" : `tone-${tone(m.total ?? Number.NaN)}`}${m.specialty ? " specialty" : ""}${selected === m.slug ? " selected" : ""}`;
+      el.className = `map-marker ${m.perFrame ? "tone-flag" : m.total == null ? "tone-mid" : `tone-${tone(m.total)}`}${m.specialty ? " specialty" : ""}${selected === m.slug ? " selected" : ""}`;
       el.setAttribute(
         "aria-label",
         `${m.name}, ${m.area}, ${m.total == null ? "price unknown" : `${priceText(m.total, m.kind, locale, currency)}${m.perFrame ? " per frame" : ""}`}`,
@@ -123,6 +123,9 @@ export default function FinderMap({ city, markers, locale, currency, selected, o
           <span class="legend-item">
             <span class="legend-swatch tone-flag" /> full detail via specialty scan, per frame
           </span>
+        ) : null}
+        {markers.some((m) => m.total == null) ? (
+          <span class="legend-item">— size not published</span>
         ) : null}
         {legendNote && <span class="legend-note">{legendNote}</span>}
       </div>

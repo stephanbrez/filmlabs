@@ -8,18 +8,18 @@ locations:
   lng: -73.9225138
 - address: 185 Broadway, Unit 2, Brooklyn, NY 11211
   area: brooklyn
+  lat: 40.7099477
+  lng: -73.9619084
 delivery:
 - download
-notes: 'Full-service analog lab (also runs LA Film Lab). Turnaround: C-41/B&W up to
-  2 days, E-6/ECN-2 up to 7 days. Lab scans on a Noritsu HS-1800 (JPEG ~2200 DPI/6
-  MP at 35mm; X-Large 16-bit TIFF ~4800 DPI/30 MP); half-frame and panoramic supported.
-  Pro Camera scans on a Fujifilm GFX 100S (100 MP sensor, High-CRI LED), turnaround
-  up to 7 days, priced per full roll. Flatbed scans 4x5 $25, 5x7 $30, 8x10 $42.50
-  scan-only (add $20 per sheet during processing; reflective work custom quote). Drum
-  scans wet-mounted, from $45/scan (645, 4000 DPI, 8-bit). Extras: push/ pull +$3
-  any level; uncut & boxed +$0.50 per roll; cut & sleeve +$4.50; minilab prints +$12.75
-  per roll; sheet film 5x7/8x10 +$1 surcharge. 24/7 drop box at Starr Street; mail-in
-  available.'
+notes: 'Full-service analog lab (also runs LA Film Lab). Turnaround: C-41/B&W up to 2 days, E-6/ECN-2
+  up to 7 days. Lab scans on a Noritsu HS-1800 (JPEG ~2200 DPI/6 MP at 35mm; X-Large 16-bit TIFF ~4800
+  DPI/30 MP); half-frame and panoramic supported. Pro Camera scans on a Fujifilm GFX 100S (100 MP sensor,
+  High-CRI LED), turnaround up to 7 days, priced per full roll. Flatbed scans 4x5 $25, 5x7 $30, 8x10 $42.50
+  scan-only (add $20 per sheet during processing; reflective work custom quote). Drum scans wet-mounted,
+  from $45/scan (645, 4000 DPI, 8-bit). Extras: push/ pull +$3 any level; uncut & boxed +$0.50 per roll;
+  cut & sleeve +$4.50; minilab prints +$12.75 per roll; sheet film 5x7/8x10 +$1 surcharge. 24/7 drop box
+  at Starr Street; mail-in available.'
 prices_as_of:
   date: &id001 2026-12-08
   source:
@@ -393,8 +393,8 @@ specialty_scans:
         type: website
         url: https://nycfilmlab.com/lab-services/processing
     output: TIFF + Raw + LR catalog (Hyper)
-  notes: Camera scans on a 100 MP medium-format sensor with a High-CRI LED light source;
-    turnaround up to 7 days. Single strips and Polaroids priced separately at ordering.
+  notes: Camera scans on a 100 MP medium-format sensor with a High-CRI LED light source; turnaround up
+    to 7 days. Single strips and Polaroids priced separately at ordering.
 - type: flatbed
   label: Flatbed scan
   billing: per_frame
@@ -423,8 +423,8 @@ specialty_scans:
       source:
         type: website
         url: https://nycfilmlab.com/lab-services/processing
-  notes: Scan-only prices; add $20 per sheet when ordered with processing. Reflective
-    (photos, artwork) scans are custom quote. Turnaround up to 7 days.
+  notes: Scan-only prices; add $20 per sheet when ordered with processing. Reflective (photos, artwork)
+    scans are custom quote. Turnaround up to 7 days.
 - type: drum
   label: Drum scan
   billing: per_frame
@@ -441,9 +441,8 @@ specialty_scans:
       source:
         type: website
         url: https://nycfilmlab.com/lab-services/processing
-  notes: Wet-mounted drum scans; from $45 per scan (645, 4000 DPI, 8-bit). Includes
-    light negative cleaning, color neutralization, bordered or borderless output.
-    Standard turnaround under a week; rush available.
+  notes: Wet-mounted drum scans; from $45 per scan (645, 4000 DPI, 8-bit). Includes light negative cleaning,
+    color neutralization, bordered or borderless output. Standard turnaround under a week; rush available.
 sheet_film:
   develops:
   - c41
@@ -459,5 +458,5 @@ sheet_film:
     source:
       type: website
       url: https://nycfilmlab.com/lab-services/processing
-  notes: 'Process only per 4x5 sheet: $6 (C-41/B&W), $8.50 (E-6). Process + Pro Res
-    scan: $26 (C-41/B&W), $28.50 (E-6). 5x7 and 8x10 add a $1 surcharge.'
+  notes: 'Process only per 4x5 sheet: $6 (C-41/B&W), $8.50 (E-6). Process + Pro Res scan: $26 (C-41/B&W),
+    $28.50 (E-6). 5x7 and 8x10 add a $1 surcharge.'
