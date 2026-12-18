@@ -8,6 +8,11 @@ on:
   schedule:
     - cron: "23 * * * *" # hourly, off the hour to avoid the busy minutes
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: draft and validate, write nothing"
+        type: boolean
+        default: false
 
 permissions:
   contents: write # push the ingest branches
@@ -35,4 +40,4 @@ jobs:
           FILMLABS_LLM_VISION_MODEL: ${{ secrets.FILMLABS_LLM_VISION_MODEL }}
           FILMLABS_LLM_API_KEY: ${{ secrets.FILMLABS_LLM_API_KEY }}
           GH_TOKEN: ${{ github.token }}
-        run: uv run filmlabs ingest
+        run: uv run filmlabs ingest ${{ inputs.dry_run && '--dry-run' || '' }}
