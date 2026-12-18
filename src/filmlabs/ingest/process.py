@@ -265,6 +265,9 @@ def process_submission(payload: dict[str, object], options: Options) -> Outcome:
         KeyError,
         TypeError,
         llm_mod.LLMConfigError,
+        # Network failures (timeout, DNS, HTTP) are per-submission
+        # outcomes, not crashes: the next hourly run retries.
+        OSError,
     ) as exc:
         return Outcome(sub_id, "error", f"drafting failed: {exc}")
 
