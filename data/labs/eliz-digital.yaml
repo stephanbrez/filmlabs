@@ -44,7 +44,7 @@ roll_scans:
     processes:
       - c41
       - bw
-    includes_dev: unknown
+    includes_dev: yes
     billing: per_roll
     resolution:
       not_published: "tier name only: Low (site lists no scan sizes)"
@@ -75,7 +75,7 @@ roll_scans:
     processes:
       - c41
       - bw
-    includes_dev: unknown
+    includes_dev: yes
     billing: per_roll
     resolution:
       not_published: "tier name only: Medium (site lists no scan sizes)"
@@ -93,7 +93,7 @@ roll_scans:
     processes:
       - c41
       - bw
-    includes_dev: unknown
+    includes_dev: yes
     billing: per_roll
     resolution:
       not_published: "tier name only: High (site lists no scan sizes)"
