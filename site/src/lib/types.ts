@@ -58,6 +58,7 @@ export interface Developing {
   process: Process;
   price: PriceReading[];
   turnaround?: string | null;
+  ended?: string | null; // lab stopped offering it; readings stay as history
 }
 
 export interface AddOn {
@@ -99,6 +100,7 @@ export interface RollScan {
   price?: PriceReading[] | null;
   variants?: ScanVariant[] | null;
   add_ons?: AddOn[] | null;
+  ended?: string | null; // lab stopped offering it; readings stay as history
 }
 
 export interface SpecialtyVariant {
@@ -113,6 +115,7 @@ export interface SpecialtyScan {
   label: string;
   billing: "per_frame" | "per_hour" | "quote";
   scanner?: string | null;
+  ended?: string | null; // lab stopped offering it; readings stay as history
   resolution?: ResolutionSpec | null;
   variants: SpecialtyVariant[];
   notes?: string | null;
@@ -123,6 +126,7 @@ export interface SheetFilm {
   sizes: SheetFormat[];
   price_per_sheet?: PriceReading[] | null;
   notes?: string | null;
+  ended?: string | null; // lab stopped offering it; readings stay as history
 }
 
 export interface Lab {

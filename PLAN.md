@@ -41,7 +41,7 @@ the code.
 | Explaining scans | The scan guide is a main resource and part of the site's value: it explains how labs list scans and how we convert them, and every print size and detail level on the site links to it (2.3). |
 | Specialty scans | Drum, Flextight/Imacon, flatbed, scanner rental: kept separate from roll scans, never in the roll price comparison. |
 | Sheet film | Light per-lab field (develops which processes, sizes, price per sheet). Not in the price comparison. |
-| Price history | Every price is a list of dated readings. The 2024 Notion data is the first reading. |
+| Price history | Every price is a list of dated readings. The 2024 Notion data is the first reading. A discontinued service gets `ended: <date>`: its readings stay as history, but it stops quoting and leaves the monthly index after that month. |
 | Validation | One Python (Pydantic) schema; automated checks must pass before any merge. |
 
 ---
@@ -623,6 +623,7 @@ developing:
     process: c41                  # c41 | bw | e6
     price: 8
     turnaround: same-day          # same-day | 1d | 2d | ... per process
+    # ended: 2026-05-31           # lab stopped offering it; readings stay as history
   - format: "120"
     process: bw
     price: 10

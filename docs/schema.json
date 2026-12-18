@@ -92,6 +92,19 @@
           ],
           "default": null,
           "title": "Turnaround"
+        },
+        "ended": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ended"
         }
       },
       "required": [
@@ -500,6 +513,19 @@
           ],
           "default": null,
           "title": "Add Ons"
+        },
+        "ended": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ended"
         }
       },
       "required": [
@@ -659,6 +685,19 @@
           ],
           "default": null,
           "title": "Notes"
+        },
+        "ended": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ended"
         }
       },
       "title": "SheetFilm",
@@ -763,6 +802,19 @@
           ],
           "default": null,
           "title": "Scanner"
+        },
+        "ended": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ended"
         },
         "resolution": {
           "anyOf": [
