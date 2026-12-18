@@ -41,7 +41,7 @@ jobs:
                       if isinstance(f, dict) and isinstance(f.get("uuid"), str):
                           titles[f["uuid"]] = f.get("title") or ""
               print("=== submission", sub.get("id"))
-              for a in sub.get("answers") or []:
+              for a in sub.get("answers") or sub.get("responses") or []:
                   label = (
                       a.get("questionLabel")
                       or titles.get(a.get("questionId"), a.get("questionId"))
