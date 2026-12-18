@@ -23,7 +23,7 @@ from ..validate import Report, _load_city, _load_equipment, _load_labs, validate
 from . import llm as llm_mod
 from .draft import Draft, draft_change
 from .flags import FetchFn, Flags, GeocodeFn, compute_flags
-from .publish import branch_exists, publish_pr
+from .publish import branch_exists, pr_titles, publish_pr
 from .submission import Submission, parse_submission
 
 LABS_DIR = "labs"
@@ -76,6 +76,7 @@ class Options:
     llm: Callable[[str, str, list[str]], str] = _env_llm
     publish: Callable[..., str | None] = publish_pr
     branch_exists: Callable[[str], bool] = lambda branch: branch_exists(branch, Path.cwd())
+    pr_titles: Callable[[], list[str]] = lambda: pr_titles(Path.cwd())
 
 
 @dataclass
@@ -256,7 +257,9 @@ def _merge_option_list(kind: str, existing: list[object], draft: list[object]) -
     return merged
 
 
-def process_submission(payload: dict[str, object], options: Options) -> Outcome:
+def process_submission(
+    payload: dict[str, object], options: Options, known_titles: list[str] | None = None
+) -> Outcome:
     try:
         sub = parse_submission(payload)
     except ValueError as exc:
@@ -270,8 +273,12 @@ def process_submission(payload: dict[str, object], options: Options) -> Outcome:
 
     repo_root = data_dir.parent
     branch = f"ingest/{sub.id}"
-    if not options.dry_run and options.branch_exists(branch):
-        return Outcome(sub_id, "skipped", f"branch {branch} already exists")
+    # A PR title keeps carrying the id after its branch is deleted
+    # (squash-merge with auto-delete), so both markers dedupe.
+    if not options.dry_run and (
+        options.branch_exists(branch) or any(f"[{sub_id}]" in t for t in known_titles or [])
+    ):
+        return Outcome(sub_id, "skipped", f"submission {sub_id} already ingested")
 
     labs = _load_labs_for(data_dir)
     target: Path | None = None
@@ -358,7 +365,9 @@ def process_submission(payload: dict[str, object], options: Options) -> Outcome:
 
 
 def process_submissions(payloads: list[dict[str, object]], options: Options) -> list[Outcome]:
-    return [process_submission(payload, options) for payload in payloads]
+    # One gh call per run, not per submission.
+    titles = options.pr_titles() if payloads and not options.dry_run else []
+    return [process_submission(payload, options, titles) for payload in payloads]
 
 
 def _load_city_for(data_dir: Path) -> City | None:

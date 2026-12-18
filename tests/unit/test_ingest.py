@@ -111,6 +111,7 @@ def run(
     fetch: FetchFn | None = None,
     geocode: GeocodeFn | None = None,
     branch_exists: Callable[[str], bool] | None = None,
+    pr_titles: Callable[[], list[str]] | None = None,
     dry_run: bool = False,
 ) -> tuple[list[Outcome], Captured, list[str]]:
     seen: list[str] = []
@@ -123,6 +124,7 @@ def run(
         llm=make_llm(draft, seen),
         publish=captured.publish,
         branch_exists=branch_exists or (lambda branch: False),
+        pr_titles=pr_titles or (lambda: []),
     )
     outcomes = process_submissions(payloads, options)
     return outcomes, captured, seen
@@ -501,6 +503,7 @@ def test_unclear_items_flagged(data_dir: Path) -> None:
         llm=llm,
         publish=captured.publish,
         branch_exists=lambda branch: False,
+        pr_titles=lambda: [],
     )
     (outcome,) = process_submissions([payload("sub-unclear")], options)
     assert any("unclear:" in flag for flag in outcome.flags)
@@ -512,6 +515,17 @@ def test_unclear_items_flagged(data_dir: Path) -> None:
 def test_dedupe_skips_known_branch(data_dir: Path) -> None:
     outcomes, captured, _ = run(
         data_dir, [payload("sub-web")], lab_draft(data_dir), branch_exists=lambda b: True
+    )
+    assert outcomes[0].status == "skipped"
+    assert not captured.called
+
+
+def test_dedupe_skips_known_pr_title(data_dir: Path) -> None:
+    outcomes, captured, _ = run(
+        data_dir,
+        [payload("sub-web")],
+        lab_draft(data_dir),
+        pr_titles=lambda: ["Lab submission: Valid Lab [sub-web] (#69)", "Unrelated PR"],
     )
     assert outcomes[0].status == "skipped"
     assert not captured.called
