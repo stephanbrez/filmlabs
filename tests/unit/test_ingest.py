@@ -623,6 +623,29 @@ def test_no_personal_data_across_all_source_types(data_dir: Path) -> None:
         assert EMAIL not in path.read_text(encoding="utf-8")
 
 
+def test_parse_submission_real_label_shapes() -> None:
+    """Real Tally labels carry punctuation ("Which lab?") and the photo
+    answer is "Photo of price list or receipt" (submission PRaljoQ)."""
+    from filmlabs.ingest.submission import parse_submission
+
+    sub = parse_submission(
+        payload(
+            "sub-labels",
+            **{
+                "which lab": None,
+                "which lab?": "Eliz Digital",
+                "photo of price list or receipt": [
+                    {"name": "P_20261217_180512.jpg", "url": "https://tally.example/p.jpg"}
+                ],
+            },
+        )
+    )
+    assert sub.lab_slug == "Eliz Digital"
+    assert sub.upload_name == "P_20261217_180512.jpg"
+    assert sub.upload_url == "https://tally.example/p.jpg"
+    assert sub.has_photo
+
+
 def test_parse_submission_current_tally_payload_shape() -> None:
     """Real API shape: page questions (id+title) and questionId/answer
     responses; choice answers are lists of option label strings (as seen
