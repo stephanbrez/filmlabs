@@ -406,6 +406,64 @@ def test_split_options_warn(tmp_path: Path) -> None:
     assert any("probably one product split in two" in w for w in report.warnings)
 
 
+def test_renamed_option_warns(tmp_path: Path) -> None:
+    data_dir = city_copy(tmp_path)
+    lab = load_lab(data_dir)
+    # Standard's history holds the old 18 price; a second option priced 18
+    # is that option under its old name (the B&H ingest kept both).
+    standard = first(lab, "roll_scans")
+    standard["price"] = [
+        {
+            "amount": 20,
+            "date": date(2026, 12, 1),
+            "source": {"type": "website", "url": "https://validlab.example.com/prices"},
+        },
+        {
+            "amount": 18,
+            "date": date(2024, 6, 1),
+            "source": {"type": "website", "url": "https://validlab.example.com/prices"},
+        },
+    ]
+    _append_scan(
+        lab,
+        {
+            "label": "Standard (old)",
+            "formats": ["35mm"],
+            "processes": ["c41"],
+            "includes_dev": True,
+            "file_type": "jpeg",
+            "resolution": {"not_published": "tier name only"},
+            "price": 18,
+        },
+    )
+    save_lab(data_dir, lab)
+    report = validate_all(data_dir)
+    assert report.ok
+    assert any("earlier price list of 'Standard'" in w for w in report.warnings)
+
+
+def test_renamed_option_ignores_different_prices(tmp_path: Path) -> None:
+    data_dir = city_copy(tmp_path)
+    lab = load_lab(data_dir)
+    # Same coverage but a price nowhere in Standard's history: not evidence
+    # of a rename.
+    _append_scan(
+        lab,
+        {
+            "label": "Standard (other)",
+            "formats": ["35mm"],
+            "processes": ["c41"],
+            "includes_dev": True,
+            "file_type": "jpeg",
+            "resolution": {"not_published": "tier name only"},
+            "price": 25,
+        },
+    )
+    save_lab(data_dir, lab)
+    report = validate_all(data_dir)
+    assert not any("earlier price list" in w for w in report.warnings)
+
+
 def test_bundle_without_developing_entry_warns(tmp_path: Path) -> None:
     data_dir = city_copy(tmp_path)
     lab = load_lab(data_dir)
