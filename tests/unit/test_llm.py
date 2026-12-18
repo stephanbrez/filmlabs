@@ -6,6 +6,7 @@ network is touched.
 
 import json
 import urllib.request
+from typing import Any, cast
 from unittest import mock
 
 import pytest
@@ -28,13 +29,14 @@ class _Response:
     def read(self, n: int = -1) -> bytes:
         return self._body
 
-    def __iter__(self):  # json.load iterates the response object
+    def __iter__(self) -> Any:  # json.load iterates the response object
         return iter([self._body])
 
 
-def _capture_urlopen(captured: dict[str, object], reply: bytes):
-    def fake_urlopen(request: urllib.request.Request, timeout: object) -> _Response:
-        captured["body"] = json.loads(request.data)
+def _capture_urlopen(captured: list[Any], reply: bytes) -> Any:
+    def fake_urlopen(request: urllib.request.Request, timeout: float) -> _Response:
+        assert isinstance(request.data, bytes)
+        captured.append(json.loads(request.data))
         return _Response(reply)
 
     return fake_urlopen
@@ -50,20 +52,24 @@ def test_config_defaults_vision_model() -> None:
 
 
 def test_complete_text_only_user_content_is_a_string() -> None:
-    captured: dict[str, object] = {}
+    captured: list[Any] = []
     reply = json.dumps({"choices": [{"message": {"content": "ok"}}]}).encode()
-    with mock.patch.object(llm.urllib.request, "urlopen", _capture_urlopen(captured, reply)):
+    with mock.patch.object(
+        cast(Any, llm).urllib.request, "urlopen", _capture_urlopen(captured, reply)
+    ):
         out = llm.complete("https://llm.example/v1", "m1", "k", "sys", "hi")
-    body = captured["body"]
+    body = captured[0]
     assert body["model"] == "m1"
     assert body["messages"][1]["content"] == "hi"
     assert out == "ok"
 
 
 def test_complete_with_images_sends_image_parts() -> None:
-    captured: dict[str, object] = {}
+    captured: list[Any] = []
     reply = json.dumps({"choices": [{"message": {"content": "ok"}}]}).encode()
-    with mock.patch.object(llm.urllib.request, "urlopen", _capture_urlopen(captured, reply)):
+    with mock.patch.object(
+        cast(Any, llm).urllib.request, "urlopen", _capture_urlopen(captured, reply)
+    ):
         llm.complete(
             "https://llm.example/v1",
             "gemini-3.8-flash",
@@ -72,7 +78,7 @@ def test_complete_with_images_sends_image_parts() -> None:
             "read the prices",
             ["https://tally.example/r.jpg"],
         )
-    content = captured["body"]["messages"][1]["content"]
+    content = captured[0]["messages"][1]["content"]
     assert content == [
         {"type": "text", "text": "read the prices"},
         {"type": "image_url", "image_url": {"url": "https://tally.example/r.jpg"}},
