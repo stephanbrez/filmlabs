@@ -1,3 +1,11 @@
+# Eliz Digital
+# Migrated from the Notion database via the 2024 snapshot
+# (data/snapshots/notion-labs-2024.yaml); see
+# docs/migration-review.md for the per-lab review state.
+# Triaged 2026-12-08: the lab's own site is live (elizphoto.com, marked
+# "Coming Soon") with contact info; it publishes no prices yet - manual
+# price verification needed. Prices below are the 2024 Notion readings,
+# unconfirmed. (The older elizdigitalny.com is a WordPress blog.)
 name: Eliz Digital
 status: open
 website: https://www.elizphoto.com/
@@ -71,7 +79,7 @@ roll_scans:
   - bw
   includes_dev: true
   resolution:
-    not_published: 'tier name only: Low (site lists no scan sizes)'
+    not_published: 'tier name only: Low (scan size unknown)'
   variants:
   - formats:
     - 35mm
@@ -121,7 +129,7 @@ roll_scans:
   - bw
   includes_dev: true
   resolution:
-    not_published: 'tier name only: Medium (site lists no scan sizes)'
+    not_published: 'tier name only: Medium (scan size unknown)'
   variants:
   - processes:
     - c41
@@ -148,7 +156,7 @@ roll_scans:
   - bw
   includes_dev: true
   resolution:
-    not_published: 'tier name only: High (site lists no scan sizes)'
+    not_published: 'tier name only: High (scan size unknown)'
   variants:
   - processes:
     - c41
