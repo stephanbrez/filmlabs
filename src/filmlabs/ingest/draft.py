@@ -40,10 +40,6 @@ MODELLING_RULES = """\
 6. A per-frame price makes a scan a specialty scan: standard pricing is
    per roll; anything priced per frame goes in `specialty_scans`, never
    in `roll_scans`, even when it looks like a roll product.
-7. Per-roll surcharges the file has no field for (push/pull, sleeving,
-   mounting…) go in the lab's `notes`, worded as the lab states them.
-   `unclear` is for what the submission itself leaves ambiguous, not
-   for what the file has no field for.
 Price rules:
 - Every price is a list of dated readings, newest first:
   `price: [{amount: 18, date: YYYY-MM-DD, source: {...}}]`.
