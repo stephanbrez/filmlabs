@@ -592,7 +592,12 @@ def scan_price_range(scan: RollScan) -> tuple[float, float] | None:
 def dev_for(lab: Lab, film_format: str, process: str) -> Developing | None:
     """The developing entry for a format and process, if the lab has one."""
     return next(
-        (d for d in lab.developing if d.format == film_format and d.process == process), None
+        (
+            d
+            for d in lab.developing
+            if not d.ended and d.format == film_format and d.process == process
+        ),
+        None,
     )
 
 
@@ -601,7 +606,10 @@ def roll_scans_for(lab: Lab, film_format: str, process: str) -> list[RollScan]:
     return [
         scan
         for scan in lab.roll_scans
-        if scan.billing == "per_roll" and film_format in scan.formats and process in scan.processes
+        if scan.billing == "per_roll"
+        and not scan.ended
+        and film_format in scan.formats
+        and process in scan.processes
     ]
 
 

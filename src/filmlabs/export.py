@@ -211,12 +211,18 @@ def _lab_at(lab: Lab, month_end: dt.date) -> Lab:
     snapshot = lab.model_copy(deep=True)
     kept_dev = []
     for dev in snapshot.developing:
+        if dev.ended is not None and dev.ended <= month_end:
+            continue  # the lab had stopped offering it by then
+        dev.ended = None  # active as of month_end
         dev.price = [r for r in dev.price if r.date <= month_end]
         if dev.price:
             kept_dev.append(dev)
     snapshot.developing = kept_dev
     kept_scans = []
     for scan in snapshot.roll_scans:
+        if scan.ended is not None and scan.ended <= month_end:
+            continue  # the lab had stopped offering it by then
+        scan.ended = None  # active as of month_end
         if scan.price is not None:
             scan.price = [r for r in scan.price if r.date <= month_end]
             if not scan.price:

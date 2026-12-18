@@ -193,6 +193,7 @@ class Developing(StrictModel):
     process: Process
     price: list[PriceReading]
     turnaround: Turnaround | None = None  # unknown until the lab publishes one
+    ended: dt.date | None = None  # lab stopped offering it; readings stay as history
 
 
 class AddOn(StrictModel):
@@ -260,6 +261,7 @@ class RollScan(StrictModel):
     price: list[PriceReading] | None = None
     variants: list[ScanVariant] | None = None
     add_ons: list[AddOn] | None = None
+    ended: dt.date | None = None  # lab stopped offering it; readings stay as history
 
     @model_validator(mode="after")
     def _price_or_variants(self) -> RollScan:
@@ -296,6 +298,7 @@ class SpecialtyScan(StrictModel):
     label: str
     billing: Literal["per_frame", "per_hour", "quote"]
     scanner: str | None = None
+    ended: dt.date | None = None  # lab stopped offering it; readings stay as history
     # Optional so per-frame scans can join the detail logic (the finder
     # flags labs that reach full detail only via a specialty scan).
     resolution: ResolutionSpec | None = None
@@ -308,6 +311,7 @@ class SheetFilm(StrictModel):
     sizes: list[SheetFormat] = Field(default_factory=list)
     price_per_sheet: list[PriceReading] | None = None
     notes: str | None = None
+    ended: dt.date | None = None  # lab stopped offering it; readings stay as history
 
 
 class Lab(StrictModel):

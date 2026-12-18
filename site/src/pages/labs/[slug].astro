@@ -362,7 +362,7 @@ const directionsHrefs = lab.locations.map((loc) => {
           {lab.locations.map((loc, i) => (
             <>
               {i ? " · " : ""}
-              <a href={directionsHrefs[i]} target="_blank" rel="noopener" title="Get directions in Google Maps">
+              <a href={directionsHrefs[i]} target="_blank" rel="noopener" aria-label="Get directions in Google Maps">
                 {loc.address}
               </a>
             </>
