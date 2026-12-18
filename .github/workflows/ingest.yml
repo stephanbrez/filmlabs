@@ -32,6 +32,7 @@ jobs:
           TALLY_API_KEY: ${{ secrets.TALLY_API_KEY }}
           FILMLABS_LLM_BASE_URL: ${{ secrets.FILMLABS_LLM_BASE_URL }}
           FILMLABS_LLM_MODEL: ${{ secrets.FILMLABS_LLM_MODEL }}
+          FILMLABS_LLM_VISION_MODEL: ${{ secrets.FILMLABS_LLM_VISION_MODEL }}
           FILMLABS_LLM_API_KEY: ${{ secrets.FILMLABS_LLM_API_KEY }}
           GH_TOKEN: ${{ github.token }}
         run: uv run filmlabs ingest

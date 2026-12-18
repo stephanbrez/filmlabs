@@ -31,7 +31,8 @@ def config_from_env(env: dict[str, str] | None = None) -> tuple[str, str, str, s
     source = os.environ if env is None else env
     base_url = source.get(ENV_BASE_URL)
     model = source.get(ENV_MODEL, DEFAULT_MODEL)
-    vision_model = source.get(ENV_VISION_MODEL, DEFAULT_VISION_MODEL)
+    # An unset workflow secret arrives as "", so fall back on falsy.
+    vision_model = source.get(ENV_VISION_MODEL) or DEFAULT_VISION_MODEL
     api_key = source.get(ENV_API_KEY)
     missing = [
         name for name, value in ((ENV_BASE_URL, base_url), (ENV_API_KEY, api_key)) if not value
