@@ -126,21 +126,24 @@ def _answer_map(payload: dict[str, object]) -> tuple[dict[str, str], dict[str, s
             if isinstance(candidate, list) and candidate:
                 value = candidate
                 break
+        # Labels carry the form's punctuation ("Which lab?"); answers
+        # and upload urls are keyed by the same normalized label.
+        key = str(label).strip().lower().rstrip("?").strip()
         if isinstance(value, str):
-            answers[str(label).strip().lower()] = value
+            answers[key] = value
         elif isinstance(value, list):
             # Choice answers arrive as a list of option label strings.
             if value and all(isinstance(item, str) for item in value):
-                answers[str(label).strip().lower()] = ", ".join(value)
+                answers[key] = ", ".join(value)
                 continue
             # Upload answers: keep the file name when we can read one,
             # and its URL for the vision model.
             first = value[0]
             if isinstance(first, dict):
                 if isinstance(first.get("name"), str):
-                    answers[str(label).strip().lower()] = first["name"]
+                    answers[key] = first["name"]
                 if isinstance(first.get("url"), str) and first["url"]:
-                    upload_urls[str(label).strip().lower()] = first["url"]
+                    upload_urls[key] = first["url"]
     return answers, upload_urls
 
 
@@ -180,7 +183,7 @@ def parse_submission(payload: dict[str, object]) -> Submission:
     if not isinstance(sub_id, str) or not sub_id:
         raise ValueError("submission payload without an id")
 
-    kind_raw = need("new lab or update?").strip().lower()
+    kind_raw = need("new lab or update").strip().lower()
     if "update" in kind_raw:
         kind = "update"
     elif "new" in kind_raw:
@@ -194,7 +197,7 @@ def parse_submission(payload: dict[str, object]) -> Submission:
     except ValueError as exc:
         raise ValueError(f"submission {sub_id}: bad date seen {date_raw!r}") from exc
 
-    source_raw = need("where did this come from?").strip().lower()
+    source_raw = need("where did this come from").strip().lower()
     # Choice answers may carry an option id instead of the label text.
     source = _SOURCE_LABELS.get(source_raw)
     if source is None:
@@ -206,8 +209,14 @@ def parse_submission(payload: dict[str, object]) -> Submission:
         raise ValueError(f"submission {sub_id}: unknown source {source_raw!r}")
 
     source_url = a.get("source url") or a.get("lab website url")
-    upload_name = a.get("price list or receipt photo") or a.get("upload")
-    upload_url = upload_urls.get("price list or receipt photo") or upload_urls.get("upload")
+    for label in ("price list or receipt photo", "photo of price list or receipt", "upload"):
+        if a.get(label):
+            upload_name = a[label]
+            upload_url = upload_urls.get(label)
+            break
+    else:
+        upload_name = None
+        upload_url = None
     if source in _SOURCE_REQUIRES_PHOTO and not upload_name:
         upload_name = a.get("photo")
         upload_url = upload_urls.get("photo")
@@ -249,7 +258,7 @@ def parse_submission(payload: dict[str, object]) -> Submission:
         "service",
         "price",
         "per roll or per frame",
-        "does the price include developing?",
+        "does the price include developing",
         "file size",
     )
     quick = {label: a[label] for label in quick_labels if a.get(label)}
