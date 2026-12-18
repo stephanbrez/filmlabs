@@ -328,6 +328,15 @@ const newestSource = newestReading
 const openBadge = lab.status === "open";
 const locationsWithCoords = lab.locations.filter((l) => l.lat != null && l.lng != null);
 const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
+
+// Directions in Google Maps for the first location: the exact pin when
+// the location has coordinates, otherwise the address text.
+const directionsHref = (() => {
+  const loc = lab.locations[0];
+  if (!loc) return null;
+  const q = loc.lat != null && loc.lng != null ? `${loc.lat},${loc.lng}` : loc.address;
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`;
+})();
 ---
 
 <Base title={`${lab.name} · filmlabs`}>
@@ -352,7 +361,11 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
               {lab.status === "closed" ? "Closed" : "Unverified"}
             </span>
           )}
-          {lab.locations[0]?.address}
+          {directionsHref ? (
+            <a href={directionsHref} target="_blank" rel="noopener" title="Get directions in Google Maps">
+              {lab.locations[0]!.address}
+            </a>
+          ) : null}
           {lab.locations[0]?.phone ? (
             <>
               {" · "}
@@ -636,6 +649,7 @@ const formHref = city.form ? `https://tally.so/r/${city.form.tally_id}` : null;
               },
             }
           : {}),
+        ...(directionsHref ? { hasMap: directionsHref } : {}),
         ...(lab.locations[0]?.phone ? { telephone: lab.locations[0].phone } : {}),
         ...(lab.locations.some((l) => l.hours)
           ? {

@@ -13,3 +13,4 @@ locale: en-US
 units: in
 timezone: America/New_York
 phone_region: US
+postal_pattern: '\b\d{5}(-\d{4})?\b'

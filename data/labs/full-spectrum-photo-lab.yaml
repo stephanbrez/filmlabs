@@ -7,7 +7,7 @@ website: https://fsphotolab.com/services
 contact:
   email: info@fsphotolab.com
 locations:
-  - address: 87 George St #115, Brooklyn, NY 11206
+  - address: "87 George St #115, Brooklyn, NY 11206"
     area: brooklyn
     lat: 40.7024747
     lng: -73.9305388

@@ -67,6 +67,15 @@ def test_file_name_must_match_slug(tmp_path: Path) -> None:
     assert any("does not match" in e for e in report.errors)
 
 
+def test_address_without_postal_code_errors(tmp_path: Path) -> None:
+    data_dir = city_copy(tmp_path)
+    lab = load_lab(data_dir)
+    first(lab, "locations")["address"] = "1 Test St"
+    save_lab(data_dir, lab)
+    report = validate_all(data_dir)
+    assert any("postal code" in e for e in report.errors)
+
+
 def test_duplicate_names_error(tmp_path: Path) -> None:
     data_dir = city_copy(tmp_path)
     lab = load_lab(data_dir)

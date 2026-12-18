@@ -528,6 +528,12 @@ def _check_lab(
         loc_ctx = f"labs/{slug}.yaml location {i}"
         if location.area not in city.areas:
             report.error(loc_ctx, f"area {location.area!r} is not one of {city.areas}")
+        if not re.search(city.postal_pattern, location.address):
+            report.error(
+                loc_ctx,
+                f"address must include a postal code matching {city.postal_pattern!r}:"
+                f" {location.address!r}",
+            )
         if location.lat is None or location.lng is None:
             report.warn(loc_ctx, "no coordinates (geocoding pending)")
         elif not (

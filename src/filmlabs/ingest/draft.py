@@ -160,7 +160,8 @@ rules are binding.
     parts.append(
         "Respond with the JSON object only. The `lab` value must be the "
         "complete mapping for the lab file, valid against the schema "
-        "(name, locations with address and area, developing entries, "
+        "(name, locations with the full mailing address (street, city and ZIP,"
+        " never truncated) and area, developing entries, "
         "roll_scans with resolution, and so on)."
     )
 
