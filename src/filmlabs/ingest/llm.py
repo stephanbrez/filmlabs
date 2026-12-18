@@ -83,8 +83,11 @@ def complete(
             "User-Agent": "filmlabs-ingest/1.0",
         },
     )
+    # Image-bearing calls run long: the provider fetches the photo
+    # (megabytes, from a signed Tally URL) before generating.
+    timeout = 300 if images else 120
     try:
-        with urllib.request.urlopen(request, timeout=120) as response:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             payload = json.load(response)
     except urllib.error.HTTPError as exc:
         # The body says why (bad key, no access to the model, wrong path).
