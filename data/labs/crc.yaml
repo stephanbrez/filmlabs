@@ -21,17 +21,18 @@ locations:
     hours: "Mo-Fr 09:00-18:30; Sa 09:30-17:30; Su off"
     hours_verified: 2026-12-08
 delivery: [cd, usb, ftp]
-notes: >-
-  All film processed on a Refrema dip-and-dunk machine with full battery
-  backup; B&W uses Kodak Xtol; E-6 processed standard without a color dye;
-  cross-processing at no extra charge. Also processes 220 ($12) and takes
-  sheet film to 11x14. Turnaround: process+prints+scan bundles 24-36 hrs
-  Mon-Fri (recorded as 1d); scanning 48 hrs. Cut & sleeve $1/roll; slides
-  (mounted) $2/roll. Scan-only prices are for uncut rolls; cut rolls are
-  $5 more ($15 low / $30 high, 220: $30/$40); single frames $2 each.
-  220 scan-only: low res $20, high res $30 (uncut). FTP via WeTransfer at
-  no extra cost; scans are burned to CD unless a USB is provided. Push/
-  pull -2 to +2 stops at $1/stop.
+notes:
+  - >-
+    All film processed on a Refrema dip-and-dunk machine with full battery
+    backup; B&W uses Kodak Xtol; E-6 processed standard without a color dye;
+    cross-processing at no extra charge. Also processes 220 ($12) and takes
+    sheet film to 11x14. Turnaround: process+prints+scan bundles 24-36 hrs
+    Mon-Fri (recorded as 1d); scanning 48 hrs. Cut & sleeve $1/roll; slides
+    (mounted) $2/roll. Scan-only prices are for uncut rolls; cut rolls are
+    $5 more ($15 low / $30 high, 220: $30/$40); single frames $2 each.
+    220 scan-only: low res $20, high res $30 (uncut). FTP via WeTransfer at
+    no extra cost; scans are burned to CD unless a USB is provided. Push/
+    pull -2 to +2 stops at $1/stop.
 
 prices_as_of:
   date: 2026-12-08

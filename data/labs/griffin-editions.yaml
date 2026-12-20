@@ -16,14 +16,15 @@ locations:
     lat: 40.6746112
     lng: -73.9847004
     phone: "+12129651845"
-notes: >-
-  Hand B&W film processing with all available developers; 35mm, 120 and
-  220 ($16/roll) roll film and sheet film up to 8x10. Push/pull +$1 per
-  stop; developer test clip $8; analog contact sheet $15. Negatives are
-  only guaranteed storage for 30 days, then disposed of; scans stored up
-  to 3 years (resending after 3 months carries an archive fee). Scanning
-  is quote-based - no published scan prices. A fine-art printing lab
-  (darkrooms, large-format inkjet) working with artists and galleries.
+notes:
+  - >-
+    Hand B&W film processing with all available developers; 35mm, 120 and
+    220 ($16/roll) roll film and sheet film up to 8x10. Push/pull +$1 per
+    stop; developer test clip $8; analog contact sheet $15. Negatives are
+    only guaranteed storage for 30 days, then disposed of; scans stored up
+    to 3 years (resending after 3 months carries an archive fee). Scanning
+    is quote-based - no published scan prices. A fine-art printing lab
+    (darkrooms, large-format inkjet) working with artists and galleries.
 
 prices_as_of:
   date: 2026-12-08

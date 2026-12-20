@@ -120,8 +120,10 @@ specialty_scans:
     price: 5
     output: 40 MB
   notes: Notion listed the $5 per-frame 40 MB scan for C-41 and B&W alike.
-notes: Scan price includes dev? Medium scan is 25mb. High is 40mb, priced per frame. 120 pricing is for
-  6x4.5, 6x6, 6x7. $5 fee for e-mail delivery.
+notes:
+  - >-
+    Scan price includes dev? Medium scan is 25mb. High is 40mb, priced per frame. 120 pricing is for
+    6x4.5, 6x6, 6x7. $5 fee for e-mail delivery.
 prices_as_of:
   date: 2024-10-28
   source:

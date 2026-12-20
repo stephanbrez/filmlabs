@@ -42,13 +42,14 @@ roll_scans:
   resolution:
     not_published: "hi-res scans; no dimensions published (price list is an image)"
   price: 28
-notes: >-
-  Print-focused custom lab (second phone 917-608-9724). Film services are
-  35mm combos only (price list is an image; scan sizes not published):
-  dev + 4x6 prints $18; dev + hi-res scans $18; dev + prints & scans $28.
-  Not responsible for jobs left over 30 days; pickup only unless shipping
-  added. Mini-lab prints tiered by quantity (4x6 from $2.50 down to $0.75
-  at 101+; 5x7 from $3.00 to $1.25).
+notes:
+  - >-
+    Print-focused custom lab (second phone 917-608-9724). Film services are
+    35mm combos only (price list is an image; scan sizes not published):
+    dev + 4x6 prints $18; dev + hi-res scans $18; dev + prints & scans $28.
+    Not responsible for jobs left over 30 days; pickup only unless shipping
+    added. Mini-lab prints tiered by quantity (4x6 from $2.50 down to $0.75
+    at 101+; 5x7 from $3.00 to $1.25).
 
 prices_as_of:
   date: 2026-12-08

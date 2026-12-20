@@ -611,7 +611,8 @@ locations:
     hours_verified: 2026-12-05
 delivery: [download, email, usb]  # download | email | usb | cd | ftp
 minimum_charge: 20                # optional, per order
-notes: Cash only.
+notes:
+  - Cash only.
 
 # Shorthand prices (a bare number) take this date and source.
 prices_as_of:
@@ -737,6 +738,8 @@ processing_equipment: [refrema-dip-dunk]
   size; it replaces the option's `resolution` for that variant.
 - **Price readings** are listed newest first. The newest is the current
   price; the newest date across a lab is its "last verified" date.
+- **Lab `notes`** is a list of short strings, one bullet each. Per-scan
+  and sheet-film notes are still plain strings.
 - **`resolution`** (required on every roll scan, on the option or on every
   variant) records the size **exactly as the lab publishes it, in the
   lab's own units**; never convert it by hand (`derive` does, 6.5.2). It

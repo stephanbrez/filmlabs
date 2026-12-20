@@ -82,6 +82,7 @@ def test_lab_pages_show_facts_as_text(built: Path) -> None:
     for page in html_files(built):
         if page.parts[-3] == "labs":
             assert not re.search(r"Rule:\s*[SD]\d", page.read_text(encoding="utf-8")), page
+    assert "Notes" in plain
 
 
 def test_lab_page_row_order_is_consistent_across_frame_sizes(built: Path) -> None:

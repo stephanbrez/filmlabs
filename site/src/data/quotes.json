@@ -2412,24 +2412,24 @@
         "scanLabel": "Processing + standard JPEG scans"
       },
       "35mm|any|c41|full-detail": {
-        "canDo": false,
-        "total": null,
-        "kind": "exact",
-        "devUnknown": false,
-        "dev": 7.99,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
-      },
-      "35mm|any|c41|biggest": {
         "canDo": true,
-        "total": 14.99,
+        "total": 24.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Processing + standard JPEG scans"
+        "scanLabel": "Processing + hi-res JPEG scans"
+      },
+      "35mm|any|c41|biggest": {
+        "canDo": true,
+        "total": 30.99,
+        "kind": "exact",
+        "devUnknown": false,
+        "dev": 7.99,
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Processing + hi-res TIFF scans"
       },
       "35mm|any|c41|prints-4x6": {
         "canDo": true,
@@ -2452,24 +2452,24 @@
         "scanLabel": "Processing + standard JPEG scans"
       },
       "35mm|any|c41|prints-8x10": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 24.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.99,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Processing + hi-res JPEG scans"
       },
       "35mm|any|c41|prints-11x14": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 24.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.99,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Processing + hi-res JPEG scans"
       },
       "35mm|any|c41|prints-16x20": {
         "canDo": false,
@@ -2532,24 +2532,24 @@
         "scanLabel": "Processing + standard JPEG scans"
       },
       "35mm|any|bw|full-detail": {
-        "canDo": false,
-        "total": null,
-        "kind": "exact",
-        "devUnknown": false,
-        "dev": 8.99,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
-      },
-      "35mm|any|bw|biggest": {
         "canDo": true,
-        "total": 19.99,
+        "total": 29.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Processing + standard JPEG scans"
+        "scanLabel": "Processing + hi-res JPEG scans"
+      },
+      "35mm|any|bw|biggest": {
+        "canDo": true,
+        "total": 35.99,
+        "kind": "exact",
+        "devUnknown": false,
+        "dev": 8.99,
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Processing + hi-res TIFF scans"
       },
       "35mm|any|bw|prints-4x6": {
         "canDo": true,
@@ -2572,24 +2572,24 @@
         "scanLabel": "Processing + standard JPEG scans"
       },
       "35mm|any|bw|prints-8x10": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 29.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.99,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Processing + hi-res JPEG scans"
       },
       "35mm|any|bw|prints-11x14": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 29.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.99,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Processing + hi-res JPEG scans"
       },
       "35mm|any|bw|prints-16x20": {
         "canDo": false,
@@ -2652,24 +2652,24 @@
         "scanLabel": "Processing + standard JPEG scans"
       },
       "35mm|any|e6|full-detail": {
-        "canDo": false,
-        "total": null,
-        "kind": "exact",
-        "devUnknown": false,
-        "dev": 14.99,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
-      },
-      "35mm|any|e6|biggest": {
         "canDo": true,
-        "total": 22.99,
+        "total": 32.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 14.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Processing + standard JPEG scans"
+        "scanLabel": "Processing + hi-res JPEG scans"
+      },
+      "35mm|any|e6|biggest": {
+        "canDo": true,
+        "total": 38.99,
+        "kind": "exact",
+        "devUnknown": false,
+        "dev": 14.99,
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Processing + hi-res TIFF scans"
       },
       "35mm|any|e6|prints-4x6": {
         "canDo": true,
@@ -2692,24 +2692,24 @@
         "scanLabel": "Processing + standard JPEG scans"
       },
       "35mm|any|e6|prints-8x10": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 32.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 14.99,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Processing + hi-res JPEG scans"
       },
       "35mm|any|e6|prints-11x14": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 32.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 14.99,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Processing + hi-res JPEG scans"
       },
       "35mm|any|e6|prints-16x20": {
         "canDo": false,
@@ -3182,14 +3182,14 @@
         "scanLabel": "Processing + standard JPEG scans"
       },
       "120|645|c41|prints-11x14": {
-        "canDo": true,
-        "total": 15.99,
+        "canDo": false,
+        "total": null,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.99,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Processing + standard JPEG scans"
+        "path": null,
+        "implied": false,
+        "scanLabel": null
       },
       "120|645|c41|prints-16x20": {
         "canDo": false,
@@ -3302,14 +3302,14 @@
         "scanLabel": "Processing + standard JPEG scans"
       },
       "120|645|bw|prints-11x14": {
-        "canDo": true,
-        "total": 20.99,
+        "canDo": false,
+        "total": null,
         "kind": "exact",
         "devUnknown": false,
         "dev": 9.99,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Processing + standard JPEG scans"
+        "path": null,
+        "implied": false,
+        "scanLabel": null
       },
       "120|645|bw|prints-16x20": {
         "canDo": false,
@@ -3422,14 +3422,14 @@
         "scanLabel": "Processing + standard JPEG scans"
       },
       "120|645|e6|prints-11x14": {
-        "canDo": true,
-        "total": 24.99,
+        "canDo": false,
+        "total": null,
         "kind": "exact",
         "devUnknown": false,
         "dev": 16.99,
-        "path": "bundle",
-        "implied": true,
-        "scanLabel": "Processing + standard JPEG scans"
+        "path": null,
+        "implied": false,
+        "scanLabel": null
       },
       "120|645|e6|prints-16x20": {
         "canDo": false,

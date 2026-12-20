@@ -19,7 +19,7 @@ Migrated 21 labs from `data/snapshots/notion-labs-2024.yaml` on 2026-12-05, foll
 | Exposure Therapy | reviewed 2026-12-08 | hand-maintained | see data/labs/ (migration no longer regenerates it) |
 | NYC Film Lab | reviewed 2026-12-08 | hand-maintained | see data/labs/ (migration no longer regenerates it) |
 | Pro Image | reviewed 2026-12-08 | hand-maintained | see data/labs/ (migration no longer regenerates it) |
-| Accurate Photo | reviewed 2026-12-08 | hand-maintained | see data/labs/ (migration no longer regenerates it) |
+| Accurate Photo | manually verified 2026-12-19 | hand-maintained | Added phone, hours, delivery, turnaround fixes, per-frame 120 sizes, TIFF/CD-USB add-ons, hi-res options, grouped notes. |
 | Photodom | reviewed 2026-12-08 | hand-maintained | see data/labs/ (migration no longer regenerates it) |
 | The Film Lab by Contact Photo | reviewed 2026-12-08 | hand-maintained | see data/labs/ (migration no longer regenerates it) |
 | Kubus Photo | reviewed 2026-12-08 | hand-maintained | see data/labs/ (migration no longer regenerates it) |

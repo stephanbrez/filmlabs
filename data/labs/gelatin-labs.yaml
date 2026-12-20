@@ -19,20 +19,21 @@ locations:
     lng: -73.9904404
     phone: "+19295151235"
 delivery: [download]
-notes: >-
-  Family-run (father and son) since 2018; scans on Noritsu and Fuji
-  Frontier with the lab's "GelForm" look profiles. Develops 35mm, 120,
-  220, 110, APS, large format and disposables in C-41, B&W, E-6 and
-  ECN-2 (E-6 and ECN-2 at the mail-in lab, up to one month turnaround).
-  Develop-only is offered but not priced on the site. Fast Pass is
-  guaranteed 1-3 business days for C-41; flexible service runs about
-  5-10 business days for C-41 and 8-14 for B&W. Mail-in specs: Casual
-  8-bit JPEG ~5 MB at 3130x2075; Pro 16-bit TIFF ~39 MB; ProPlus 8-bit
-  archive TIFF up to 5444x3649 on the Frontiers; SuperPro 16-bit TIFF
-  ~183 MB at 6774x4492. Loyalty: every 13th roll free. Prints and
-  contact sheets are not included in Fast Pass. Returns negatives by
-  mail; NYC drop-off partners at Dashwood Books (33 Bond St) and Peak
-  Design (241 Lafayette St).
+notes:
+  - >-
+    Family-run (father and son) since 2018; scans on Noritsu and Fuji
+    Frontier with the lab's "GelForm" look profiles. Develops 35mm, 120,
+    220, 110, APS, large format and disposables in C-41, B&W, E-6 and
+    ECN-2 (E-6 and ECN-2 at the mail-in lab, up to one month turnaround).
+    Develop-only is offered but not priced on the site. Fast Pass is
+    guaranteed 1-3 business days for C-41; flexible service runs about
+    5-10 business days for C-41 and 8-14 for B&W. Mail-in specs: Casual
+    8-bit JPEG ~5 MB at 3130x2075; Pro 16-bit TIFF ~39 MB; ProPlus 8-bit
+    archive TIFF up to 5444x3649 on the Frontiers; SuperPro 16-bit TIFF
+    ~183 MB at 6774x4492. Loyalty: every 13th roll free. Prints and
+    contact sheets are not included in Fast Pass. Returns negatives by
+    mail; NYC drop-off partners at Dashwood Books (33 Bond St) and Peak
+    Design (241 Lafayette St).
 
 prices_as_of:
   date: 2026-12-08

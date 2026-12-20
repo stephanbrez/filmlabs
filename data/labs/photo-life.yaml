@@ -81,7 +81,8 @@ roll_scans:
         processes:
           - bw
         price: 13
-notes: Unknown TIFF size
+notes:
+  - Unknown TIFF size
 prices_as_of:
   date: 2024-10-19
   source:

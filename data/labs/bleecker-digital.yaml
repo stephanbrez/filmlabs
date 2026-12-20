@@ -19,14 +19,15 @@ locations:
     lng: -73.9971205
     phone: "+12122544345"
 delivery: [download]
-notes: >-
-  All films processed on Refrema dip & dunk machines. Scans arrive via
-  WeTransfer or Hightail at no extra charge; negative sleeving is charged
-  extra (Cut & Page Archival Preservers $2.99 with developing, $1.99 with
-  scan bundles). Half-frame cameras: add $5 for 2-in-1 scans, $9.99 for
-  single frames. Prints (glossy or luster) are an add-on ($9.99). Negatives
-  unclaimed for more than 30 days are not recoverable. The site's "45MB to
-  48MB" TIFF tier is recorded at 45 MB.
+notes:
+  - >-
+    All films processed on Refrema dip & dunk machines. Scans arrive via
+    WeTransfer or Hightail at no extra charge; negative sleeving is charged
+    extra (Cut & Page Archival Preservers $2.99 with developing, $1.99 with
+    scan bundles). Half-frame cameras: add $5 for 2-in-1 scans, $9.99 for
+    single frames. Prints (glossy or luster) are an add-on ($9.99). Negatives
+    unclaimed for more than 30 days are not recoverable. The site's "45MB to
+    48MB" TIFF tier is recorded at 45 MB.
 
 prices_as_of:
   date: 2026-12-08

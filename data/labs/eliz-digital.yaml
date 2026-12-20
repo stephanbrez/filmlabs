@@ -104,7 +104,8 @@ roll_scans:
       - processes:
           - bw
         price: 27
-notes: Cash only, tax included.
+notes:
+  - Cash only, tax included.
 processing_equipment:
 - noritsu-v30
 prices_as_of:

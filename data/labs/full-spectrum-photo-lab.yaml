@@ -15,20 +15,21 @@ locations:
     hours: "Mo-Su 11:00-19:00"
     hours_verified: 2026-12-08
 delivery: [download]
-notes: >-
-  Dev & scan tiers below include developing; scan-only is $4 less per
-  roll than the matching tier (the site states a flat -$4). B&W
-  developing adds $2 per roll (reflected in the B&W prices). Push/pull
-  +$5 per roll: push +2 with no minimum, otherwise 5-roll minimum of the
-  same stock. 4x6 print sets +$12 (24 exp) / +$14 (36 exp). Disposable
-  camera dev + medium scan + 4x6 prints $25. GFX 200 MP pixel-shift
-  scans $15 per frame. They accommodate E-6 (Jobo processor, Kodak E-6
-  chemistry), cross processing and bleach bypass as special orders
-  (prices on request); ECN-2 no longer processed. Negatives are held 8
-  weeks after file delivery. C-41 runs on a Fuji FP 360B AL minilab with
-  Fuji C-16FA chemistry; B&W on a Jobo processor with Jobo Alpha
-  developer. Scanners: Noritsu HS-1800 (main), Noritsu LS-600 (35mm
-  backup), Fuji GFX 100 mirrorless for odd formats and full-bleed scans.
+notes:
+  - >-
+    Dev & scan tiers below include developing; scan-only is $4 less per
+    roll than the matching tier (the site states a flat -$4). B&W
+    developing adds $2 per roll (reflected in the B&W prices). Push/pull
+    +$5 per roll: push +2 with no minimum, otherwise 5-roll minimum of the
+    same stock. 4x6 print sets +$12 (24 exp) / +$14 (36 exp). Disposable
+    camera dev + medium scan + 4x6 prints $25. GFX 200 MP pixel-shift
+    scans $15 per frame. They accommodate E-6 (Jobo processor, Kodak E-6
+    chemistry), cross processing and bleach bypass as special orders
+    (prices on request); ECN-2 no longer processed. Negatives are held 8
+    weeks after file delivery. C-41 runs on a Fuji FP 360B AL minilab with
+    Fuji C-16FA chemistry; B&W on a Jobo processor with Jobo Alpha
+    developer. Scanners: Noritsu HS-1800 (main), Noritsu LS-600 (35mm
+    backup), Fuji GFX 100 mirrorless for odd formats and full-bleed scans.
 
 prices_as_of:
   date: 2026-12-08
