@@ -24,7 +24,7 @@ Migrated 21 labs from `data/snapshots/notion-labs-2024.yaml` on 2026-12-05, foll
 | The Film Lab by Contact Photo | reviewed 2026-12-08 | hand-maintained | see data/labs/ (migration no longer regenerates it) |
 | Kubus Photo | reviewed 2026-12-08 | hand-maintained | see data/labs/ (migration no longer regenerates it) |
 | 5R Photo Lab | reviewed 2026-12-08 | hand-maintained | Manual price check needed: site pricing page is under construction ('call for pricing'). Contact info confirmed 2026-12-08. |
-| B&H | reviewed 2026-12-08 | hand-maintained | In-person verification needed: film-lab prices are posted in store only and were never online (imaging-services pages are gone). Prices unconfirmed. |
+| B&H | manually verified 2026-12-19 | hand-maintained | 120 scan sizes corrected and CD/DVD added to delivery (submission zEaZ1e0, 2026-12-17). |
 
 ## Notes for the review pass
 

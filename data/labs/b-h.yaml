@@ -4,10 +4,11 @@
 # docs/migration-review.md for the per-lab review state.
 # Triaged 2026-12-08: B&H posts film-lab prices in store only - they were
 # never findable online, and the old imaging-services pages are gone from
-# bhphotovideo.com. In-person verification needed; prices below are the
-# 2024 Notion readings, unconfirmed.
+# bhphotovideo.com.
+# Manually verified 2026-12-19: 120 scan sizes corrected and CD/DVD added
+# to delivery, from submission zEaZ1e0 (2026-12-17).
 name: B&H
-status: unverified
+status: open
 website: https://www.bhphotovideo.com/
 locations:
 - address: 420 9th Avenue, New York, NY 10001
@@ -17,6 +18,7 @@ locations:
 delivery:
 - usb
 - email
+- cd
 developing:
 - format: 35mm
   process: c41
@@ -161,6 +163,10 @@ roll_scans:
     processes:
     - c41
     - bw
+    resolution:
+      pixels:
+      - 2040
+      - 2080
     price:
     - amount: 21.99
       date: 2026-12-17
@@ -176,6 +182,10 @@ roll_scans:
     - '120'
     processes:
     - e6
+    resolution:
+      pixels:
+      - 2040
+      - 2080
     price:
     - amount: 26.99
       date: 2026-12-17
@@ -308,6 +318,10 @@ roll_scans:
     processes:
     - c41
     - bw
+    resolution:
+      pixels:
+      - 4760
+      - 4832
     price:
     - amount: 36.99
       date: 2026-12-17
@@ -323,6 +337,10 @@ roll_scans:
     - '120'
     processes:
     - e6
+    resolution:
+      pixels:
+      - 4760
+      - 4832
     price:
     - amount: 41.99
       date: 2026-12-17
@@ -370,7 +388,7 @@ roll_scans:
         type: price_list
         submission: zEaZ1e0
 notes: >-
-  Film-lab prices are posted in store, not online; confirm by visiting the SuperStore (film services were previously on imaging-services pages that are no longer on the site). Scans are JPEG; $5 fee for TIFF. Push/pull $2 per stop; Printfile negative sleeving $1.75.
+  Film-lab prices are posted in store, not online (film services were previously on imaging-services pages that are no longer on the site). Scans are JPEG; $5 fee for TIFF. Push/pull $2 per stop; Printfile negative sleeving $1.75.
 prices_as_of:
   date: 2024-10-28
   source:

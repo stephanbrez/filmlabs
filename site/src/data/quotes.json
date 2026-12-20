@@ -5685,13 +5685,13 @@
       },
       "120|6x6|c41|prints-5x7": {
         "canDo": true,
-        "total": 36.99,
+        "total": 21.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 10.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Grand"
+        "scanLabel": "Moderate"
       },
       "120|6x6|c41|prints-8x10": {
         "canDo": true,
@@ -5704,14 +5704,14 @@
         "scanLabel": "Grand"
       },
       "120|6x6|c41|prints-11x14": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 36.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 10.99,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Grand"
       },
       "120|6x6|c41|prints-16x20": {
         "canDo": false,
@@ -5805,13 +5805,13 @@
       },
       "120|6x6|bw|prints-5x7": {
         "canDo": true,
-        "total": 36.99,
+        "total": 21.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 10.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Grand"
+        "scanLabel": "Moderate"
       },
       "120|6x6|bw|prints-8x10": {
         "canDo": true,
@@ -5824,14 +5824,14 @@
         "scanLabel": "Grand"
       },
       "120|6x6|bw|prints-11x14": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 36.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 10.99,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Grand"
       },
       "120|6x6|bw|prints-16x20": {
         "canDo": false,
@@ -5925,13 +5925,13 @@
       },
       "120|6x6|e6|prints-5x7": {
         "canDo": true,
-        "total": 41.99,
+        "total": 26.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 15.99,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Grand"
+        "scanLabel": "Moderate"
       },
       "120|6x6|e6|prints-8x10": {
         "canDo": true,
@@ -5944,14 +5944,14 @@
         "scanLabel": "Grand"
       },
       "120|6x6|e6|prints-11x14": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 41.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 15.99,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Grand"
       },
       "120|6x6|e6|prints-16x20": {
         "canDo": false,
@@ -6064,14 +6064,14 @@
         "scanLabel": "Grand"
       },
       "120|6x7|c41|prints-11x14": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 36.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 10.99,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Grand"
       },
       "120|6x7|c41|prints-16x20": {
         "canDo": false,
@@ -6184,14 +6184,14 @@
         "scanLabel": "Grand"
       },
       "120|6x7|bw|prints-11x14": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 36.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 10.99,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Grand"
       },
       "120|6x7|bw|prints-16x20": {
         "canDo": false,
@@ -6304,14 +6304,14 @@
         "scanLabel": "Grand"
       },
       "120|6x7|e6|prints-11x14": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 41.99,
         "kind": "exact",
         "devUnknown": false,
         "dev": 15.99,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Grand"
       },
       "120|6x7|e6|prints-16x20": {
         "canDo": false,
