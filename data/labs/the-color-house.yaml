@@ -16,13 +16,14 @@ locations:
     lng: -73.9985402
     phone: "+12124317100"
 delivery: [ftp, download]
-notes: >-
-  E-6 runs in a dip-and-dunk processor with a 3-hour standard turnaround;
-  rush processing available. Push/pull: C-41 $1 (up to 1 stop), B&W and E-6
-  $2 per stop. 220 developing: C-41/B&W $14.65, E-6 $21.65. The drum-scan
-  page lists "up to 300 MB" twice ($150 and $225) without explaining the
-  difference - confirm at the next price check. The site carries injected
-  spam links in its footer; content pages look otherwise maintained.
+notes:
+  - >-
+    E-6 runs in a dip-and-dunk processor with a 3-hour standard turnaround;
+    rush processing available. Push/pull: C-41 $1 (up to 1 stop), B&W and E-6
+    $2 per stop. 220 developing: C-41/B&W $14.65, E-6 $21.65. The drum-scan
+    page lists "up to 300 MB" twice ($150 and $225) without explaining the
+    difference - confirm at the next price check. The site carries injected
+    spam links in its footer; content pages look otherwise maintained.
 
 prices_as_of:
   date: 2026-12-08

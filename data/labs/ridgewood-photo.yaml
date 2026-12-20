@@ -16,9 +16,10 @@ locations:
     phone: "+17183817477"
     hours: "Mo-Sa 10:00-20:00; Su off"
     hours_verified: 2026-12-08
-notes: >-
-  Neighborhood shop on Myrtle Ave in Ridgewood, Queens - first lab in
-  our data outside Brooklyn/Manhattan. Their site advertises print
-  products only and their online store subdomain is dead; whether they
-  still develop film is unconfirmed (site owner will verify in person).
-  Contact details and hours are from their own site (2026-12-08).
+notes:
+  - >-
+    Neighborhood shop on Myrtle Ave in Ridgewood, Queens - first lab in
+    our data outside Brooklyn/Manhattan. Their site advertises print
+    products only and their online store subdomain is dead; whether they
+    still develop film is unconfirmed (site owner will verify in person).
+    Contact details and hours are from their own site (2026-12-08).

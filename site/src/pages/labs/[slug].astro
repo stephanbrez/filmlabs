@@ -64,6 +64,13 @@ const SOURCE_LABEL: Record<string, string> = {
 };
 
 const equipmentName = (id: string) => equipment.find((e) => e.id === id)?.name ?? id;
+const labEquipment = [
+  ...new Set([
+    ...lab.processing_equipment,
+    ...lab.roll_scans.flatMap((s) => (s.scanner ? [s.scanner] : [])),
+    ...lab.specialty_scans.flatMap((s) => (s.scanner ? [s.scanner] : [])),
+  ]),
+];
 
 function sourceTitle(readings: PriceReading[]): string | undefined {
   const r = readings[0];
@@ -617,8 +624,8 @@ const directionsHrefs = lab.locations.map((loc) => {
       <div class="info-card">
         <h3>Equipment &amp; delivery</h3>
         <p>
-          {lab.processing_equipment.length
-            ? lab.processing_equipment.map(equipmentName).join(", ")
+          {labEquipment.length
+            ? labEquipment.map((id) => equipmentName(id)).join(", ")
             : "No equipment listed"}
         </p>
         <p class="meta">
@@ -627,10 +634,12 @@ const directionsHrefs = lab.locations.map((loc) => {
       </div>
     </div>
 
-    {lab.notes ? (
+    {lab.notes?.length ? (
       <div class="info-card notes-card">
         <h3>Notes</h3>
-        <p>{lab.notes}</p>
+        <ul>
+          {lab.notes.map((note) => <li>{note}</li>)}
+        </ul>
       </div>
     ) : null}
 

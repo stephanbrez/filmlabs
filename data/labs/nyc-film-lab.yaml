@@ -12,14 +12,16 @@ locations:
   lng: -73.9619084
 delivery:
 - download
-notes: 'Full-service analog lab (also runs LA Film Lab). Turnaround: C-41/B&W up to 2 days, E-6/ECN-2
-  up to 7 days. Lab scans on a Noritsu HS-1800 (JPEG ~2200 DPI/6 MP at 35mm; X-Large 16-bit TIFF ~4800
-  DPI/30 MP); half-frame and panoramic supported. Pro Camera scans on a Fujifilm GFX 100S (100 MP sensor,
-  High-CRI LED), turnaround up to 7 days, priced per full roll. Flatbed scans 4x5 $25, 5x7 $30, 8x10 $42.50
-  scan-only (add $20 per sheet during processing; reflective work custom quote). Drum scans wet-mounted,
-  from $45/scan (645, 4000 DPI, 8-bit). Extras: push/ pull +$3 any level; uncut & boxed +$0.50 per roll;
-  cut & sleeve +$4.50; minilab prints +$12.75 per roll; sheet film 5x7/8x10 +$1 surcharge. 24/7 drop box
-  at Starr Street; mail-in available.'
+notes:
+  - >-
+    Full-service analog lab (also runs LA Film Lab). Turnaround: C-41/B&W up to 2 days, E-6/ECN-2
+    up to 7 days. Lab scans on a Noritsu HS-1800 (JPEG ~2200 DPI/6 MP at 35mm; X-Large 16-bit TIFF ~4800
+    DPI/30 MP); half-frame and panoramic supported. Pro Camera scans on a Fujifilm GFX 100S (100 MP sensor,
+    High-CRI LED), turnaround up to 7 days, priced per full roll. Flatbed scans 4x5 $25, 5x7 $30, 8x10 $42.50
+    scan-only (add $20 per sheet during processing; reflective work custom quote). Drum scans wet-mounted,
+    from $45/scan (645, 4000 DPI, 8-bit). Extras: push/ pull +$3 any level; uncut & boxed +$0.50 per roll;
+    cut & sleeve +$4.50; minilab prints +$12.75 per roll; sheet film 5x7/8x10 +$1 surcharge. 24/7 drop box
+    at Starr Street; mail-in available.
 prices_as_of:
   date: &id001 2026-12-08
   source:

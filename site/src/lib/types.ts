@@ -138,7 +138,7 @@ export interface Lab {
   locations: LabLocation[];
   delivery: DeliveryMethod[];
   minimum_charge?: number | null;
-  notes?: string | null;
+  notes?: string[] | null;
   prices_as_of?: PricesAsOf | null;
   developing: Developing[];
   roll_scans: RollScan[];

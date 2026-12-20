@@ -18,22 +18,23 @@ locations:
     hours: "Mo-Sa 09:00-19:00"
     hours_verified: 2026-12-08
 delivery: [email, usb]
-notes: >-
-  In Williamsburg since 1994; no email support ("please call"). Instagram
-  @kubusphoto. Turnaround: standard 4-6 business days (recorded as 6d);
-  rush same-day/next-day for +50% of the order subtotal. Standard scans go
-  to email or USB (bring your own USB or buy a 4GB drive for $5.99; email
-  links stay active 30 days, then prints and negatives are disposed of).
-  Half-frame scans +$3.99/roll, half-frame prints +$3.99/set/roll. Push/
-  pull on B&W only (+$2.99/roll); 3200 ISO developing $12.99/roll; empty
-  or overexposed rolls are charged developing only. Prints add-on: 4x6
-  sets +$11.99 (1 set) / +$18.99 (2 sets) per roll, about 67% off reprint
-  prices. Cross-processes E-6 slide film in C-41 chemistry (not traditional
-  E-6); cannot process ECN-2. Also develops disposable cameras; passport
-  photos in store. 3.5% cash discount is built into all prices; sales tax
-  not included. Scans are Noritsu HS-1800 only, up to 30.4 MP
-  (6774x4492); standard is 6.5 MP (3130x2075). The slide's 8-bit/16-bit
-  labels are per channel, stored as 24/48 total.
+notes:
+  - >-
+    In Williamsburg since 1994; no email support ("please call"). Instagram
+    @kubusphoto. Turnaround: standard 4-6 business days (recorded as 6d);
+    rush same-day/next-day for +50% of the order subtotal. Standard scans go
+    to email or USB (bring your own USB or buy a 4GB drive for $5.99; email
+    links stay active 30 days, then prints and negatives are disposed of).
+    Half-frame scans +$3.99/roll, half-frame prints +$3.99/set/roll. Push/
+    pull on B&W only (+$2.99/roll); 3200 ISO developing $12.99/roll; empty
+    or overexposed rolls are charged developing only. Prints add-on: 4x6
+    sets +$11.99 (1 set) / +$18.99 (2 sets) per roll, about 67% off reprint
+    prices. Cross-processes E-6 slide film in C-41 chemistry (not traditional
+    E-6); cannot process ECN-2. Also develops disposable cameras; passport
+    photos in store. 3.5% cash discount is built into all prices; sales tax
+    not included. Scans are Noritsu HS-1800 only, up to 30.4 MP
+    (6774x4492); standard is 6.5 MP (3130x2075). The slide's 8-bit/16-bit
+    labels are per channel, stored as 24/48 total.
 
 prices_as_of:
   date: 2026-12-08

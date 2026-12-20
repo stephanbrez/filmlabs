@@ -23,18 +23,19 @@ locations:
     hours: "Tu-Fr 12:00-18:30; Sa-Su 12:00-17:00"
     hours_verified: 2026-12-08
 delivery: [email]
-notes: >-
-  Mail-in lab (free UPS label with every order) with in-person drop-off.
-  Formerly listed as Contact Photo. Turnaround: C-41 and B&W 2-3 business
-  days (recorded as 3d), E-6 5-7 days (recorded as 7d); rush 1 business day
-  for C-41/B&W at $5-10 per roll. Develop-only base price is No Sleeve;
-  continuous sleeve +$0.50, cut & sleeve +$3.00. Develop+scan prices are
-  the default variant (continuous sleeve, no push): no sleeve -$0.50,
-  destroy negatives -$0.75, cut & sleeve +$2.50, push +$1 per stop. Also
-  processes 110, APS and large format, and disposable cameras. The footer
-  says open Monday-Friday but the FAQ's hours answer says Tuesday-Friday.
-  Scans: Standard JPEG up to 3000x2000, High Resolution JPEG up to 6000x4000,
-  TIFF 8-bit up to 6000x4000.
+notes:
+  - >-
+    Mail-in lab (free UPS label with every order) with in-person drop-off.
+    Formerly listed as Contact Photo. Turnaround: C-41 and B&W 2-3 business
+    days (recorded as 3d), E-6 5-7 days (recorded as 7d); rush 1 business day
+    for C-41/B&W at $5-10 per roll. Develop-only base price is No Sleeve;
+    continuous sleeve +$0.50, cut & sleeve +$3.00. Develop+scan prices are
+    the default variant (continuous sleeve, no push): no sleeve -$0.50,
+    destroy negatives -$0.75, cut & sleeve +$2.50, push +$1 per stop. Also
+    processes 110, APS and large format, and disposable cameras. The footer
+    says open Monday-Friday but the FAQ's hours answer says Tuesday-Friday.
+    Scans: Standard JPEG up to 3000x2000, High Resolution JPEG up to 6000x4000,
+    TIFF 8-bit up to 6000x4000.
 
 prices_as_of:
   date: 2026-12-08

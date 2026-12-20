@@ -322,7 +322,7 @@ class Lab(StrictModel):
     locations: list[Location] = Field(min_length=1)
     delivery: list[DeliveryMethod] = []
     minimum_charge: Money | None = None
-    notes: str | None = None
+    notes: list[str] | None = None
     prices_as_of: PricesAsOf | None = None
     developing: list[Developing] = []
     roll_scans: list[RollScan] = []

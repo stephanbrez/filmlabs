@@ -387,8 +387,9 @@ roll_scans:
       source:
         type: price_list
         submission: zEaZ1e0
-notes: >-
-  Film-lab prices are posted in store, not online (film services were previously on imaging-services pages that are no longer on the site). Scans are JPEG; $5 fee for TIFF. Push/pull $2 per stop; Printfile negative sleeving $1.75.
+notes:
+  - >-
+    Film-lab prices are posted in store, not online (film services were previously on imaging-services pages that are no longer on the site). Scans are JPEG; $5 fee for TIFF. Push/pull $2 per stop; Printfile negative sleeving $1.75.
 prices_as_of:
   date: 2024-10-28
   source:

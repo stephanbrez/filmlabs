@@ -23,20 +23,21 @@ locations:
     hours: "Mo-Fr 10:00-18:00; Sa 11:00-17:00; Su off"
     hours_verified: 2026-12-08
 delivery: [download]
-notes: >-
-  Turnaround: dev only 1 day, dev + scan or contact 2 days, + prints 3
-  days (rush by email). 10 MB scans are 300 ppi sRGB JPEGs; 20 MB and up
-  are 300 ppi AdobeRGB TIFFs. Dev + contact: $25 (35/120 C-41), $31 (B&W);
-  contact only $16; enlarged contacts 16x20 $50, 20x24 $70 (fiber +50%).
-  220: dev $14/$21, dev + scan $35-57/$39-60, dev + contact $44/$48.
-  4x5 dev + scan: $10-$29 (C-41), $13-$32 (B&W); 8x10: $19-$40 (C-41),
-  $27-$45 (B&W); 4x5 dev + contact depends on sheets (max 4 frames).
-  Extras: push/pull <1.5 stops $1, >1.5 stops $2; clip test $5; special ID
-  $2; cut & sleeve $2 + $1 PrintFile; special B&W developer $8; roll scan
-  custom color $75/hr; half-frame individual scans +100%. Mini-lab prints
-  (set per roll): 4x4/4x6 $7, 5x5/5x7 $12. Discounts (not combinable):
-  -10% discard film, -20% 7-day turnaround. Mail-in service $7 one-way /
-  $14 round trip. Negatives left over 45 days are considered abandoned.
+notes:
+  - >-
+    Turnaround: dev only 1 day, dev + scan or contact 2 days, + prints 3
+    days (rush by email). 10 MB scans are 300 ppi sRGB JPEGs; 20 MB and up
+    are 300 ppi AdobeRGB TIFFs. Dev + contact: $25 (35/120 C-41), $31 (B&W);
+    contact only $16; enlarged contacts 16x20 $50, 20x24 $70 (fiber +50%).
+    220: dev $14/$21, dev + scan $35-57/$39-60, dev + contact $44/$48.
+    4x5 dev + scan: $10-$29 (C-41), $13-$32 (B&W); 8x10: $19-$40 (C-41),
+    $27-$45 (B&W); 4x5 dev + contact depends on sheets (max 4 frames).
+    Extras: push/pull <1.5 stops $1, >1.5 stops $2; clip test $5; special ID
+    $2; cut & sleeve $2 + $1 PrintFile; special B&W developer $8; roll scan
+    custom color $75/hr; half-frame individual scans +100%. Mini-lab prints
+    (set per roll): 4x4/4x6 $7, 5x5/5x7 $12. Discounts (not combinable):
+    -10% discard film, -20% 7-day turnaround. Mail-in service $7 one-way /
+    $14 round trip. Negatives left over 45 days are considered abandoned.
 
 prices_as_of:
   date: 2026-12-08

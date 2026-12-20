@@ -16,7 +16,8 @@ locations:
     hours_verified: 2026-12-01
 delivery: [download, email, usb]
 minimum_charge: 10
-notes: Cash only.
+notes:
+  - Cash only.
 
 prices_as_of:
   date: 2026-12-01

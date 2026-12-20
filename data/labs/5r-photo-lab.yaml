@@ -55,11 +55,12 @@ roll_scans:
       - processes:
           - bw
         price: 29.99
-notes: >-
-  Third-floor walk-up: ring buzzer 3R-C. Mail-in pricing by phone; the
-  site's pricing page is under construction (checked 2026-12-08). Also
-  handles 110, APS/Advantix, disposable cameras, and scanning of already-
-  developed negatives and slides. No resolution info published.
+notes:
+  - >-
+    Third-floor walk-up: ring buzzer 3R-C. Mail-in pricing by phone; the
+    site's pricing page is under construction (checked 2026-12-08). Also
+    handles 110, APS/Advantix, disposable cameras, and scanning of already-
+    developed negatives and slides. No resolution info published.
 prices_as_of:
   date: 2024-10-22
   source:

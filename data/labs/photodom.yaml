@@ -19,16 +19,17 @@ locations:
     hours: "Mo-Su 10:00-19:00"
     hours_verified: 2026-12-08
 delivery: [download]
-notes: >-
-  Film lab, camera shop, print shop and studio in Bushwick (Black-owned,
-  since 2020). Open daily 10-7. Turnaround: C-41 and B&W usually 2-3 days
-  (recorded as 3d), E-6 and ECN-2 about 7-10 days (recorded as 10d), 4x5
-  developing 7-10 days. Rush: C-41/B&W in 24 hours or less, +$10. Also
-  processes 110 film and ECN-2 motion picture stills ($15, 35mm/120).
-  Member plans take 10/20/30% off developing and scanning ($15/$30/$50 a
-  month, with $10/$20/$30 monthly lab credit). Sleeving +$0.50/roll;
-  push/pull free on B&W; mail-in label $7; negatives returned by mail $7.
-  Scans are delivered to your phone. Pay online before drop-off.
+notes:
+  - >-
+    Film lab, camera shop, print shop and studio in Bushwick (Black-owned,
+    since 2020). Open daily 10-7. Turnaround: C-41 and B&W usually 2-3 days
+    (recorded as 3d), E-6 and ECN-2 about 7-10 days (recorded as 10d), 4x5
+    developing 7-10 days. Rush: C-41/B&W in 24 hours or less, +$10. Also
+    processes 110 film and ECN-2 motion picture stills ($15, 35mm/120).
+    Member plans take 10/20/30% off developing and scanning ($15/$30/$50 a
+    month, with $10/$20/$30 monthly lab credit). Sleeving +$0.50/roll;
+    push/pull free on B&W; mail-in label $7; negatives returned by mail $7.
+    Scans are delivered to your phone. Pay online before drop-off.
 
 prices_as_of:
   date: 2026-12-08

@@ -3,12 +3,13 @@
 # (data/snapshots/notion-labs-2024.yaml); see
 # docs/migration-review.md for the per-lab review state.
 # Reviewed against the lab's price pages on 2026-12-08
-# (accuratephotoshop.com/prices_for_film_processing/). Developing prices
-# confirmed unchanged since 2026-12-05 (and vs 2024: +$1 across the board).
-# Notion's Medium scan rows ($22.99/$23.99) have no match on the site and
-# are dropped; the Low rows are the site's PROCESSING + SCANS bundles
-# (standard JPEG, Noritsu HS-1800, no sizes published) - history attached.
-# E-6 developing and E-6 bundles are new data.
+# (accuratephotoshop.com/prices_for_film_processing/). Notion's Medium
+# scan rows ($22.99/$23.99) have no match on the site and are dropped;
+# the Low rows are the site's PROCESSING + SCANS bundles (standard JPEG,
+# Noritsu HS-1800) - history attached. E-6 developing and E-6 bundles
+# are new data.
+# Manually verified 2026-12-19 against
+# accuratephotoshop.com/prices_for_film_processing/ and /faqs/.
 name: Accurate Photo
 status: open
 website: https://accuratephotoshop.com/prices_for_film_processing/
@@ -19,10 +20,22 @@ locations:
   area: brooklyn
   lat: 40.6628451
   lng: -73.991657
+  phone: "+17188328899"
+  hours: "Mo-Sa 10:00-18:00; Su off"
+  hours_verified: 2026-12-19
+delivery:
+- email
+- usb
+- cd
 developing:
 - format: 35mm
   process: c41
   price:
+  - amount: 7.99
+    date: 2026-12-19
+    source:
+      type: website
+      url: https://accuratephotoshop.com/prices_for_film_processing/
   - amount: 7.99
     date: 2026-12-05
     source:
@@ -38,6 +51,30 @@ developing:
   process: bw
   price:
   - amount: 8.99
+    date: 2026-12-19
+    source:
+      type: website
+      url: https://accuratephotoshop.com/prices_for_film_processing/
+  - amount: 8.99
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://www.accuratephotoshop.com/#menu-section
+  - amount: 7.99
+    date: 2024-10-22
+    source:
+      type: snapshot
+      ref: notion-labs-2024
+  turnaround: 1d
+- format: '120'
+  process: c41
+  price:
+  - amount: 8.99
+    date: 2026-12-19
+    source:
+      type: website
+      url: https://accuratephotoshop.com/prices_for_film_processing/
+  - amount: 8.99
     date: 2026-12-05
     source:
       type: website
@@ -49,25 +86,13 @@ developing:
       ref: notion-labs-2024
   turnaround: same-day
 - format: '120'
-  process: c41
-  price:
-  - amount: 8.99
-    date: 2026-12-05
-    source:
-      type: website
-      url: https://www.accuratephotoshop.com/#menu-section
-  - amount: 7.99
-    date: 2024-10-22
-    source:
-      type: snapshot
-      ref: notion-labs-2024
-  turnaround: 1d
-- format: 35mm
-  process: e6
-  price: 14.99
-- format: '120'
   process: bw
   price:
+  - amount: 9.99
+    date: 2026-12-19
+    source:
+      type: website
+      url: https://accuratephotoshop.com/prices_for_film_processing/
   - amount: 9.99
     date: 2026-12-05
     source:
@@ -79,9 +104,34 @@ developing:
       type: snapshot
       ref: notion-labs-2024
   turnaround: 1d
+- format: 35mm
+  process: e6
+  price:
+  - amount: 14.99
+    date: 2026-12-19
+    source:
+      type: website
+      url: https://accuratephotoshop.com/prices_for_film_processing/
+  - amount: 14.99
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://www.accuratephotoshop.com/#menu-section
+  turnaround: 7d
 - format: '120'
   process: e6
-  price: 16.99
+  price:
+  - amount: 16.99
+    date: 2026-12-19
+    source:
+      type: website
+      url: https://accuratephotoshop.com/prices_for_film_processing/
+  - amount: 16.99
+    date: 2026-12-05
+    source:
+      type: website
+      url: https://www.accuratephotoshop.com/#menu-section
+  turnaround: 7d
 roll_scans:
   - label: Processing + standard JPEG scans
     formats:
@@ -95,6 +145,21 @@ roll_scans:
     billing: per_roll
     file_type: jpeg
     scanner: noritsu-hs-1800
+    add_ons:
+      - label: TIFF instead of JPEG (8-bit)
+        price:
+          - amount: 6.0
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
+      - label: CD or USB instead of email
+        price:
+          - amount: 2.0
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
     variants:
       - formats:
           - 35mm
@@ -102,6 +167,11 @@ roll_scans:
           - c41
         resolution: { pixels: [2000, 3000] }
         price:
+          - amount: 14.99
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
           - amount: 14.99
             date: 2026-12-05
             source:
@@ -119,6 +189,11 @@ roll_scans:
         resolution: { pixels: [2000, 3000] }
         price:
           - amount: 19.99
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
+          - amount: 19.99
             date: 2026-12-05
             source:
               type: website
@@ -129,11 +204,99 @@ roll_scans:
               type: snapshot
               ref: notion-labs-2024
       - formats:
+          - 35mm
+        processes:
+          - e6
+        resolution: { pixels: [2000, 3000] }
+        price:
+          - amount: 22.99
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
+          - amount: 22.99
+            date: 2026-12-05
+            source:
+              type: website
+              url: https://www.accuratephotoshop.com/#menu-section
+      - formats:
           - '120'
         processes:
           - c41
-        resolution: { short_side_px: 4000 }
+        frame_sizes: ["645"]
+        resolution: { pixels: [4000, 3000] }
         price:
+          - amount: 15.99
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
+          - amount: 15.99
+            date: 2026-12-05
+            source:
+              type: website
+              url: https://www.accuratephotoshop.com/#menu-section
+          - amount: 14.99
+            date: 2024-10-22
+            source:
+              type: snapshot
+              ref: notion-labs-2024
+      - formats:
+          - '120'
+        processes:
+          - c41
+        frame_sizes: [6x6]
+        resolution: { pixels: [4000, 4000] }
+        price:
+          - amount: 15.99
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
+          - amount: 15.99
+            date: 2026-12-05
+            source:
+              type: website
+              url: https://www.accuratephotoshop.com/#menu-section
+          - amount: 14.99
+            date: 2024-10-22
+            source:
+              type: snapshot
+              ref: notion-labs-2024
+      - formats:
+          - '120'
+        processes:
+          - c41
+        frame_sizes: [6x7]
+        resolution: { pixels: [4000, 5000] }
+        price:
+          - amount: 15.99
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
+          - amount: 15.99
+            date: 2026-12-05
+            source:
+              type: website
+              url: https://www.accuratephotoshop.com/#menu-section
+          - amount: 14.99
+            date: 2024-10-22
+            source:
+              type: snapshot
+              ref: notion-labs-2024
+      - formats:
+          - '120'
+        processes:
+          - c41
+        frame_sizes: [6x9]
+        resolution: { pixels: [4000, 6000] }
+        price:
+          - amount: 15.99
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
           - amount: 15.99
             date: 2026-12-05
             source:
@@ -148,8 +311,14 @@ roll_scans:
           - '120'
         processes:
           - bw
-        resolution: { short_side_px: 4000 }
+        frame_sizes: ["645"]
+        resolution: { pixels: [4000, 3000] }
         price:
+          - amount: 20.99
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
           - amount: 20.99
             date: 2026-12-05
             source:
@@ -161,32 +330,237 @@ roll_scans:
               type: snapshot
               ref: notion-labs-2024
       - formats:
-          - 35mm
+          - '120'
         processes:
-          - e6
-        resolution: { pixels: [2000, 3000] }
-        price: 22.99
+          - bw
+        frame_sizes: [6x6]
+        resolution: { pixels: [4000, 4000] }
+        price:
+          - amount: 20.99
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
+          - amount: 20.99
+            date: 2026-12-05
+            source:
+              type: website
+              url: https://www.accuratephotoshop.com/#menu-section
+          - amount: 19.99
+            date: 2024-10-22
+            source:
+              type: snapshot
+              ref: notion-labs-2024
+      - formats:
+          - '120'
+        processes:
+          - bw
+        frame_sizes: [6x7]
+        resolution: { pixels: [4000, 5000] }
+        price:
+          - amount: 20.99
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
+          - amount: 20.99
+            date: 2026-12-05
+            source:
+              type: website
+              url: https://www.accuratephotoshop.com/#menu-section
+          - amount: 19.99
+            date: 2024-10-22
+            source:
+              type: snapshot
+              ref: notion-labs-2024
+      - formats:
+          - '120'
+        processes:
+          - bw
+        frame_sizes: [6x9]
+        resolution: { pixels: [4000, 6000] }
+        price:
+          - amount: 20.99
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
+          - amount: 20.99
+            date: 2026-12-05
+            source:
+              type: website
+              url: https://www.accuratephotoshop.com/#menu-section
+          - amount: 19.99
+            date: 2024-10-22
+            source:
+              type: snapshot
+              ref: notion-labs-2024
       - formats:
           - '120'
         processes:
           - e6
-        resolution: { short_side_px: 4000 }
-        price: 24.99
-notes: >-
-  Family-owned Park Slope shop (since 1989). Same-day service for color
-  developing, next-day for B&W. Standard scans are JPEGs for email,
-  ~2000x3000 px for 35mm (120 varies with aspect ratio, 4000 px short
-  side); the same dimensions as 8-bit TIFF for +$6 per roll. Hi-res
-  JPEG/TIFF scans (35mm only, ~4000x6000 px) are +$10/+$16 on top of
-  processing - not recorded as options yet. Negatives are returned
-  uncut; cutting into 5 or 6
-  frames +$1 per roll. Push/pull +$1 per stop (max 2). Cross-processing
-  E-6 to C-41 +$1 per roll. Non-standard frame sizes (single half frames,
-  3D/4D, panoramic) +$5 per roll on scans. Also: 220 developing $15.99/
-  $17.99/$20.99 and 220 bundles $24.99/$26.99/$32.99.
-
-prices_as_of:
-  date: 2026-12-05
-  source:
-    type: website
-    url: https://www.accuratephotoshop.com/#menu-section
+        frame_sizes: ["645"]
+        resolution: { pixels: [4000, 3000] }
+        price:
+          - amount: 24.99
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
+          - amount: 24.99
+            date: 2026-12-05
+            source:
+              type: website
+              url: https://www.accuratephotoshop.com/#menu-section
+      - formats:
+          - '120'
+        processes:
+          - e6
+        frame_sizes: [6x6]
+        resolution: { pixels: [4000, 4000] }
+        price:
+          - amount: 24.99
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
+          - amount: 24.99
+            date: 2026-12-05
+            source:
+              type: website
+              url: https://www.accuratephotoshop.com/#menu-section
+      - formats:
+          - '120'
+        processes:
+          - e6
+        frame_sizes: [6x7]
+        resolution: { pixels: [4000, 5000] }
+        price:
+          - amount: 24.99
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
+          - amount: 24.99
+            date: 2026-12-05
+            source:
+              type: website
+              url: https://www.accuratephotoshop.com/#menu-section
+      - formats:
+          - '120'
+        processes:
+          - e6
+        frame_sizes: [6x9]
+        resolution: { pixels: [4000, 6000] }
+        price:
+          - amount: 24.99
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
+          - amount: 24.99
+            date: 2026-12-05
+            source:
+              type: website
+              url: https://www.accuratephotoshop.com/#menu-section
+  - label: Processing + hi-res JPEG scans
+    formats:
+      - 35mm
+    processes:
+      - c41
+      - bw
+      - e6
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    resolution: { pixels: [4000, 6000] }
+    scanner: noritsu-hs-1800
+    add_ons:
+      - label: CD or USB instead of email
+        price:
+          - amount: 2.0
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
+    variants:
+      - processes:
+          - c41
+        price:
+          - amount: 24.99
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
+      - processes:
+          - bw
+        price:
+          - amount: 29.99
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
+      - processes:
+          - e6
+        price:
+          - amount: 32.99
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
+  - label: Processing + hi-res TIFF scans
+    formats:
+      - 35mm
+    processes:
+      - c41
+      - bw
+      - e6
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    bit_depth: 8
+    resolution: { pixels: [4000, 6000] }
+    scanner: noritsu-hs-1800
+    add_ons:
+      - label: CD or USB instead of email
+        price:
+          - amount: 2.0
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
+    variants:
+      - processes:
+          - c41
+        price:
+          - amount: 30.99
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
+      - processes:
+          - bw
+        price:
+          - amount: 35.99
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
+      - processes:
+          - e6
+        price:
+          - amount: 38.99
+            date: 2026-12-19
+            source:
+              type: website
+              url: https://accuratephotoshop.com/prices_for_film_processing/
+notes:
+  - Family-owned Park Slope shop, open since 1989.
+  - "Turnaround: C-41 same day before 3pm (not large orders); B&W next day before 3pm, else two business days; E-6 about a week."
+  - "Standard scans sent as JPEG email links (WeTransfer)."
+  - "Negatives returned uncut; cutting into 5 or 6 frames +$1 per roll."
+  - "Push/pull +$1 per stop (max 2). Cross-processing E-6 to C-41 +$1 per roll."
+  - "Non-standard frame sizes (half frame, 3D/4D, panoramic) +$5 per roll. Half-frame scans are diptychs by default; single frames on request."
+  - "220 processing: C-41 $15.99, B&W $17.99, E-6 $20.99. 220 processing + scans: C-41 $24.99, B&W $26.99, E-6 $32.99."
+  - "Also: 110 C-41 processing only; disposable cameras priced as 35mm C-41/B&W; no B&W APS."
+  - "Mail-in accepted; customer pays return shipping. Orders held 3 months, then discarded without notice."

@@ -12,16 +12,17 @@ locations:
     lng: -73.9216278
     phone: "+19292696442"
 delivery: [download]
-notes: >-
-  C-41 developing for 35mm, 120 and 110 (110 not in our format list yet).
-  Scan tiers are 35mm only at this time; the site's tier table sits under
-  its "35mm Develop + Scan" heading, so every tier includes developing.
-  4x6 glossy
-  prints from a develop + scan order: $12 (24-exp roll) / $18 (36-exp);
-  custom prints from in-house scans 60 cents per print ($6 minimum).
-  Same-day turnaround rush: +$8 per roll. Continuous archival sleeving
-  $1 per roll; negatives held two weeks after scans are sent. Also a
-  film retail shop and SLR workshop inside the Bushwick gallery space.
+notes:
+  - >-
+    C-41 developing for 35mm, 120 and 110 (110 not in our format list yet).
+    Scan tiers are 35mm only at this time; the site's tier table sits under
+    its "35mm Develop + Scan" heading, so every tier includes developing.
+    4x6 glossy
+    prints from a develop + scan order: $12 (24-exp roll) / $18 (36-exp);
+    custom prints from in-house scans 60 cents per print ($6 minimum).
+    Same-day turnaround rush: +$8 per roll. Continuous archival sleeving
+    $1 per roll; negatives held two weeks after scans are sent. Also a
+    film retail shop and SLR workshop inside the Bushwick gallery space.
 
 prices_as_of:
   date: 2026-12-08

@@ -351,16 +351,17 @@ roll_scans:
   - label: Metadata Entry
     price: 2
 
-notes: >-
-  Standard turnaround for most orders is 3 days; Same Day Rush is +$10 per
-  roll (drop-off cutoff 4:30pm). E-6 (slide film) adds $10 per roll and
-  takes 1-2 weeks; recorded here as separate E-6 options. C-41 push/pull
-  is +$10 per roll. 35mm Basic scans come off the Agfa d-Lab.1, 120 Basic
-  scans off the Noritsu HS-1800. 35mm Overscan uses a Fuji Frontier 340
-  with a custom negative carrier (35mm only; Basic 1200x1800, Premium
-  1800x2700, Pro 2400x3600). The lab recommends Premium scans for
-  disposable cameras. Scans are sent to the email address given at
-  drop-off. Develop & scan prices do not include paper prints.
+notes:
+  - >-
+    Standard turnaround for most orders is 3 days; Same Day Rush is +$10 per
+    roll (drop-off cutoff 4:30pm). E-6 (slide film) adds $10 per roll and
+    takes 1-2 weeks; recorded here as separate E-6 options. C-41 push/pull
+    is +$10 per roll. 35mm Basic scans come off the Agfa d-Lab.1, 120 Basic
+    scans off the Noritsu HS-1800. 35mm Overscan uses a Fuji Frontier 340
+    with a custom negative carrier (35mm only; Basic 1200x1800, Premium
+    1800x2700, Pro 2400x3600). The lab recommends Premium scans for
+    disposable cameras. Scans are sent to the email address given at
+    drop-off. Develop & scan prices do not include paper prints.
 processing_equipment:
 - agfa-dlab-1
 - agfa-fp-1-44

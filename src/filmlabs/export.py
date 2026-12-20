@@ -375,7 +375,7 @@ def export_sqlite(data_dir: Path, out: Path) -> None:
                     contact.email if contact else None,
                     contact.instagram if contact else None,
                     lab.minimum_charge,
-                    lab.notes,
+                    "\n".join(lab.notes) if lab.notes else None,
                     _last_verified(lab),
                     json.dumps({"slug": slug, **lab.model_dump(mode="json")}, ensure_ascii=False),
                 ),
