@@ -238,7 +238,6 @@ function buildRows(format: RollFormat, process: Process, frameSize: string | nul
     }
     const conversion = res.mp != null ? `${res.mp.toFixed(1).replace(/\.0$/, "")} MP` : null;
     if (conversion) where.push(`We convert: ${conversion}, ${res.confidence}`);
-    if (res.rule) where.push(`Rule: ${res.rule}`);
     where.push(
       `Price: ${SOURCE_LABEL[reading.source.type] ?? reading.source.type}, checked ${dateText(reading.date, city.locale)}`,
     );
