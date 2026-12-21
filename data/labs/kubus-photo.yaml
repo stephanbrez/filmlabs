@@ -1,11 +1,10 @@
 # Kubus Photo
 # Reviewed against the lab's site on 2026-12-08 (https://www.kubusphoto.com/film-developing-scanning).
-# Identity question from plan 11.2 resolved: it IS Kubus Photo Service, but
-# they moved - 630 Metropolitan Ave, Brooklyn 11211 (was 102A Nassau Ave,
-# 11222). The price list is an embedded Google Slides deck ("2025 Q4 Pricing
-# Menu Book", 9 identical pages) transcribed via OCR + its accessibility
-# text; the site page says "Prices updated February 2026".
-# reviewed: 2026-12-08
+# Re-verified 2026-12-20 against the Dec 10, 2026 pages
+# (https://www.kubusphoto.com/c41-film-developing and /lab-facts).
+# 35mm and 120 share pricing. The embedded "2025 Q4" price slide is
+# outdated on dev+scan bundles and extras; current checkout matches the
+# Dec 10 pages.
 name: Kubus Photo
 status: open
 website: https://www.kubusphoto.com/
@@ -16,29 +15,26 @@ locations:
     lng: -73.9480199
     phone: "+17183891339"
     hours: "Mo-Sa 09:00-19:00"
-    hours_verified: 2026-12-08
+    hours_verified: 2026-12-20
 delivery: [email, usb]
 notes:
-  - >-
-    In Williamsburg since 1994; no email support ("please call"). Instagram
-    @kubusphoto. Turnaround: standard 4-6 business days (recorded as 6d);
-    rush same-day/next-day for +50% of the order subtotal. Standard scans go
-    to email or USB (bring your own USB or buy a 4GB drive for $5.99; email
-    links stay active 30 days, then prints and negatives are disposed of).
-    Half-frame scans +$3.99/roll, half-frame prints +$3.99/set/roll. Push/
-    pull on B&W only (+$2.99/roll); 3200 ISO developing $12.99/roll; empty
-    or overexposed rolls are charged developing only. Prints add-on: 4x6
-    sets +$11.99 (1 set) / +$18.99 (2 sets) per roll, about 67% off reprint
-    prices. Cross-processes E-6 slide film in C-41 chemistry (not traditional
-    E-6); cannot process ECN-2. Also develops disposable cameras; passport
-    photos in store. 3.5% cash discount is built into all prices; sales tax
-    not included. Scans are Noritsu HS-1800 only, up to 30.4 MP
-    (6774x4492); standard is 6.5 MP (3130x2075). The slide's 8-bit/16-bit
-    labels are per channel, stored as 24/48 total.
-
-prices_as_of:
-  date: 2026-12-08
-  source: { type: website, url: https://www.kubusphoto.com/film-developing-scanning }
+  - "Outdated price slide: the embedded price menu on the website is stale (2025 Q4, captioned Feb 2026). Prices in this listing are the current Dec 10, 2026 prices from the lab's C-41 and lab-facts pages / checkout."
+  - "Family-run since 1994; moved to 630 Metropolitan Ave in October 2026. No email support — call 718-389-1339. Instagram @kubusphoto."
+  - "35mm and 120 only; no 110, 126, 127, 220, 620, APS or sheet film. Disposable cameras are priced as one 35mm roll."
+  - "C-41 and hand-developed B&W. No true E-6; slide film is cross-processed in C-41 as 'Slide (C-41 cross-process)'. ECN-2 is not processed; pre-stripped CineStill runs as C-41. Expired film costs the same as fresh."
+  - "B&W push/pull only: push +1 or +2, pull -1, +$2.99/roll. No color push/pull, no +3 push."
+  - "ISO 3200 B&W: +$2.99/roll (longer development); can be combined with push +1/+2."
+  - "Half-frame 35mm: +$4.99/roll. Tick half-frame when ordering; unticked rolls are held until the fee is paid."
+  - "Blank frames are omitted from scans. Flat/low-contrast scans available on request."
+  - "Scans on a Noritsu HS-1800, up to 30.4 MP. 120 scans follow the frame shape (645, 6x6, 6x7, 6x9)."
+  - "Scans delivered by email as a private, password-protected WeTransfer link; links stay active 30 days, scans stay archived and a new link can be sent on request."
+  - "Negatives and prints held 30 days; extended holds are free if requested within 30 days, otherwise discarded."
+  - "4x6 prints with developing (glossy or matte): 1 set $12.99; 2 sets $19.99; 3 sets $29.99; 4 sets $39.99. Half-frame: $16.99 / $27.99 / $41.99 / $55.99."
+  - "Cut and sleeve in archival binder pages: +$2.50/roll (35mm cut in 6-frame strips, 120 in 3-frame strips). 120 uncut archival sleeve and 35mm uncut included."
+  - "Rush processing: +50% of the lab subtotal, same day or next business day depending on arrival; small 2–4 roll standard-JPEG orders dropped by about 5pm usually go out same day; large/high-res orders may take longer. Rush does not shorten mail transit."
+  - "Mail-in: order online. Prepaid USPS labels: Ground $7.99, Priority $14.99, Express $29.99. Ground label is free on 4+ rolls. Return negatives: Ground $9.99, Priority $14.99, Express $29.99; or pick up/discard negatives."
+  - "Partner programs give 10% off lab services for camera clubs and participating schools."
+  - "Prices exclude NY sales tax, added at checkout."
 
 developing:
   - format: 35mm
@@ -50,7 +46,7 @@ developing:
       - amount: 5.16
         date: 2024-10-28
         source: { type: snapshot, ref: notion-labs-2024 }
-    turnaround: 6d
+    turnaround: 4d
   - format: 35mm
     process: bw
     price:
@@ -60,7 +56,7 @@ developing:
       - amount: 6.2
         date: 2024-10-28
         source: { type: snapshot, ref: notion-labs-2024 }
-    turnaround: 6d
+    turnaround: 4d
   - format: "120"
     process: c41
     price:
@@ -70,7 +66,7 @@ developing:
       - amount: 6.2
         date: 2024-10-28
         source: { type: snapshot, ref: notion-labs-2024 }
-    turnaround: 6d
+    turnaround: 4d
   - format: "120"
     process: bw
     price:
@@ -80,7 +76,7 @@ developing:
       - amount: 8.27
         date: 2024-10-28
         source: { type: snapshot, ref: notion-labs-2024 }
-    turnaround: 6d
+    turnaround: 4d
 
 roll_scans:
   - label: Dev + scan JPG 6.5 MP
@@ -95,10 +91,13 @@ roll_scans:
         resolution:
           pixels: [3130, 2075]
         price:
+          - amount: 15.99
+            date: 2026-12-20
+            source: { type: website, url: https://www.kubusphoto.com/c41-film-developing }
           - amount: 14.99
             date: 2026-12-08
             source: { type: website, url: https://www.kubusphoto.com/film-developing-scanning }
-  - label: Dev + scan JPG 30 MP
+  - label: Dev + scan JPG 30.4 MP
     formats: [35mm, "120"]
     processes: [c41, bw]
     includes_dev: true
@@ -110,6 +109,9 @@ roll_scans:
         resolution:
           pixels: [6774, 4492]
         price:
+          - amount: 25.99
+            date: 2026-12-20
+            source: { type: website, url: https://www.kubusphoto.com/c41-film-developing }
           - amount: 24.99
             date: 2026-12-08
             source: { type: website, url: https://www.kubusphoto.com/film-developing-scanning }
@@ -126,10 +128,13 @@ roll_scans:
         resolution:
           pixels: [3130, 2075]
         price:
+          - amount: 20.99
+            date: 2026-12-20
+            source: { type: website, url: https://www.kubusphoto.com/c41-film-developing }
           - amount: 19.99
             date: 2026-12-08
             source: { type: website, url: https://www.kubusphoto.com/film-developing-scanning }
-  - label: Dev + scan TIFF 30 MP 8-bit
+  - label: Dev + scan TIFF 30.4 MP 8-bit
     formats: [35mm, "120"]
     processes: [c41, bw]
     includes_dev: true
@@ -143,9 +148,12 @@ roll_scans:
           pixels: [6774, 4492]
         price:
           - amount: 29.99
+            date: 2026-12-20
+            source: { type: website, url: https://www.kubusphoto.com/c41-film-developing }
+          - amount: 29.99
             date: 2026-12-08
             source: { type: website, url: https://www.kubusphoto.com/film-developing-scanning }
-  - label: Dev + scan TIFF 30 MP 16-bit
+  - label: Dev + scan TIFF 30.4 MP 16-bit
     formats: [35mm, "120"]
     processes: [c41, bw]
     includes_dev: true
@@ -158,6 +166,9 @@ roll_scans:
         resolution:
           pixels: [6774, 4492]
         price:
+          - amount: 35.99
+            date: 2026-12-20
+            source: { type: website, url: https://www.kubusphoto.com/c41-film-developing }
           - amount: 34.99
             date: 2026-12-08
             source: { type: website, url: https://www.kubusphoto.com/film-developing-scanning }
