@@ -1,6 +1,6 @@
 # Full Spectrum Photo Lab
 # Added 2026-12-08 from https://fsphotolab.com/services
-# (all prices, equipment and specs on the page).
+# (all prices, equipment and specs on the page). Reviewed 2026-12-20.
 name: Full Spectrum Photo Lab
 status: open
 website: https://fsphotolab.com/services
@@ -13,45 +13,66 @@ locations:
     lng: -73.9305388
     phone: "+16467190511"
     hours: "Mo-Su 11:00-19:00"
-    hours_verified: 2026-12-08
+    hours_verified: 2026-12-20
 delivery: [download]
 notes:
-  - >-
-    Dev & scan tiers below include developing; scan-only is $4 less per
-    roll than the matching tier (the site states a flat -$4). B&W
-    developing adds $2 per roll (reflected in the B&W prices). Push/pull
-    +$5 per roll: push +2 with no minimum, otherwise 5-roll minimum of the
-    same stock. 4x6 print sets +$12 (24 exp) / +$14 (36 exp). Disposable
-    camera dev + medium scan + 4x6 prints $25. GFX 200 MP pixel-shift
-    scans $15 per frame. They accommodate E-6 (Jobo processor, Kodak E-6
-    chemistry), cross processing and bleach bypass as special orders
-    (prices on request); ECN-2 no longer processed. Negatives are held 8
-    weeks after file delivery. C-41 runs on a Fuji FP 360B AL minilab with
-    Fuji C-16FA chemistry; B&W on a Jobo processor with Jobo Alpha
-    developer. Scanners: Noritsu HS-1800 (main), Noritsu LS-600 (35mm
-    backup), Fuji GFX 100 mirrorless for odd formats and full-bleed scans.
-
-prices_as_of:
-  date: 2026-12-08
-  source: { type: website, url: https://fsphotolab.com/services }
+  - "Dev & scan tiers include developing; scan-only is $4 less per roll."
+  - "B&W developing is +$2 per roll (already included in the B&W prices)."
+  - "Push/pull +$5 per roll. Push +2 has no minimum; other pushes need 5 rolls of the same stock. Calculator also lists a custom C-41 push +1.5 stops for $5."
+  - "4x6 prints: $0.75 each, or a set +$12 (24 exp) / +$14 (36 exp)."
+  - "Disposable cameras: dev + medium scan + 4x6 prints $25."
+  - "GFX 200 MP pixel-shift scan: $15 per frame."
+  - "E-6 is a special order on Jobo with Kodak chemistry. Calculator lists E-6 +$10, monthly basis; site page does not publish a table price."
+  - "Site intro mentions ECN-2, but Equipment says ECN-2 is no longer processed; calculator still lists it monthly. Confirm with lab."
+  - "Proof scans: page lists proof under 35mm & 120, but calculator details say 35mm only; confirm."
+  - "Cross-processing, bleach bypass and other special orders available; prices on request."
+  - "Rush turnaround is mentioned on the page; no rush price is published."
+  - "Negatives held 8 weeks after file delivery."
+  - "C-41 on Fuji FP 360B AL with Fuji C-16FA chemistry; B&W on Jobo with Jobo Alpha developer."
+  - "Scanners: Noritsu HS-1800 (main), Noritsu LS-600 (35mm backup), Fuji GFX 100 mirrorless for odd formats and full-bleed scans."
+  - "Mail-in accepted with PDF order form; USPS shipping label adds $4.50 to the order."
 
 developing:
   - format: 35mm
     process: c41
-    price: 6.99
+    price:
+      - amount: 6.99
+        date: 2026-12-20
+        source: { type: website, url: https://fsphotolab.com/services }
+      - amount: 6.99
+        date: 2026-12-08
+        source: { type: website, url: https://fsphotolab.com/services }
     turnaround: 2d
   - format: 35mm
     process: bw
-    price: 8.99
-    turnaround: 2d
+    price:
+      - amount: 8.99
+        date: 2026-12-20
+        source: { type: website, url: https://fsphotolab.com/services }
+      - amount: 8.99
+        date: 2026-12-08
+        source: { type: website, url: https://fsphotolab.com/services }
+    turnaround: 4d
   - format: "120"
     process: c41
-    price: 6.99
+    price:
+      - amount: 6.99
+        date: 2026-12-20
+        source: { type: website, url: https://fsphotolab.com/services }
+      - amount: 6.99
+        date: 2026-12-08
+        source: { type: website, url: https://fsphotolab.com/services }
     turnaround: 2d
   - format: "120"
     process: bw
-    price: 8.99
-    turnaround: 2d
+    price:
+      - amount: 8.99
+        date: 2026-12-20
+        source: { type: website, url: https://fsphotolab.com/services }
+      - amount: 8.99
+        date: 2026-12-08
+        source: { type: website, url: https://fsphotolab.com/services }
+    turnaround: 4d
 
 roll_scans:
   - label: Dev & Scan, proof (1000x1500 px JPEG)
@@ -69,10 +90,22 @@ roll_scans:
     variants:
       - processes:
           - c41
-        price: 9.99
+        price:
+          - amount: 9.99
+            date: 2026-12-20
+            source: { type: website, url: https://fsphotolab.com/services }
+          - amount: 9.99
+            date: 2026-12-08
+            source: { type: website, url: https://fsphotolab.com/services }
       - processes:
           - bw
-        price: 11.99
+        price:
+          - amount: 11.99
+            date: 2026-12-20
+            source: { type: website, url: https://fsphotolab.com/services }
+          - amount: 11.99
+            date: 2026-12-08
+            source: { type: website, url: https://fsphotolab.com/services }
   - label: Dev & Scan, medium (2000x3000 px TIFF)
     formats:
       - 35mm
@@ -88,10 +121,22 @@ roll_scans:
     variants:
       - processes:
           - c41
-        price: 14.99
+        price:
+          - amount: 14.99
+            date: 2026-12-20
+            source: { type: website, url: https://fsphotolab.com/services }
+          - amount: 14.99
+            date: 2026-12-08
+            source: { type: website, url: https://fsphotolab.com/services }
       - processes:
           - bw
-        price: 16.99
+        price:
+          - amount: 16.99
+            date: 2026-12-20
+            source: { type: website, url: https://fsphotolab.com/services }
+          - amount: 16.99
+            date: 2026-12-08
+            source: { type: website, url: https://fsphotolab.com/services }
   - label: Dev & Scan, high (4000x6000 px TIFF)
     formats:
       - 35mm
@@ -107,10 +152,22 @@ roll_scans:
     variants:
       - processes:
           - c41
-        price: 19.99
+        price:
+          - amount: 19.99
+            date: 2026-12-20
+            source: { type: website, url: https://fsphotolab.com/services }
+          - amount: 19.99
+            date: 2026-12-08
+            source: { type: website, url: https://fsphotolab.com/services }
       - processes:
           - bw
-        price: 21.99
+        price:
+          - amount: 21.99
+            date: 2026-12-20
+            source: { type: website, url: https://fsphotolab.com/services }
+          - amount: 21.99
+            date: 2026-12-08
+            source: { type: website, url: https://fsphotolab.com/services }
   - label: Dev & Scan, pro (100 MP camera scan)
     formats:
       - 35mm
@@ -125,10 +182,22 @@ roll_scans:
     variants:
       - processes:
           - c41
-        price: 34.99
+        price:
+          - amount: 34.99
+            date: 2026-12-20
+            source: { type: website, url: https://fsphotolab.com/services }
+          - amount: 34.99
+            date: 2026-12-08
+            source: { type: website, url: https://fsphotolab.com/services }
       - processes:
           - bw
-        price: 36.99
+        price:
+          - amount: 36.99
+            date: 2026-12-20
+            source: { type: website, url: https://fsphotolab.com/services }
+          - amount: 36.99
+            date: 2026-12-08
+            source: { type: website, url: https://fsphotolab.com/services }
   - label: Scan only, proof (1000x1500 px JPEG)
     formats:
       - 35mm
@@ -141,7 +210,13 @@ roll_scans:
     file_type: jpeg
     resolution: { pixels: [1000, 1500] }
     scanner: noritsu-hs-1800
-    price: 5.99
+    price:
+      - amount: 5.99
+        date: 2026-12-20
+        source: { type: website, url: https://fsphotolab.com/services }
+      - amount: 5.99
+        date: 2026-12-08
+        source: { type: website, url: https://fsphotolab.com/services }
   - label: Scan only, medium (2000x3000 px TIFF)
     formats:
       - 35mm
@@ -154,7 +229,13 @@ roll_scans:
     file_type: tiff
     resolution: { pixels: [2000, 3000] }
     scanner: noritsu-hs-1800
-    price: 10.99
+    price:
+      - amount: 10.99
+        date: 2026-12-20
+        source: { type: website, url: https://fsphotolab.com/services }
+      - amount: 10.99
+        date: 2026-12-08
+        source: { type: website, url: https://fsphotolab.com/services }
   - label: Scan only, high (4000x6000 px TIFF)
     formats:
       - 35mm
@@ -167,7 +248,13 @@ roll_scans:
     file_type: tiff
     resolution: { pixels: [4000, 6000] }
     scanner: noritsu-hs-1800
-    price: 15.99
+    price:
+      - amount: 15.99
+        date: 2026-12-20
+        source: { type: website, url: https://fsphotolab.com/services }
+      - amount: 15.99
+        date: 2026-12-08
+        source: { type: website, url: https://fsphotolab.com/services }
   - label: Scan only, pro (100 MP camera scan)
     formats:
       - 35mm
@@ -179,7 +266,13 @@ roll_scans:
     billing: per_roll
     scanner: dslr
     resolution: { megapixels: 100 }
-    price: 30.99
+    price:
+      - amount: 30.99
+        date: 2026-12-20
+        source: { type: website, url: https://fsphotolab.com/services }
+      - amount: 30.99
+        date: 2026-12-08
+        source: { type: website, url: https://fsphotolab.com/services }
 
 specialty_scans:
   - type: camera
@@ -188,7 +281,14 @@ specialty_scans:
     scanner: dslr
     resolution: { megapixels: 200 }
     variants:
-      - { formats: [35mm, "120", 4x5, 5x7, 8x10], price: 15 }
+      - formats: [35mm, "120", 4x5, 5x7, 8x10]
+        price:
+          - amount: 15
+            date: 2026-12-20
+            source: { type: website, url: https://fsphotolab.com/services }
+          - amount: 15
+            date: 2026-12-08
+            source: { type: website, url: https://fsphotolab.com/services }
     notes: >-
       Fuji GFX 100 mirrorless with pixel shift for massive scans and
       full-bleed work; also used for odd formats.
