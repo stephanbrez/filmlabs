@@ -2,14 +2,9 @@
 # Migrated from the Notion database via the 2024 snapshot
 # (data/snapshots/notion-labs-2024.yaml); see
 # docs/migration-review.md for the per-lab review state.
-# Reviewed against the lab's film developing page on 2026-12-08.
-# Developing confirmed unchanged since 2026-12-05 (and 2024). Scans are
-# add-ons at time of developing (includes_dev: false): Notion's Low tier
-# ($16, was $14.95) is the Standard TIFF / Hi-res JPEG tier, Medium ($29)
-# is Hi-res TIFF 24-bit, High ($40) is Professional TIFF 48-bit - history
-# attached. The $8 Standard JPEG (3088x2048 px) was not in Notion.
-# The site's "$20 minimum scan price" applies to the reprint-from-negative
-# workflow, not at-developing scans (which start at $8).
+# Reviewed against the lab's film developing page on 2026-12-08 and
+# re-verified 2026-12-21 against /film-developing, /scanning-film, and
+# /mail-in-film.
 name: Pro Image
 status: open
 website: https://proimagephoto.com/film-developing
@@ -18,21 +13,38 @@ locations:
   area: manhattan
   phone: "+12125793244"
   hours: "Mo-Fr 10:00-19:00; Sa-Su 11:00-18:00"
-  hours_verified: 2026-12-08
+  hours_verified: 2026-12-21
   lat: 40.7795685
   lng: -73.980809
 - address: 2510 Broadway, NYC, NY 10025
   area: manhattan
   phone: "+12122226001"
   hours: "Mo-Fr 10:00-19:00; Sa-Su 11:00-18:00"
-  hours_verified: 2026-12-08
+  hours_verified: 2026-12-21
   lat: 40.7929693
   lng: -73.9726732
+delivery: [download]
+notes:
+  - "All film is processed in-store at both locations: 289 Amsterdam Ave (store 101) and 2510 Broadway (store 102). Store emails: amsterdam@proimagephoto.com and broadway@proimagephoto.com."
+  - "Student discount on film developing with valid student or educator ID."
+  - "Sheet film processing from $5.95 or more; details by phone."
+  - "B&W push/pull available, but the website only says 'additional $ per roll' without giving the amount — confirm by phone."
+  - "Half-frame add-on ($5) applies to Standard JPEG and Standard TIFF scans."
+  - "Scans delivered by online link. Separate scanning orders can be saved to a customer-supplied USB drive or a drive purchased in store."
+  - "At-developing prints use Kodak Royal paper, glossy or matte, with or without borders; each print order includes an index print."
+  - "Mail-in order form: 35mm/120 color or B&W dev + one 4x6/4R print set + index print: 24 exp $9, 27 exp $10, 36 exp $11; extra print set, half-frame, or over 36 exp +$5."
+  - "Separate scanning: low-cost 35mm film strips start at $1.20/frame (10+ frames); 120 strips and 35mm slides start at $3.00/frame (10+); $20 minimum order; 3088×2048 px. Basic color/density optimization included; professional optimization costs extra."
+  - "Reprints from developed negatives or slides combine the standard scan ($20 minimum) and digital print ($5 minimum). Printing all frames on a strip (3+ consecutive frames): 4x6/4R $0.99 each, 5x7/5R $2.99 each; $10 minimum; no files provided."
 developing:
 - format: 35mm
   process: c41
   price:
   - amount: 8.95
+    date: 2026-12-21
+    source:
+      type: website
+      url: https://proimagephoto.com/film-developing
+  - amount: 8.95
     date: 2026-12-05
     source:
       type: website
@@ -45,6 +57,11 @@ developing:
 - format: 35mm
   process: bw
   price:
+  - amount: 9.95
+    date: 2026-12-21
+    source:
+      type: website
+      url: https://proimagephoto.com/film-developing
   - amount: 9.95
     date: 2026-12-05
     source:
@@ -59,6 +76,11 @@ developing:
   process: c41
   price:
   - amount: 8.95
+    date: 2026-12-21
+    source:
+      type: website
+      url: https://proimagephoto.com/film-developing
+  - amount: 8.95
     date: 2026-12-05
     source:
       type: website
@@ -71,6 +93,11 @@ developing:
 - format: '120'
   process: bw
   price:
+  - amount: 9.95
+    date: 2026-12-21
+    source:
+      type: website
+      url: https://proimagephoto.com/film-developing
   - amount: 9.95
     date: 2026-12-05
     source:
@@ -89,7 +116,20 @@ roll_scans:
   billing: per_roll
   file_type: jpeg
   resolution: { pixels: [3088, 2048] }
-  price: 8
+  add_ons:
+  - label: Half-frame camera
+    price:
+    - amount: 5
+      date: 2026-12-21
+      source:
+        type: website
+        url: https://proimagephoto.com/film-developing
+  price:
+  - amount: 8
+    date: 2026-12-21
+    source:
+      type: website
+      url: https://proimagephoto.com/film-developing
 - label: Standard TIFF (3088x2048 px, uncompressed)
   formats: [35mm, '120']
   processes: [c41, bw]
@@ -97,7 +137,18 @@ roll_scans:
   billing: per_roll
   file_type: tiff
   resolution: { pixels: [3088, 2048] }
+  add_ons:
+  - label: Half-frame camera
+    price:
+    - amount: 5
+      date: 2026-12-21
+      source:
+        type: website
+        url: https://proimagephoto.com/film-developing
   price:
+  - amount: 16
+    date: 2026-12-21
+    source: { type: website, url: https://proimagephoto.com/film-developing }
   - amount: 16
     date: 2026-12-05
     source: { type: website, url: https://proimagephoto.com/film-developing }
@@ -111,7 +162,12 @@ roll_scans:
   billing: per_roll
   file_type: jpeg
   resolution: { pixels: [6774, 4495] }
-  price: 16
+  price:
+  - amount: 16
+    date: 2026-12-21
+    source:
+      type: website
+      url: https://proimagephoto.com/film-developing
 - label: Hi-res TIFF, 24-bit (6774x4492 px, uncompressed)
   formats: [35mm, '120']
   processes: [c41, bw]
@@ -121,6 +177,9 @@ roll_scans:
   bit_depth: 8
   resolution: { pixels: [6774, 4492] }
   price:
+  - amount: 29
+    date: 2026-12-21
+    source: { type: website, url: https://proimagephoto.com/film-developing }
   - amount: 29
     date: 2026-12-05
     source: { type: website, url: https://proimagephoto.com/film-developing }
@@ -137,13 +196,11 @@ roll_scans:
   resolution: { pixels: [6774, 4492] }
   price:
   - amount: 40
+    date: 2026-12-21
+    source: { type: website, url: https://proimagephoto.com/film-developing }
+  - amount: 40
     date: 2026-12-05
     source: { type: website, url: https://proimagephoto.com/film-developing }
   - amount: 36.95
     date: 2024-10-19
     source: { type: snapshot, ref: notion-labs-2024 }
-prices_as_of:
-  date: 2026-12-05
-  source:
-    type: website
-    url: https://proimagephoto.com/film-developing
