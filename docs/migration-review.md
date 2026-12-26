@@ -5,7 +5,7 @@ Migrated 21 labs from `data/snapshots/notion-labs-2024.yaml` on 2026-12-05, foll
 | Lab | Status | Prices | Remaining work |
 |---|---|---|---|
 | Sammy Photo Lab | reviewed 2026-12-08 | hand-maintained | Manual verification needed: no website of its own (Yelp blocks bots); phone +1 212-995-9890 from its Google Maps listing. Prices unconfirmed. |
-| Bleecker Digital | reviewed 2026-12-08 | hand-maintained | see data/labs/ (migration no longer regenerates it) |
+| Bleeker Digital Solutions | manually verified 2026-12-25 | hand-maintained | Renamed from Bleecker Digital; added hours, readings, notes, mail-in and print/contact details. |
 | CRC | reviewed 2026-12-08 | hand-maintained | see data/labs/ (migration no longer regenerates it) |
 | Quick Color Photo | reviewed 2026-12-08 | hand-maintained | Site lists no film services at all (print lab; price-list page checked 2026-12-08). Confirm by phone (212-253-5071) or drop per plan 11.3. |
 | Picture House + thesmalldarkroom | reviewed 2026-12-08 | hand-maintained | see data/labs/ (migration no longer regenerates it) |

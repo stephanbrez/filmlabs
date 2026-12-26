@@ -1,0 +1,363 @@
+# Bleeker Digital Solutions
+# Reviewed against the lab's services page on 2026-12-08
+# (https://www.bleekerdigital.com/services/film-processing/).
+# Re-verified 2026-12-25 against /services/film-processing/,
+# /contact/, /location/, and /mail_film/.
+name: Bleeker Digital Solutions
+status: open
+website: https://www.bleekerdigital.com/services/film-processing/
+contact:
+  email: bleekerphoto@gmail.com
+locations:
+  - address: 85 Kenmare Street, Ground Floor, New York, NY 10012
+    area: manhattan
+    lat: 40.7221016
+    lng: -73.9971205
+    phone: "+12122544345"
+    hours: "Mo-Fr 10:00-19:00; Sa 12:00-18:00; Su off"
+    hours_verified: 2026-12-25
+delivery: [download]
+notes:
+  - "All films processed on Refrema dip-and-dunk machines: 35mm/120 C-41, B&W and E-6; 4x5 and 8x10 sheet film."
+  - "Scans delivered via WeTransfer or Hightail at no extra charge."
+  - "Develop + contact: 35mm/120 $19.99 C-41 or B&W."
+  - "Develop + prints (glossy or luster): 35mm 24/36 exp or disposable $16.99 C-41, $19.99 B&W, $21.99 E-6; 120 $19.99 C-41, $19.99 B&W, $21.99 E-6."
+  - "Add prints to a develop + scan order: +$9.99."
+  - "Develop-only negatives come back uncut and sleeved. On scan orders, negative sleeving is extra: Cut & Page Archival Preservers +$2.99 with developing, +$1.99 with scan bundles."
+  - "Half-frame scans: +$5 for 2-in-1, +$9.99 for single frames."
+  - "Sheet film: 4x5 $4.99, 8x10 $9.99 per sheet, same for C-41, B&W and E-6."
+  - "Mail-in: submit the online form; the lab contacts you for payment after receiving the film. Ship in a padded ziplock bag with contact info inside to 85 Kenmare Street, Ground Floor, New York, NY 10012."
+  - "Negatives, orders, or items unclaimed for more than 30 days are not the lab's responsibility."
+  - "TIFF scan tiers are advertised by MB ranges (27–33 MB, 45–48 MB); pixel dimensions are not published."
+
+developing:
+  - format: 35mm
+    process: c41
+    price:
+      - amount: 9.99
+        date: 2026-12-25
+        source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - amount: 9.99
+        date: 2026-12-08
+        source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - amount: 9.99
+        date: 2024-11-01
+        source: { type: snapshot, ref: notion-labs-2024 }
+  - format: 35mm
+    process: bw
+    price:
+      - amount: 9.99
+        date: 2026-12-25
+        source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - amount: 9.99
+        date: 2026-12-08
+        source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - amount: 9.99
+        date: 2024-11-01
+        source: { type: snapshot, ref: notion-labs-2024 }
+  - format: 35mm
+    process: e6
+    price:
+      - amount: 11.99
+        date: 2026-12-25
+        source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+  - format: "120"
+    process: c41
+    price:
+      - amount: 9.99
+        date: 2026-12-25
+        source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - amount: 9.99
+        date: 2026-12-08
+        source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - amount: 9.99
+        date: 2024-11-01
+        source: { type: snapshot, ref: notion-labs-2024 }
+  - format: "120"
+    process: bw
+    price:
+      - amount: 9.99
+        date: 2026-12-25
+        source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - amount: 9.99
+        date: 2026-12-08
+        source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - amount: 9.99
+        date: 2024-11-01
+        source: { type: snapshot, ref: notion-labs-2024 }
+  - format: "120"
+    process: e6
+    price:
+      - amount: 11.99
+        date: 2026-12-25
+        source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+
+sheet_film:
+  develops: [c41, bw, e6]
+  sizes: [4x5, 8x10]
+  price_per_sheet:
+    - amount: 4.99
+      date: 2026-12-25
+      source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+  notes: >-
+    Per sheet: 4x5 $4.99, 8x10 $9.99 (same for C-41, B&W and E-6).
+
+roll_scans:
+  - label: Process + Medium High-Res JPEG (2400x3600 px)
+    formats:
+      - 35mm
+    processes:
+      - c41
+      - bw
+      - e6
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    resolution: { pixels: [2400, 3600] }
+    variants:
+      - processes:
+          - c41
+        price:
+          - amount: 16.99
+            date: 2026-12-25
+            source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - processes:
+          - bw
+        price:
+          - amount: 19.99
+            date: 2026-12-25
+            source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - processes:
+          - e6
+        price:
+          - amount: 21.99
+            date: 2026-12-25
+            source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+  - label: Process + High Resolution 25 MB TIFF
+    formats:
+      - 35mm
+    processes:
+      - c41
+      - bw
+      - e6
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    resolution:
+      file_size_mb: 25
+    variants:
+      - formats:
+          - 35mm
+        processes:
+          - bw
+        price:
+          - amount: 21.99
+            date: 2026-12-25
+            source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - formats:
+          - 35mm
+        processes:
+          - c41
+        price:
+          - amount: 21.99
+            date: 2026-12-25
+            source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - processes:
+          - e6
+        price:
+          - amount: 26.99
+            date: 2026-12-25
+            source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+  - label: Process + High Resolution 45 MB TIFF
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    resolution:
+      file_size_mb: 45
+    variants:
+      - formats:
+          - 35mm
+        price:
+          - amount: 36.99
+            date: 2026-12-25
+            source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - formats:
+          - '120'
+        processes:
+          - e6
+        price:
+          - amount: 36.99
+            date: 2026-12-25
+            source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - formats:
+          - '120'
+        processes:
+          - bw
+        price:
+          - amount: 34.99
+            date: 2026-12-25
+            source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - formats:
+          - '120'
+        processes:
+          - c41
+        price:
+          - amount: 34.99
+            date: 2026-12-25
+            source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+  - label: Process + Supreme Resolution 55 MB TIFF
+    formats:
+      - 35mm
+    processes:
+      - c41
+      - bw
+      - e6
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    resolution:
+      file_size_mb: 55
+    price:
+      - amount: 41.99
+        date: 2026-12-25
+        source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+  - label: Process + Extreme Resolution 80 MB TIFF
+    formats:
+      - 35mm
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    resolution:
+      file_size_mb: 80
+    variants:
+      - formats:
+          - 35mm
+        price:
+          - amount: 61.99
+            date: 2026-12-25
+            source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - formats:
+          - '120'
+        price:
+          - amount: 64.99
+            date: 2026-12-25
+            source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+  - label: Process + Medium High-Res JPEG
+    formats:
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
+    includes_dev: true
+    billing: per_roll
+    file_type: jpeg
+    resolution:
+      not_published: "35mm tier publishes 2400x3600 px; no size given for 120"
+    variants:
+      - formats:
+          - '120'
+        processes:
+          - bw
+        price:
+          - amount: 19.99
+            date: 2026-12-25
+            source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - formats:
+          - '120'
+        processes:
+          - c41
+        price:
+          - amount: 19.99
+            date: 2026-12-25
+            source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - processes:
+          - e6
+        price:
+          - amount: 21.99
+            date: 2026-12-25
+            source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+  - label: Process + High Resolution 27 MB TIFF
+    formats:
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    resolution:
+      file_size_mb: 27
+    variants:
+      - formats:
+          - '120'
+        processes:
+          - bw
+        price:
+          - amount: 21.99
+            date: 2026-12-25
+            source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - formats:
+          - '120'
+        processes:
+          - c41
+        price:
+          - amount: 21.99
+            date: 2026-12-25
+            source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - processes:
+          - e6
+        price:
+          - amount: 26.99
+            date: 2026-12-25
+            source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+  - label: Process + Supreme Resolution 60 MB TIFF
+    formats:
+      - '120'
+    processes:
+      - c41
+      - bw
+      - e6
+    includes_dev: true
+    billing: per_roll
+    file_type: tiff
+    resolution:
+      file_size_mb: 60
+    variants:
+      - formats:
+          - '120'
+        processes:
+          - bw
+        price:
+          - amount: 39.99
+            date: 2026-12-25
+            source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - formats:
+          - '120'
+        processes:
+          - c41
+        price:
+          - amount: 39.99
+            date: 2026-12-25
+            source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+      - processes:
+          - e6
+        price:
+          - amount: 41.99
+            date: 2026-12-25
+            source: { type: website, url: https://www.bleekerdigital.com/services/film-processing/ }
+
+processing_equipment: [refrema-dip-dunk]
