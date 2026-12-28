@@ -49956,22 +49956,22 @@
         "scanLabel": null
       },
       "35mm|any|c41|online": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 48.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
-        "path": null,
+        "path": "separate",
         "implied": false,
-        "scanLabel": null
+        "scanLabel": "Medium"
       },
       "35mm|any|c41|cheapest": {
         "canDo": true,
         "total": 26.37,
         "kind": "exact",
-        "devUnknown": true,
+        "devUnknown": false,
         "dev": 8.0,
-        "path": "unknown",
+        "path": "separate",
         "implied": false,
         "scanLabel": "Low"
       },
@@ -49986,34 +49986,34 @@
         "scanLabel": null
       },
       "35mm|any|c41|biggest": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 48.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
-        "path": null,
+        "path": "separate",
         "implied": false,
-        "scanLabel": null
+        "scanLabel": "Medium"
       },
       "35mm|any|c41|prints-4x6": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 48.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
-        "path": null,
+        "path": "separate",
         "implied": false,
-        "scanLabel": null
+        "scanLabel": "Medium"
       },
       "35mm|any|c41|prints-5x7": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 48.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
-        "path": null,
+        "path": "separate",
         "implied": false,
-        "scanLabel": null
+        "scanLabel": "Medium"
       },
       "35mm|any|c41|prints-8x10": {
         "canDo": false,
@@ -50076,22 +50076,22 @@
         "scanLabel": null
       },
       "35mm|any|bw|online": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 60.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 10.0,
-        "path": null,
+        "path": "separate",
         "implied": false,
-        "scanLabel": null
+        "scanLabel": "Medium"
       },
       "35mm|any|bw|cheapest": {
         "canDo": true,
         "total": 32.96,
         "kind": "exact",
-        "devUnknown": true,
+        "devUnknown": false,
         "dev": 10.0,
-        "path": "unknown",
+        "path": "separate",
         "implied": false,
         "scanLabel": "Low"
       },
@@ -50106,34 +50106,34 @@
         "scanLabel": null
       },
       "35mm|any|bw|biggest": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 60.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 10.0,
-        "path": null,
+        "path": "separate",
         "implied": false,
-        "scanLabel": null
+        "scanLabel": "Medium"
       },
       "35mm|any|bw|prints-4x6": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 60.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 10.0,
-        "path": null,
+        "path": "separate",
         "implied": false,
-        "scanLabel": null
+        "scanLabel": "Medium"
       },
       "35mm|any|bw|prints-5x7": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 60.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 10.0,
-        "path": null,
+        "path": "separate",
         "implied": false,
-        "scanLabel": null
+        "scanLabel": "Medium"
       },
       "35mm|any|bw|prints-8x10": {
         "canDo": false,
@@ -50327,13 +50327,13 @@
       },
       "120|any|c41|cheapest": {
         "canDo": true,
-        "total": 30.2,
+        "total": 35.71,
         "kind": "exact",
-        "devUnknown": true,
+        "devUnknown": false,
         "dev": 10.0,
-        "path": "unknown",
+        "path": "separate",
         "implied": false,
-        "scanLabel": "High"
+        "scanLabel": "Low"
       },
       "120|any|c41|full-detail": {
         "canDo": false,
@@ -50447,13 +50447,13 @@
       },
       "120|any|bw|cheapest": {
         "canDo": true,
-        "total": 34.8,
+        "total": 37.55,
         "kind": "exact",
-        "devUnknown": true,
+        "devUnknown": false,
         "dev": 10.0,
-        "path": "unknown",
+        "path": "separate",
         "implied": false,
-        "scanLabel": "High"
+        "scanLabel": "Low"
       },
       "120|any|bw|full-detail": {
         "canDo": false,
@@ -50687,13 +50687,13 @@
       },
       "120|645|c41|cheapest": {
         "canDo": true,
-        "total": 30.2,
+        "total": 35.71,
         "kind": "exact",
-        "devUnknown": true,
+        "devUnknown": false,
         "dev": 10.0,
-        "path": "unknown",
+        "path": "separate",
         "implied": false,
-        "scanLabel": "High"
+        "scanLabel": "Low"
       },
       "120|645|c41|full-detail": {
         "canDo": false,
@@ -50807,13 +50807,13 @@
       },
       "120|645|bw|cheapest": {
         "canDo": true,
-        "total": 34.8,
+        "total": 37.55,
         "kind": "exact",
-        "devUnknown": true,
+        "devUnknown": false,
         "dev": 10.0,
-        "path": "unknown",
+        "path": "separate",
         "implied": false,
-        "scanLabel": "High"
+        "scanLabel": "Low"
       },
       "120|645|bw|full-detail": {
         "canDo": false,
@@ -51047,13 +51047,13 @@
       },
       "120|6x6|c41|cheapest": {
         "canDo": true,
-        "total": 30.2,
+        "total": 35.71,
         "kind": "exact",
-        "devUnknown": true,
+        "devUnknown": false,
         "dev": 10.0,
-        "path": "unknown",
+        "path": "separate",
         "implied": false,
-        "scanLabel": "High"
+        "scanLabel": "Low"
       },
       "120|6x6|c41|full-detail": {
         "canDo": false,
@@ -51167,13 +51167,13 @@
       },
       "120|6x6|bw|cheapest": {
         "canDo": true,
-        "total": 34.8,
+        "total": 37.55,
         "kind": "exact",
-        "devUnknown": true,
+        "devUnknown": false,
         "dev": 10.0,
-        "path": "unknown",
+        "path": "separate",
         "implied": false,
-        "scanLabel": "High"
+        "scanLabel": "Low"
       },
       "120|6x6|bw|full-detail": {
         "canDo": false,
@@ -51407,13 +51407,13 @@
       },
       "120|6x7|c41|cheapest": {
         "canDo": true,
-        "total": 30.2,
+        "total": 35.71,
         "kind": "exact",
-        "devUnknown": true,
+        "devUnknown": false,
         "dev": 10.0,
-        "path": "unknown",
+        "path": "separate",
         "implied": false,
-        "scanLabel": "High"
+        "scanLabel": "Low"
       },
       "120|6x7|c41|full-detail": {
         "canDo": false,
@@ -51527,13 +51527,13 @@
       },
       "120|6x7|bw|cheapest": {
         "canDo": true,
-        "total": 34.8,
+        "total": 37.55,
         "kind": "exact",
-        "devUnknown": true,
+        "devUnknown": false,
         "dev": 10.0,
-        "path": "unknown",
+        "path": "separate",
         "implied": false,
-        "scanLabel": "High"
+        "scanLabel": "Low"
       },
       "120|6x7|bw|full-detail": {
         "canDo": false,
@@ -51767,13 +51767,13 @@
       },
       "120|6x9|c41|cheapest": {
         "canDo": true,
-        "total": 30.2,
+        "total": 35.71,
         "kind": "exact",
-        "devUnknown": true,
+        "devUnknown": false,
         "dev": 10.0,
-        "path": "unknown",
+        "path": "separate",
         "implied": false,
-        "scanLabel": "High"
+        "scanLabel": "Low"
       },
       "120|6x9|c41|full-detail": {
         "canDo": false,
@@ -51887,13 +51887,13 @@
       },
       "120|6x9|bw|cheapest": {
         "canDo": true,
-        "total": 34.8,
+        "total": 37.55,
         "kind": "exact",
-        "devUnknown": true,
+        "devUnknown": false,
         "dev": 10.0,
-        "path": "unknown",
+        "path": "separate",
         "implied": false,
-        "scanLabel": "High"
+        "scanLabel": "Low"
       },
       "120|6x9|bw|full-detail": {
         "canDo": false,
