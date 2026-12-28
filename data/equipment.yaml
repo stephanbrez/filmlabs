@@ -93,6 +93,13 @@
     reach the online level but rarely print past 5x7. Models and exact
     output vary by lab.
 
+- id: fuji-frontier-lp2000sc
+  name: Fuji Frontier LP2000SC Minilab
+  kind: processor
+  category: minilab
+  description: >-
+    Fujifilm Frontier minilab used for film processing.
+
 - id: imacon-949
   name: Imacon 949 (Flextight)
   kind: scanner

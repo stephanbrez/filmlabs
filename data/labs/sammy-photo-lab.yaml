@@ -286,8 +286,8 @@ specialty_scans:
 notes:
 - >-
   135 scan tiers are 10MB TIF (Low) and 25MB TIF (Medium). 120 roll scans publish no file size;
-  pricing covers 6x4.5, 6x6 and 6x7. Developing only: 110 C-41 $8 / B&W $10, 135 C-41 $8 / B&W
-  $10, 120 C-41 $10 / B&W $10, 220 C-41 $16 / B&W $16. $5/roll fee for e-mail delivery.
+  pricing covers 6x4.5, 6x6 and 6x7. 110 developing is C-41 $8 / B&W $10; 220 developing is
+  C-41 $16 / B&W $16. $5/roll fee for e-mail delivery.
 - '110 per-roll scans: 12 exp $18.37 color / $30.00 B&W; 24 exp $24.80 color / $30.00 B&W. APS (25/40): $25/$35.'
 - '135 half frame (10MB TIF) scan: $27.55 color, $32.14 B&W.'
 - '135 per strip (4 frames / 6 frames) scan: $3.00 color, $3.00 B&W.'
@@ -301,3 +301,4 @@ prices_as_of:
   source:
     type: snapshot
     ref: notion-labs-2024
+processing_equipment: [fuji-frontier-lp2000sc]
