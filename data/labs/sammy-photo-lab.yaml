@@ -15,115 +15,287 @@ locations:
   lat: 40.7170272
   lng: -73.9888746
   phone: "+12129959890"
+contact:
+  instagram: sammyphotolab
 developing:
 - format: 35mm
   process: c41
-  price: 8
+  price:
+  - amount: 8
+    date: 2026-12-27
+    source:
+      type: price_list
+      submission: 9NLPyP5
+  - amount: 8
+    date: 2024-10-28
+    source:
+      type: snapshot
+      ref: notion-labs-2024
 - format: 35mm
   process: bw
-  price: 10
+  price:
+  - amount: 10
+    date: 2026-12-27
+    source:
+      type: price_list
+      submission: 9NLPyP5
+  - amount: 10
+    date: 2024-10-28
+    source:
+      type: snapshot
+      ref: notion-labs-2024
 - format: '120'
   process: c41
-  price: 10
+  price:
+  - amount: 10
+    date: 2026-12-27
+    source:
+      type: price_list
+      submission: 9NLPyP5
+  - amount: 10
+    date: 2024-10-28
+    source:
+      type: snapshot
+      ref: notion-labs-2024
 - format: '120'
   process: bw
-  price: 10
+  price:
+  - amount: 10
+    date: 2026-12-27
+    source:
+      type: price_list
+      submission: 9NLPyP5
+  - amount: 10
+    date: 2024-10-28
+    source:
+      type: snapshot
+      ref: notion-labs-2024
 roll_scans:
-  - label: Low
-    formats:
-      - 35mm
-      - '120'
-    processes:
-      - c41
-      - bw
-    includes_dev: unknown
-    billing: per_roll
-    resolution:
-      not_published: "tier name only: Low"
-    variants:
-      - formats:
-          - 35mm
-        processes:
-          - c41
-        price: 18.37
-      - formats:
-          - 35mm
-        processes:
-          - bw
-        price: 22.96
-      - formats:
-          - '120'
-        processes:
-          - c41
-        price: 25.71
-      - formats:
-          - '120'
-        processes:
-          - bw
-        price: 30.31
-  - label: Medium
-    formats:
-      - 35mm
-      - '120'
-    processes:
-      - c41
-      - bw
-    includes_dev: unknown
-    billing: per_roll
-    resolution:
-      file_size_mb: 25
-    variants:
-      - formats:
-          - 35mm
-        processes:
-          - c41
-        price: 40
-      - formats:
-          - 35mm
-        processes:
-          - bw
-        price: 50
-      - formats:
-          - '120'
-        processes:
-          - c41
-        price: 22.96
-      - formats:
-          - '120'
-        processes:
-          - bw
-        price: 27.55
-  - label: High
-    formats:
-      - '120'
-    processes:
-      - c41
-      - bw
-    includes_dev: unknown
-    billing: per_roll
-    resolution:
-      not_published: "tier name only: High (the per-frame 40 MB scan is listed under specialty scans)"
-    variants:
-      - processes:
-          - c41
-        price: 20.2
-      - processes:
-          - bw
-        price: 24.8
-specialty_scans:
-- type: other
-  label: 40 MB per-frame scan
-  billing: per_frame
+- label: Low
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  - bw
+  includes_dev: false
+  billing: per_roll
+  file_type: tiff
+  scanner: fuji-frontier
   variants:
   - formats:
     - 35mm
-    price: 5
-    output: 40 MB
-  notes: Notion listed the $5 per-frame 40 MB scan for C-41 and B&W alike.
+    processes:
+    - c41
+    resolution:
+      file_size_mb: 10
+    price:
+    - amount: 18.37
+      date: 2026-12-27
+      source:
+        type: price_list
+        submission: 9NLPyP5
+    - amount: 18.37
+      date: 2024-10-28
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - formats:
+    - 35mm
+    processes:
+    - bw
+    resolution:
+      file_size_mb: 10
+    price:
+    - amount: 22.96
+      date: 2026-12-27
+      source:
+        type: price_list
+        submission: 9NLPyP5
+    - amount: 22.96
+      date: 2024-10-28
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - formats:
+    - '120'
+    processes:
+    - c41
+    resolution:
+      not_published: "price list gives no file size for 120"
+    price:
+    - amount: 25.71
+      date: 2026-12-27
+      source:
+        type: price_list
+        submission: 9NLPyP5
+    - amount: 25.71
+      date: 2024-10-28
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - formats:
+    - '120'
+    processes:
+    - bw
+    resolution:
+      not_published: "price list gives no file size for 120"
+    price:
+    - amount: 27.55
+      date: 2026-12-27
+      source:
+        type: price_list
+        submission: 9NLPyP5
+    - amount: 30.31
+      date: 2024-10-28
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+- label: Medium
+  formats:
+  - 35mm
+  - '120'
+  processes:
+  - c41
+  - bw
+  includes_dev: false
+  billing: per_roll
+  file_type: tiff
+  scanner: fuji-frontier
+  variants:
+  - formats:
+    - 35mm
+    processes:
+    - c41
+    resolution:
+      file_size_mb: 25
+    price:
+    - amount: 40
+      date: 2026-12-27
+      source:
+        type: price_list
+        submission: 9NLPyP5
+    - amount: 40
+      date: 2024-10-28
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - formats:
+    - 35mm
+    processes:
+    - bw
+    resolution:
+      file_size_mb: 25
+    price:
+    - amount: 50
+      date: 2026-12-27
+      source:
+        type: price_list
+        submission: 9NLPyP5
+    - amount: 50
+      date: 2024-10-28
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - formats:
+    - '120'
+    processes:
+    - c41
+    resolution:
+      not_published: "price list gives no file size for 120"
+    price:
+    - amount: 25.71
+      date: 2026-12-27
+      source:
+        type: price_list
+        submission: 9NLPyP5
+    - amount: 22.96
+      date: 2024-10-28
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - formats:
+    - '120'
+    processes:
+    - bw
+    resolution:
+      not_published: "price list gives no file size for 120"
+    price:
+    - amount: 27.55
+      date: 2026-12-27
+      source:
+        type: price_list
+        submission: 9NLPyP5
+    - amount: 27.55
+      date: 2024-10-28
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+- label: High
+  formats:
+  - '120'
+  processes:
+  - c41
+  - bw
+  includes_dev: false
+  billing: per_roll
+  resolution:
+    not_published: "not on the 2026-12-27 price list; the 30-40 MB TIF per-frame scan is under specialty scans"
+  scanner: fuji-frontier
+  ended: 2026-12-27
+  variants:
+  - processes:
+    - c41
+    price:
+    - amount: 20.2
+      date: 2024-10-28
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+  - processes:
+    - bw
+    price:
+    - amount: 24.8
+      date: 2024-10-28
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+specialty_scans:
+- type: other
+  label: SCAN LARGE FILE
+  billing: per_frame
+  scanner: fuji-frontier
+  resolution:
+    not_published: "30-40 MB TIF per frame"
+  variants:
+  - formats:
+    - 35mm
+    price:
+    - amount: 5
+      date: 2026-12-27
+      source:
+        type: price_list
+        submission: 9NLPyP5
+    - amount: 5
+      date: 2024-10-28
+      source:
+        type: snapshot
+        ref: notion-labs-2024
+    output: 30-40 MB TIF
+  notes: '30-40MB TIF/PER FRAME: $5.00/img for color and B&W.'
 notes:
-  - >-
-    Scan price includes dev? Medium scan is 25mb. High is 40mb, priced per frame. 120 pricing is for
-    6x4.5, 6x6, 6x7. $5 fee for e-mail delivery.
+- >-
+  135 scan tiers are 10MB TIF (Low) and 25MB TIF (Medium). 120 roll scans publish no file size;
+  pricing covers 6x4.5, 6x6 and 6x7. Developing only: 110 C-41 $8 / B&W $10, 135 C-41 $8 / B&W
+  $10, 120 C-41 $10 / B&W $10, 220 C-41 $16 / B&W $16. $5/roll fee for e-mail delivery.
+- '110 per-roll scans: 12 exp $18.37 color / $30.00 B&W; 24 exp $24.80 color / $30.00 B&W. APS (25/40): $25/$35.'
+- '135 half frame (10MB TIF) scan: $27.55 color, $32.14 B&W.'
+- '135 per strip (4 frames / 6 frames) scan: $3.00 color, $3.00 B&W.'
+- '120 single neg scan: (8x8) 10-16.9MB $2.50, (10x10) 21MB and up $5.00.'
+- 'Picture/slide scan: standard $3.75/img, large $5.00/img.'
+- 'Scan & print together (bundle breakdown): develop $3.00 color / $7.00 B&W per roll; print $0.50 / $0.60 per print; image (scan) $7.00 / $12.00 per roll.'
+- Negatives are kept for two weeks after dropoff for email files.
+- Tax is not included in published prices.
 prices_as_of:
   date: 2024-10-28
   source:
