@@ -11,7 +11,7 @@ Migrated 21 labs from `data/snapshots/notion-labs-2024.yaml` on 2026-12-05, foll
 | Picture House + thesmalldarkroom | reviewed 2026-12-08 | hand-maintained | see data/labs/ (migration no longer regenerates it) |
 | Griffin Editions | reviewed 2026-12-08 | hand-maintained | see data/labs/ (migration no longer regenerates it) |
 | The Color House | reviewed 2026-12-08 | hand-maintained | see data/labs/ (migration no longer regenerates it) |
-| Eliz Digital | reviewed 2026-12-08 | hand-maintained | Manual price check needed: own site (elizphoto.com) is live but publishes no prices. Contact info confirmed 2026-12-08. |
+| Eliz Digital | verified 2026-12-17 | hand-maintained | Counter price-list photo (submission PRaljoQ): Standard 35mm Color, Hi-res 35mm/120 Color and B&W. Develop-only not listed; 2024 prices retained. |
 | LTI Lightside | reviewed 2026-12-08 | hand-maintained | see data/labs/ (migration no longer regenerates it) |
 | Nice Film Club | reviewed 2026-12-08 | hand-maintained | see data/labs/ (migration no longer regenerates it) |
 | Photo Life | reviewed 2026-12-08 | hand-maintained | Manual price check needed: no prices anywhere (order form lists tier names only). Alive and moved to 996 Nostrand Ave; contact info confirmed 2026-12-08. |
