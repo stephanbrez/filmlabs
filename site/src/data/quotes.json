@@ -11051,13 +11051,13 @@
       },
       "35mm|any|c41|cheapest": {
         "canDo": true,
-        "total": 11.5,
+        "total": 12.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.0,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Low"
+        "scanLabel": "Standard"
       },
       "35mm|any|c41|full-detail": {
         "canDo": false,
@@ -11171,13 +11171,13 @@
       },
       "35mm|any|bw|cheapest": {
         "canDo": true,
-        "total": 13.5,
+        "total": 18.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 9.0,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Low"
+        "scanLabel": "Hi-res"
       },
       "35mm|any|bw|full-detail": {
         "canDo": false,
@@ -11411,13 +11411,13 @@
       },
       "120|any|c41|cheapest": {
         "canDo": true,
-        "total": 15.0,
+        "total": 15.5,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Low"
+        "scanLabel": "Hi-res"
       },
       "120|any|c41|full-detail": {
         "canDo": false,
@@ -11531,13 +11531,13 @@
       },
       "120|any|bw|cheapest": {
         "canDo": true,
-        "total": 17.0,
+        "total": 18.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 10.0,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Low"
+        "scanLabel": "Hi-res"
       },
       "120|any|bw|full-detail": {
         "canDo": false,
@@ -11771,13 +11771,13 @@
       },
       "120|645|c41|cheapest": {
         "canDo": true,
-        "total": 15.0,
+        "total": 15.5,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Low"
+        "scanLabel": "Hi-res"
       },
       "120|645|c41|full-detail": {
         "canDo": false,
@@ -11891,13 +11891,13 @@
       },
       "120|645|bw|cheapest": {
         "canDo": true,
-        "total": 17.0,
+        "total": 18.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 10.0,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Low"
+        "scanLabel": "Hi-res"
       },
       "120|645|bw|full-detail": {
         "canDo": false,
@@ -12131,13 +12131,13 @@
       },
       "120|6x6|c41|cheapest": {
         "canDo": true,
-        "total": 15.0,
+        "total": 15.5,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Low"
+        "scanLabel": "Hi-res"
       },
       "120|6x6|c41|full-detail": {
         "canDo": false,
@@ -12251,13 +12251,13 @@
       },
       "120|6x6|bw|cheapest": {
         "canDo": true,
-        "total": 17.0,
+        "total": 18.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 10.0,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Low"
+        "scanLabel": "Hi-res"
       },
       "120|6x6|bw|full-detail": {
         "canDo": false,
@@ -12491,13 +12491,13 @@
       },
       "120|6x7|c41|cheapest": {
         "canDo": true,
-        "total": 15.0,
+        "total": 15.5,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Low"
+        "scanLabel": "Hi-res"
       },
       "120|6x7|c41|full-detail": {
         "canDo": false,
@@ -12611,13 +12611,13 @@
       },
       "120|6x7|bw|cheapest": {
         "canDo": true,
-        "total": 17.0,
+        "total": 18.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 10.0,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Low"
+        "scanLabel": "Hi-res"
       },
       "120|6x7|bw|full-detail": {
         "canDo": false,
@@ -12851,13 +12851,13 @@
       },
       "120|6x9|c41|cheapest": {
         "canDo": true,
-        "total": 15.0,
+        "total": 15.5,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Low"
+        "scanLabel": "Hi-res"
       },
       "120|6x9|c41|full-detail": {
         "canDo": false,
@@ -12971,13 +12971,13 @@
       },
       "120|6x9|bw|cheapest": {
         "canDo": true,
-        "total": 17.0,
+        "total": 18.0,
         "kind": "exact",
         "devUnknown": false,
         "dev": 10.0,
         "path": "bundle",
         "implied": true,
-        "scanLabel": "Low"
+        "scanLabel": "Hi-res"
       },
       "120|6x9|bw|full-detail": {
         "canDo": false,
