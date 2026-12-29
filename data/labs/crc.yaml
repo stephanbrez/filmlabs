@@ -1,12 +1,12 @@
 # CRC (Color Resource Center)
-# Reviewed against the lab's site on 2026-12-08
+# Reviewed against the lab's site on 2026-12-28
 # (https://www.colorresourcecenter.com/all-film-services). Developing
 # prices are confirmed unchanged from 2024 (35mm $8.50, 120 $7.00) and now
 # explicitly cover C-41, B&W and E-6 alike. Notion's scan tiers map to the
 # site's process+scan bundles: scan_low $18.90 (35mm) / $15.75 (120) are
 # the low-res bundles, unchanged. Notion's Med/High tiers correspond to
 # the Imacon hi-res scanning menu.
-# reviewed: 2026-12-08
+# reviewed: 2026-12-28
 name: CRC
 status: open
 website: https://www.colorresourcecenter.com/all-film-services
@@ -19,29 +19,53 @@ locations:
     lng: -73.9897661
     phone: "+12128072300"
     hours: "Mo-Fr 09:00-18:30; Sa 09:30-17:30; Su off"
-    hours_verified: 2026-12-08
+    hours_verified: 2026-12-28
 delivery: [cd, usb, ftp]
 notes:
   - >-
     All film processed on a Refrema dip-and-dunk machine with full battery
     backup; B&W uses Kodak Xtol; E-6 processed standard without a color dye;
-    cross-processing at no extra charge. Also processes 220 ($12) and takes
-    sheet film to 11x14. Turnaround: process+prints+scan bundles 24-36 hrs
-    Mon-Fri (recorded as 1d); scanning 48 hrs. Cut & sleeve $1/roll; slides
-    (mounted) $2/roll. Scan-only prices are for uncut rolls; cut rolls are
-    $5 more ($15 low / $30 high, 220: $30/$40); single frames $2 each.
-    220 scan-only: low res $20, high res $30 (uncut). FTP via WeTransfer at
-    no extra cost; scans are burned to CD unless a USB is provided. Push/
-    pull -2 to +2 stops at $1/stop.
+    cross-processing at no extra charge. Also takes sheet film 4x5 ($3.50),
+    8x10 ($6.50), 11x14 ($10) in C-41, B&W and E-6.
+  - >-
+    Turnaround: process+prints+scan bundles 24-36 hrs Mon-Fri (recorded as
+    1d); scanning 48 hrs Mon-Fri. Push/pull -2 to +2 stops at $1/stop; cut &
+    sleeve $1/roll; slides (mounted) $2/roll.
+  - >-
+    Print bundles: 35mm process + 4x6 prints $18.90, + 5x7 prints $24.00;
+    120 process + 4x4/4x6 prints $15.75, + 5x5/5x7 prints $20.00. Add
+    low-res scan: 35mm $21.60 (4x6) / $28.00 (5x7), 120 $18.90 (4x4/4x6) /
+    $24.75 (5x5/5x7). Add high-res scan: 35mm $34.00 (4x6) / $39.40 (5x7),
+    120 $30.20 (4x4/4x6) / $35.50 (5x5/5x7).
+  - >-
+    Scan-only prices are for uncut rolls; cut rolls are $5 more ($15 low /
+    $30 high). Single frames (4.5 MB) $2/frame for 35mm and 120.
+  - >-
+    Contact sheets: 10x12 glossy or matte $11.50; proofs available for
+    35mm, 120, 4x5 and 8x10 (B&W proofs C-41 processed with sepia tone).
+  - >-
+    Mini lab reprints (digital / negative / slide): 4x6 $1/$2/$3, 5x7
+    $3/$6/$8, 8x10 $8/$10/$12, 8x12 $9/$11/$14, 9x12 $12/$14/$16, 10x15
+    $15.75/$17.75/$20.00.
+  - >-
+    Flatbed scanning for photographs and flat artwork, not film (up to
+    11x17): 5 MB $15, 10 MB $20, 25 MB $35, 35 MB $45, 50 MB $55,
+    100 MB $65.
+  - >-
+    FTP via WeTransfer at no extra cost; scans are burned to CD unless a
+    USB is provided. Hi-res scanning or flatbed scanning quotes by email.
 
 prices_as_of:
-  date: 2026-12-08
+  date: 2026-12-28
   source: { type: website, url: https://www.colorresourcecenter.com/all-film-services }
 
 developing:
   - format: 35mm
     process: c41
     price:
+      - amount: 8.5
+        date: 2026-12-28
+        source: { type: website, url: https://www.colorresourcecenter.com/all-film-services }
       - amount: 8.5
         date: 2026-12-08
         source: { type: website, url: https://www.colorresourcecenter.com/all-film-services }
@@ -52,6 +76,9 @@ developing:
   - format: 35mm
     process: bw
     price:
+      - amount: 8.5
+        date: 2026-12-28
+        source: { type: website, url: https://www.colorresourcecenter.com/all-film-services }
       - amount: 8.5
         date: 2026-12-08
         source: { type: website, url: https://www.colorresourcecenter.com/all-film-services }
@@ -67,6 +94,9 @@ developing:
     process: c41
     price:
       - amount: 7
+        date: 2026-12-28
+        source: { type: website, url: https://www.colorresourcecenter.com/all-film-services }
+      - amount: 7
         date: 2026-12-08
         source: { type: website, url: https://www.colorresourcecenter.com/all-film-services }
       - amount: 7
@@ -76,6 +106,9 @@ developing:
   - format: "120"
     process: bw
     price:
+      - amount: 7
+        date: 2026-12-28
+        source: { type: website, url: https://www.colorresourcecenter.com/all-film-services }
       - amount: 7
         date: 2026-12-08
         source: { type: website, url: https://www.colorresourcecenter.com/all-film-services }
@@ -100,12 +133,18 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     resolution:
-      not_published: "file size is per roll (4.5 MB low res), not per frame; scans at 300 dpi"
+      file_size_mb: 4.5
+      dpi: 300
     scanner: fuji-frontier
     variants:
       - formats:
           - 35mm
         price:
+          - amount: 18.9
+            date: 2026-12-28
+            source:
+              type: website
+              url: https://www.colorresourcecenter.com/all-film-services
           - amount: 18.9
             date: 2026-12-08
             source:
@@ -119,6 +158,11 @@ roll_scans:
       - formats:
           - '120'
         price:
+          - amount: 15.75
+            date: 2026-12-28
+            source:
+              type: website
+              url: https://www.colorresourcecenter.com/all-film-services
           - amount: 15.75
             date: 2026-12-08
             source:
@@ -140,7 +184,8 @@ roll_scans:
     includes_dev: true
     billing: per_roll
     resolution:
-      not_published: "file size is per roll (18 MB high res), not per frame; scans at 300 dpi"
+      file_size_mb: 18
+      dpi: 300
     scanner: fuji-frontier
     variants:
       - formats:
@@ -160,7 +205,8 @@ roll_scans:
     includes_dev: false
     billing: per_roll
     resolution:
-      not_published: "file size is per roll (4.5 MB low res), not per frame; scans at 300 dpi"
+      file_size_mb: 4.5
+      dpi: 300
     scanner: fuji-frontier
     price: 10
   - label: Scan only, high-res (18 MB)
@@ -174,7 +220,8 @@ roll_scans:
     includes_dev: false
     billing: per_roll
     resolution:
-      not_published: "file size is per roll (18 MB high res), not per frame; scans at 300 dpi"
+      file_size_mb: 18
+      dpi: 300
     scanner: fuji-frontier
     price: 20
 
@@ -196,21 +243,6 @@ specialty_scans:
     notes: >-
       High-quality film scans for large-format printing; billing basis not
       stated (per scan assumed). Formats are not restricted on the site.
-
-  - type: flatbed
-    label: Flatbed scan
-    billing: per_frame
-    variants:
-      - { formats: [4x5, 5x7, 8x10], price: 15, output: "5 MB" }
-      - { formats: [4x5, 5x7, 8x10], price: 20, output: "10 MB" }
-      - { formats: [4x5, 5x7, 8x10], price: 35, output: "25 MB" }
-      - { formats: [4x5, 5x7, 8x10], price: 45, output: "35 MB" }
-      - { formats: [4x5, 5x7, 8x10], price: 55, output: "50 MB" }
-      - { formats: [4x5, 5x7, 8x10], price: 65, output: "100 MB" }
-    notes: >-
-      For photographs and flat artwork (up to 11x17), not film; billing
-      basis not stated (per scan assumed). Quote required for hi-res or
-      larger jobs.
 
 sheet_film:
   develops: [c41, bw, e6]

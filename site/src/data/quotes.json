@@ -8908,14 +8908,14 @@
         "scanLabel": null
       },
       "35mm|any|c41|biggest": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 18.5,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.5,
-        "path": null,
+        "path": "separate",
         "implied": false,
-        "scanLabel": null
+        "scanLabel": "Scan only, low-res (4.5 MB)"
       },
       "35mm|any|c41|prints-4x6": {
         "canDo": false,
@@ -9028,14 +9028,14 @@
         "scanLabel": null
       },
       "35mm|any|bw|biggest": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 18.5,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.5,
-        "path": null,
+        "path": "separate",
         "implied": false,
-        "scanLabel": null
+        "scanLabel": "Scan only, low-res (4.5 MB)"
       },
       "35mm|any|bw|prints-4x6": {
         "canDo": false,
@@ -9148,14 +9148,14 @@
         "scanLabel": null
       },
       "35mm|any|e6|biggest": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 18.5,
         "kind": "exact",
         "devUnknown": false,
         "dev": 8.5,
-        "path": null,
+        "path": "separate",
         "implied": false,
-        "scanLabel": null
+        "scanLabel": "Scan only, low-res (4.5 MB)"
       },
       "35mm|any|e6|prints-4x6": {
         "canDo": false,
@@ -9268,14 +9268,14 @@
         "scanLabel": null
       },
       "120|any|c41|biggest": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 15.75,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.0,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Process + low-res scan (4.5 MB)"
       },
       "120|any|c41|prints-4x6": {
         "canDo": false,
@@ -9388,14 +9388,14 @@
         "scanLabel": null
       },
       "120|any|bw|biggest": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 15.75,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.0,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Process + low-res scan (4.5 MB)"
       },
       "120|any|bw|prints-4x6": {
         "canDo": false,
@@ -9508,14 +9508,14 @@
         "scanLabel": null
       },
       "120|any|e6|biggest": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 15.75,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.0,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Process + low-res scan (4.5 MB)"
       },
       "120|any|e6|prints-4x6": {
         "canDo": false,
@@ -9628,14 +9628,14 @@
         "scanLabel": null
       },
       "120|645|c41|biggest": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 15.75,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.0,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Process + low-res scan (4.5 MB)"
       },
       "120|645|c41|prints-4x6": {
         "canDo": false,
@@ -9748,14 +9748,14 @@
         "scanLabel": null
       },
       "120|645|bw|biggest": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 15.75,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.0,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Process + low-res scan (4.5 MB)"
       },
       "120|645|bw|prints-4x6": {
         "canDo": false,
@@ -9868,14 +9868,14 @@
         "scanLabel": null
       },
       "120|645|e6|biggest": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 15.75,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.0,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Process + low-res scan (4.5 MB)"
       },
       "120|645|e6|prints-4x6": {
         "canDo": false,
@@ -9988,14 +9988,14 @@
         "scanLabel": null
       },
       "120|6x6|c41|biggest": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 15.75,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.0,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Process + low-res scan (4.5 MB)"
       },
       "120|6x6|c41|prints-4x6": {
         "canDo": false,
@@ -10108,14 +10108,14 @@
         "scanLabel": null
       },
       "120|6x6|bw|biggest": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 15.75,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.0,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Process + low-res scan (4.5 MB)"
       },
       "120|6x6|bw|prints-4x6": {
         "canDo": false,
@@ -10228,14 +10228,14 @@
         "scanLabel": null
       },
       "120|6x6|e6|biggest": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 15.75,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.0,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Process + low-res scan (4.5 MB)"
       },
       "120|6x6|e6|prints-4x6": {
         "canDo": false,
@@ -10348,14 +10348,14 @@
         "scanLabel": null
       },
       "120|6x7|c41|biggest": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 15.75,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.0,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Process + low-res scan (4.5 MB)"
       },
       "120|6x7|c41|prints-4x6": {
         "canDo": false,
@@ -10468,14 +10468,14 @@
         "scanLabel": null
       },
       "120|6x7|bw|biggest": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 15.75,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.0,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Process + low-res scan (4.5 MB)"
       },
       "120|6x7|bw|prints-4x6": {
         "canDo": false,
@@ -10588,14 +10588,14 @@
         "scanLabel": null
       },
       "120|6x7|e6|biggest": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 15.75,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.0,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Process + low-res scan (4.5 MB)"
       },
       "120|6x7|e6|prints-4x6": {
         "canDo": false,
@@ -10708,14 +10708,14 @@
         "scanLabel": null
       },
       "120|6x9|c41|biggest": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 15.75,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.0,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Process + low-res scan (4.5 MB)"
       },
       "120|6x9|c41|prints-4x6": {
         "canDo": false,
@@ -10828,14 +10828,14 @@
         "scanLabel": null
       },
       "120|6x9|bw|biggest": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 15.75,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.0,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Process + low-res scan (4.5 MB)"
       },
       "120|6x9|bw|prints-4x6": {
         "canDo": false,
@@ -10948,14 +10948,14 @@
         "scanLabel": null
       },
       "120|6x9|e6|biggest": {
-        "canDo": false,
-        "total": null,
+        "canDo": true,
+        "total": 15.75,
         "kind": "exact",
         "devUnknown": false,
         "dev": 7.0,
-        "path": null,
-        "implied": false,
-        "scanLabel": null
+        "path": "bundle",
+        "implied": true,
+        "scanLabel": "Process + low-res scan (4.5 MB)"
       },
       "120|6x9|e6|prints-4x6": {
         "canDo": false,
