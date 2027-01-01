@@ -1,10 +1,9 @@
 # Photodom
-# Reviewed against the lab's site on 2026-12-08 (https://filmprocessing.nyc/pricing/,
-# a WordPress page with a fully structured lab price list). The lab moved
-# within the building: suite #310 (Notion) is now #3. Everything is priced
-# as a minimum ("from"), which the lab publishes deliberately - the
-# kind: from warnings are expected, not errors.
-# reviewed: 2026-12-08
+# Reviewed against the lab's site on 2026-12-29 (pricing and FAQ pages:
+# https://filmprocessing.nyc/pricing/ and https://filmprocessing.nyc/faq/).
+# The lab moved within the building: suite #310 (Notion) is now #3.
+# Table prices use the base rate; membership discounts are in the notes.
+# reviewed: 2026-12-29
 name: Photodom
 status: open
 website: https://filmprocessing.nyc/
@@ -17,22 +16,43 @@ locations:
     lng: -73.9111799
     phone: "+13473655660"
     hours: "Mo-Su 10:00-19:00"
-    hours_verified: 2026-12-08
+    hours_verified: 2026-12-29
 delivery: [download]
 notes:
   - >-
-    Film lab, camera shop, print shop and studio in Bushwick (Black-owned,
-    since 2020). Open daily 10-7. Turnaround: C-41 and B&W usually 2-3 days
-    (recorded as 3d), E-6 and ECN-2 about 7-10 days (recorded as 10d), 4x5
-    developing 7-10 days. Rush: C-41/B&W in 24 hours or less, +$10. Also
-    processes 110 film and ECN-2 motion picture stills ($15, 35mm/120).
-    Member plans take 10/20/30% off developing and scanning ($15/$30/$50 a
-    month, with $10/$20/$30 monthly lab credit). Sleeving +$0.50/roll;
-    push/pull free on B&W; mail-in label $7; negatives returned by mail $7.
-    Scans are delivered to your phone. Pay online before drop-off.
+    Film lab, camera shop, print shop and studio in Bushwick; Black-owned,
+    since 2020.
+  - >-
+    Processes C-41 and B&W in 110, 35mm, 120 and 4x5; E-6 in 35mm, 120 and
+    4x5; ECN-2 stills ($15) in 35mm and 120 using Arista C-41 chemistry
+    with a Kodak remjet pre-bath. Accepts disposable cameras. B&W push/pull
+    free; no color or slide push/pull.
+  - >-
+    Rush C-41/B&W in 24h or less, +$10. C-41/B&W usually 2-3 days; E-6,
+    ECN-2 and 4x5 about 7-10 days.
+  - >-
+    Scanners: Noritsu HS-1800 (APS, 35mm, 120), Fujifilm Frontier SP-3000
+    (110, 35mm overscans/full-border), Epson V850 flatbed (4x5, instant and
+    odd sizes). Resolution tiers are independent of file type: Standard up
+    to 1500x1000 px, High Res 3000x2000 px, Super Res 6000x4000 px; exact
+    size varies by format. Scans saved with zero compression and delivered
+    to your phone/account.
+  - >-
+    File formats: JPEG included; TIFF upgrade +$2/roll 8-bit or +$5/roll
+    16-bit on Noritsu and flatbed scans; Frontier is JPEG only. Sleeving
+    $0.50/roll; prepaid mail-in label $7; return shipping for negatives $7;
+    develop-only no extra.
+  - >-
+    Base prices shown; memberships take 10/20/30% off developing and
+    scanning: Starter $15/month (10%, $10 credit), Regular $30/month (20%,
+    $20 credit), Pro $50/month (30%, $30 credit). Credit rolls over; annual
+    plan takes another 10% off. Pay online before drop-off or ship.
+  - >-
+    Blank rolls get account credit valid one year; damaged film is replaced
+    and the service refunded. Prints via theprint.shop start at $0.50 (4x6).
 
 prices_as_of:
-  date: 2026-12-08
+  date: 2026-12-29
   source: { type: website, url: https://filmprocessing.nyc/pricing/ }
 
 developing:
@@ -40,6 +60,9 @@ developing:
     process: c41
     price:
       - amount: 8
+        date: 2026-12-29
+        source: { type: website, url: https://filmprocessing.nyc/pricing/ }
+      - amount: 8
         kind: from
         date: 2026-12-08
         source: { type: website, url: https://filmprocessing.nyc/pricing/ }
@@ -51,6 +74,9 @@ developing:
     process: bw
     price:
       - amount: 8
+        date: 2026-12-29
+        source: { type: website, url: https://filmprocessing.nyc/pricing/ }
+      - amount: 8
         kind: from
         date: 2026-12-08
         source: { type: website, url: https://filmprocessing.nyc/pricing/ }
@@ -60,12 +86,21 @@ developing:
     turnaround: 3d
   - format: 35mm
     process: e6
-    price: 15
+    price:
+      - amount: 15
+        date: 2026-12-29
+        source: { type: website, url: https://filmprocessing.nyc/pricing/ }
+      - amount: 15
+        date: 2026-12-08
+        source: { type: website, url: https://filmprocessing.nyc/pricing/ }
     turnaround: 10d
   - format: "120"
     process: c41
     price:
       - amount: 8
+        date: 2026-12-29
+        source: { type: website, url: https://filmprocessing.nyc/pricing/ }
+      - amount: 8
         kind: from
         date: 2026-12-08
         source: { type: website, url: https://filmprocessing.nyc/pricing/ }
@@ -77,6 +112,9 @@ developing:
     process: bw
     price:
       - amount: 8
+        date: 2026-12-29
+        source: { type: website, url: https://filmprocessing.nyc/pricing/ }
+      - amount: 8
         kind: from
         date: 2026-12-08
         source: { type: website, url: https://filmprocessing.nyc/pricing/ }
@@ -86,7 +124,13 @@ developing:
     turnaround: 3d
   - format: "120"
     process: e6
-    price: 15
+    price:
+      - amount: 15
+        date: 2026-12-29
+        source: { type: website, url: https://filmprocessing.nyc/pricing/ }
+      - amount: 15
+        date: 2026-12-08
+        source: { type: website, url: https://filmprocessing.nyc/pricing/ }
     turnaround: 10d
 
 roll_scans:
@@ -96,9 +140,12 @@ roll_scans:
     includes_dev: false
     billing: per_roll
     resolution:
-      not_published: "named by scanner only (Noritsu HS-1800); no resolution published"
+      not_published: "varies by tier: Standard up to 1500x1000 px, High Res 3000x2000 px, Super Res 6000x4000 px"
     scanner: noritsu-hs-1800
     price:
+      - amount: 6
+        date: 2026-12-29
+        source: { type: website, url: https://filmprocessing.nyc/pricing/ }
       - amount: 6
         kind: from
         date: 2026-12-08
@@ -113,16 +160,16 @@ roll_scans:
     includes_dev: false
     billing: per_roll
     resolution:
-      not_published: "named by scanner only (Fujifilm Frontier SP-3000); no resolution published"
+      not_published: "varies by tier: Standard up to 1500x1000 px, High Res 3000x2000 px, Super Res 6000x4000 px"
     scanner: fuji-frontier
     price:
+      - amount: 9
+        date: 2026-12-29
+        source: { type: website, url: https://filmprocessing.nyc/pricing/ }
       - amount: 9
         kind: from
         date: 2026-12-08
         source: { type: website, url: https://filmprocessing.nyc/pricing/ }
-    add_ons:
-      - { label: "TIFF upgrade, 8-bit", price: 2 }
-      - { label: "TIFF upgrade, 16-bit", price: 5 }
 
 specialty_scans:
   - type: flatbed
@@ -132,6 +179,9 @@ specialty_scans:
     variants:
       - formats: [4x5]
         price:
+          - amount: 6
+            date: 2026-12-29
+            source: { type: website, url: https://filmprocessing.nyc/pricing/ }
           - amount: 6
             kind: from
             date: 2026-12-08
@@ -144,8 +194,7 @@ sheet_film:
   develops: [c41, bw, e6]
   sizes: [4x5]
   notes: >-
-    C-41 and B&W 4x5 developing falls under the "from $8" develop minimum
-    (7-10 day turnaround); E-6 4x5 is $15. Flatbed scans from $6 on the
-    Epson V850.
+    C-41 and B&W 4x5 developing uses the $8 developing price (7-10 day
+    turnaround); E-6 4x5 is $15. Flatbed scans are $6 on the Epson V850.
 
 processing_equipment: [refrema-dip-dunk, noritsu-v30, noritsu-v30-bw, manual-bw]

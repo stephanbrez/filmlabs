@@ -36976,7 +36976,7 @@
       "35mm|any|c41|none": {
         "canDo": true,
         "total": 8.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": null,
@@ -36996,7 +36996,7 @@
       "35mm|any|c41|cheapest": {
         "canDo": true,
         "total": 14.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": "separate",
@@ -37096,7 +37096,7 @@
       "35mm|any|bw|none": {
         "canDo": true,
         "total": 8.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": null,
@@ -37116,7 +37116,7 @@
       "35mm|any|bw|cheapest": {
         "canDo": true,
         "total": 14.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": "separate",
@@ -37236,7 +37236,7 @@
       "35mm|any|e6|cheapest": {
         "canDo": true,
         "total": 21.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 15.0,
         "path": "separate",
@@ -37336,7 +37336,7 @@
       "120|any|c41|none": {
         "canDo": true,
         "total": 8.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": null,
@@ -37356,7 +37356,7 @@
       "120|any|c41|cheapest": {
         "canDo": true,
         "total": 14.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": "separate",
@@ -37456,7 +37456,7 @@
       "120|any|bw|none": {
         "canDo": true,
         "total": 8.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": null,
@@ -37476,7 +37476,7 @@
       "120|any|bw|cheapest": {
         "canDo": true,
         "total": 14.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": "separate",
@@ -37596,7 +37596,7 @@
       "120|any|e6|cheapest": {
         "canDo": true,
         "total": 21.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 15.0,
         "path": "separate",
@@ -37696,7 +37696,7 @@
       "120|645|c41|none": {
         "canDo": true,
         "total": 8.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": null,
@@ -37716,7 +37716,7 @@
       "120|645|c41|cheapest": {
         "canDo": true,
         "total": 14.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": "separate",
@@ -37816,7 +37816,7 @@
       "120|645|bw|none": {
         "canDo": true,
         "total": 8.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": null,
@@ -37836,7 +37836,7 @@
       "120|645|bw|cheapest": {
         "canDo": true,
         "total": 14.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": "separate",
@@ -37956,7 +37956,7 @@
       "120|645|e6|cheapest": {
         "canDo": true,
         "total": 21.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 15.0,
         "path": "separate",
@@ -38056,7 +38056,7 @@
       "120|6x6|c41|none": {
         "canDo": true,
         "total": 8.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": null,
@@ -38076,7 +38076,7 @@
       "120|6x6|c41|cheapest": {
         "canDo": true,
         "total": 14.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": "separate",
@@ -38176,7 +38176,7 @@
       "120|6x6|bw|none": {
         "canDo": true,
         "total": 8.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": null,
@@ -38196,7 +38196,7 @@
       "120|6x6|bw|cheapest": {
         "canDo": true,
         "total": 14.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": "separate",
@@ -38316,7 +38316,7 @@
       "120|6x6|e6|cheapest": {
         "canDo": true,
         "total": 21.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 15.0,
         "path": "separate",
@@ -38416,7 +38416,7 @@
       "120|6x7|c41|none": {
         "canDo": true,
         "total": 8.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": null,
@@ -38436,7 +38436,7 @@
       "120|6x7|c41|cheapest": {
         "canDo": true,
         "total": 14.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": "separate",
@@ -38536,7 +38536,7 @@
       "120|6x7|bw|none": {
         "canDo": true,
         "total": 8.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": null,
@@ -38556,7 +38556,7 @@
       "120|6x7|bw|cheapest": {
         "canDo": true,
         "total": 14.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": "separate",
@@ -38676,7 +38676,7 @@
       "120|6x7|e6|cheapest": {
         "canDo": true,
         "total": 21.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 15.0,
         "path": "separate",
@@ -38776,7 +38776,7 @@
       "120|6x9|c41|none": {
         "canDo": true,
         "total": 8.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": null,
@@ -38796,7 +38796,7 @@
       "120|6x9|c41|cheapest": {
         "canDo": true,
         "total": 14.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": "separate",
@@ -38896,7 +38896,7 @@
       "120|6x9|bw|none": {
         "canDo": true,
         "total": 8.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": null,
@@ -38916,7 +38916,7 @@
       "120|6x9|bw|cheapest": {
         "canDo": true,
         "total": 14.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 8.0,
         "path": "separate",
@@ -39036,7 +39036,7 @@
       "120|6x9|e6|cheapest": {
         "canDo": true,
         "total": 21.0,
-        "kind": "from",
+        "kind": "exact",
         "devUnknown": false,
         "dev": 15.0,
         "path": "separate",
